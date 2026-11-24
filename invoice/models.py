@@ -1187,7 +1187,6 @@ class SaleItemBarcode(models.Model):
 #       مرتجع المبيعات 
 # ===============================================
 
-
 class SaleReturn(models.Model):
     uniqueId = models.CharField(max_length=100, unique=True, blank=True, null=True, verbose_name="الرقم المسلسل")
     slug = models.SlugField(max_length=225, unique=True, blank=True, null=True)
@@ -1240,12 +1239,20 @@ class SaleReturn(models.Model):
             self.return_tax_amount = (self.return_subtotal * (tax_percentage / Decimal('100.00'))).quantize(Decimal('0.01')) if tax_percentage else Decimal('0.00')
             self.return_final_total = self.return_subtotal + self.return_tax_amount
             self.is_refunded = (self.paid_amount >= self.return_final_total)
-            super().save(update_fields=['return_subtotal', 'return_tax_amount', 'return_final_total', 'paid_amount', 'is_refunded'])
+            # ★★★ بند 4.4 — حذف 'paid_amount' من update_fields ★★★
+            # paid_amount يُقرأ فقط هنا (لحساب is_refunded) لكنه لا يُعدّل،
+            # فحفظه في update_fields بلا سبب قد يطمس تعديلات متزامنة من
+            # reconcile_cash_transactions() أو أي عملية أخرى على paid_amount.
+            super().save(update_fields=['return_subtotal', 'return_tax_amount', 'return_final_total', 'is_refunded'])
         except Exception as e:
             logger.error(f"خطأ في حساب إجماليات مرتجع البيع: {e}")
             raise
 
     # ==========================================================
+    # ✅✅✅ الوحدة 3 — السعر التاريخي لمرتجع البيع (سعر يوم الإرجاع المجمد)
+    # ==========================================================
+
+        # ==========================================================
     # ✅✅✅ الوحدة 3 — السعر التاريخي لمرتجع البيع (سعر يوم الإرجاع المجمد)
     # ==========================================================
     def get_historical_exchange_rate(self):
@@ -1262,6 +1269,10 @@ class SaleReturn(models.Model):
             stored_rate = (
                 self.salereturnitem_set
                 .exclude(exchange_rate_at_return=Decimal('1.00'))
+                .order_by('id')
+                # ★★★ بند 4.5 — ترتيب صريح لضمان قراءة أول سعر مجمد (الأصلي) ★★★
+                # بلا order_by، .first() يرجع سجلاً بترتيب غير محدد، وقد يأخذ
+                # سعر بند أُضيف لاحقاً بدلاً من البند الأصلي → يُفقَد السعر المجمد.
                 .values_list('exchange_rate_at_return', flat=True)
                 .first()
             )
@@ -1321,7 +1332,6 @@ class SaleReturn(models.Model):
     @property
     def total_quantity_returned(self): return self.salereturnitem_set.aggregate(total_qty=Sum('returned_quantity'))['total_qty'] or Decimal('0.00') if self.pk else Decimal('0.00')
 
-
 class SaleReturnItem(models.Model):
     sale_return = models.ForeignKey('SaleReturn', on_delete=models.CASCADE, verbose_name="مرتجع البيع")
     original_sale_item = models.ForeignKey('SaleItem', on_delete=models.SET_NULL, null=True, blank=True, related_name='return_items', verbose_name="بند البيع الأصلي")
@@ -1354,11 +1364,6 @@ class SaleReturnItem(models.Model):
         # ✅ [حاجز م-ث1] خط الدفاع الأخير — لا بند مرتجع بكمية دون ربط
         # ببند البيع الأصلي. يعمل أياً كان من استدعى save: الواجهة،
         # الأدمن، الشل، أو أي كود — بلا استثناء.
-        # القاعدة: كل كمية مرتجعة أكبر من صفر يجب أن تشير إلى بند
-        # البيع الأصلي الذي خرجت منه.
-        # يغلق أيضاً فقدان الربط عند التعديل: أي تحديث يصفّر الربط
-        # والكمية أكبر من صفر يُرفض هنا قبل لمس قاعدة البيانات.
-        # الكمية صفر أو فارغة بلا ربط تبقى مسموحة (صديقة للبيانات القديمة).
         # ==========================================================
         qty = self.returned_quantity or Decimal('0.00')
         if qty > 0 and not self.original_sale_item_id:
@@ -1371,7 +1376,6 @@ class SaleReturnItem(models.Model):
         if self.returned_quantity and self.unit_price:
             self.return_total = (self.returned_quantity * self.unit_price).quantize(Decimal('0.01'))
         # ✅✅✅ الوحدة 3: السعر التاريخي — التحويل بالعملة الأساسية عبر السعر المجمد المخزَّن في البند
-        # (كان سابقاً: self.unit_price_base_currency = self.unit_price بلا أي تحويل)
         rate = self.exchange_rate_at_return or Decimal('1.00')
         self.unit_price_base_currency = (self.unit_price * rate).quantize(Decimal('0.01'))
         super().save(*args, **kwargs)
@@ -1385,6 +1389,19 @@ class SaleReturnItem(models.Model):
         except Exception as e:
             logger.error(f"❌ خطأ في إعادة المخزون: {e}")
             raise
+
+    # ★★★ بند 4.3 — إضافة دالة delete() لخصم المخزون عند حذف البند ★★★
+    def delete(self, *args, **kwargs):
+        try:
+            if self.product and self.returned_quantity > 0:
+                self.product.current_stock_quantity = F('current_stock_quantity') - self.returned_quantity
+                self.product.save(update_fields=['current_stock_quantity'])
+                logger.info(f"↩️ تم خصم الكمية المرتجعة من المخزون بعد حذف البند")
+            super().delete(*args, **kwargs)
+        except Exception as e:
+            logger.error(f"❌ خطأ في حذف بند مرتجع البيع: {e}")
+            raise
+
 
 class SaleReturnItemBarcode(models.Model):
     sale_return_item = models.ForeignKey('SaleReturnItem', on_delete=models.CASCADE, related_name='return_item_barcodes', verbose_name="بند المرتجع")

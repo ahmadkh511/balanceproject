@@ -942,30 +942,33 @@ class SaleItemBarcodeForm(forms.ModelForm):
         self.fields['barcode'].widget.attrs.update({'class': 'form-control select2'})
 
 
-class CashTransactionForm(forms.ModelForm):
-    class Meta:
-        model = CashTransaction
-        fields = ['transaction_type', 'amount_in', 'amount_out', 'notes']
-        widgets = {
-            'transaction_type': forms.HiddenInput(),
-            'amount_in': forms.NumberInput(attrs={
-                'class': 'form-control amount-input', 
-                'step': '0.01', 
-                'min': '0', 
-                'placeholder': '0.00'
-            }),
-            'amount_out': forms.NumberInput(attrs={
-                'class': 'form-control amount-input', 
-                'step': '0.01', 
-                'min': '0', 
-                'placeholder': '0.00'
-            }),
-            'notes': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 3, 
-                'placeholder': 'أدخل ملاحظات الحركة هنا...'
-            }),
-        }
+# class CashTransactionForm(forms.ModelForm):
+#     class Meta:
+#         model = CashTransaction
+#         fields = ['transaction_type', 'amount_in', 'amount_out', 'notes']
+#         widgets = {
+#             'transaction_type': forms.HiddenInput(),
+#             'amount_in': forms.NumberInput(attrs={
+#                 'class': 'form-control amount-input', 
+#                 'step': '0.01', 
+#                 'min': '0', 
+#                 'placeholder': '0.00'
+#             }),
+#             'amount_out': forms.NumberInput(attrs={
+#                 'class': 'form-control amount-input', 
+#                 'step': '0.01', 
+#                 'min': '0', 
+#                 'placeholder': '0.00'
+#             }),
+#             'notes': forms.Textarea(attrs={
+#                 'class': 'form-control', 
+#                 'rows': 3, 
+#                 'placeholder': 'أدخل ملاحظات الحركة هنا...'
+#             }),
+#         }
+
+
+
 
 SaleItemFormSet = inlineformset_factory(
     Sale,

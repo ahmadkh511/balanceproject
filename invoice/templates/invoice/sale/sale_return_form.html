@@ -6,7 +6,7 @@
 {% block extra_css %}
 <style>
 :root {
-  --aqua-1: #e0f7fa; --aqua-2: #b2ebf2; --aqua-3: #4dd0e1; 
+  --aqua-1: #e0f7fa; --aqua-2: #b2ebf2; --aqua-3: #4dd0e1;
   --aqua-4: #0097a7; --text-dark: #006064; --shadow-sm: 0 2px 8px rgba(0, 150, 167, 0.08);
 }
 * { box-sizing: border-box; }
@@ -63,16 +63,36 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
 }
 .grand-total { grid-column: 1 / -1; background: #fff3e0; border-left-color: #ff9800; font-weight: bold; }
 .badge { font-size: 0.65rem; padding: 0.3em 0.6em; border-radius: 4px; }
+
+.loading-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 96, 100, 0.85); z-index: 99999;
+  display: none; justify-content: center; align-items: center; flex-direction: column;
+}
+.loading-overlay.show { display: flex; }
+.loading-spinner {
+  width: 60px; height: 60px;
+  border: 6px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff; border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.loading-text { color: #ffffff; margin-top: 1rem; font-size: 1.2rem; font-weight: 600; font-family: 'Tajawal', sans-serif; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
 {% endblock %}
 
 {% block content %}
+<div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text"><i class="fas fa-save me-2"></i> جاري حفظ المرتجع...</div>
+</div>
+
 <div class="container-fluid py-2">
     {{ items_json|json_script:"sale-items-data" }}
 
     <form method="post" id="sale-return-form" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
-        
+
         <div class="card">
             <div class="card-header">
                 <i class="fas fa-undo-alt"></i>
@@ -137,9 +157,9 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
                         <tr class="item-row" data-item-index="{{ forloop.counter0 }}" data-item-id="{{ form.original_sale_item.value|default:'' }}">
                             {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
                             {{ form.DELETE.as_hidden }}
-                            
+
                             <td class="text-center align-middle fw-bold">{{ forloop.counter }}</td>
-                            
+
                             <td>
                                 <input type="text" class="form-control product-name" value="{{ form.item_name.value|default:'' }}" readonly>
                             </td>
@@ -171,12 +191,12 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
                             </td>
 
                             <td class="text-center align-middle">
-                                <button type="button" class="btn btn-danger btn-sm p-1 delete-btn" title="حذف">
+                                <button type="button" class="btn btn-danger btn-sm p-1 delete-btn" title="حذف" aria-label="حذف البند">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </td>
                         </tr>
-                        
+
                         <tr class="barcode-row" data-item-index="{{ forloop.counter0 }}" style="display: none;">
                             <td colspan="8">
                                 <input type="hidden" name="barcodes_{{ forloop.counter0 }}" class="selected-barcodes-input">
@@ -212,7 +232,6 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
         </div>
 
         {{ form.return_subtotal }} {{ form.return_tax_amount }} {{ form.return_final_total }} {{ form.original_sale }}
-        {# ====== الوحدة 3-ب: حقول يجب أن تُرسل مع التعديل وإلا مُسحت قيمها ====== #}
         {{ form.return_currency.as_hidden }} {{ form.return_status.as_hidden }}
         {{ form.return_notes.as_hidden }} {{ form.return_invoice_number.as_hidden }}
 
@@ -249,9 +268,6 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
         console.error('خطأ في تحليل بيانات البنود:', e);
     }
 
-    // ============================================
-    // التحكم بطريقة الدفع (نقداً / آجل)
-    // ============================================
     function updatePaymentUI() {
         const paymentSelect = document.querySelector('[name="return_payment_method"]');
         const paidAmountRow = document.getElementById('paid-amount-row');
@@ -263,18 +279,18 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
         const isCash = selectedOptionText.includes('نقدا') || selectedOptionText.toLowerCase().includes('cash');
 
         if (isCash) {
-            paidAmountRow.style.display = 'flex'; // إظهار الحقل
+            paidAmountRow.style.display = 'flex';
             paidInput.removeAttribute('readonly');
             paidInput.value = paidInput.value || '0.00';
         } else {
-            paidAmountRow.style.display = 'none'; // إخفاء الحقل (آجل)
-            paidInput.value = '0.00'; // تصفير المبلغ لأنه آجل
+            paidAmountRow.style.display = 'none';
+            paidInput.value = '0.00';
         }
     }
 
     function updateRowData(row, index) {
         let itemId = row.getAttribute('data-item-id');
-        
+
         if (!itemId) {
             const hiddenInput = row.querySelector('input[name$="-original_sale_item"]');
             if (hiddenInput) {
@@ -284,7 +300,7 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
         }
 
         if (!itemId) return;
-        if (!Array.isArray(originalSaleItems)) return; 
+        if (!Array.isArray(originalSaleItems)) return;
 
         const data = originalSaleItems.find(i => String(i.id) === String(itemId));
         if (!data) return;
@@ -321,31 +337,28 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
     function calculateTotals() {
         let total = 0;
         document.querySelectorAll('.item-row').forEach(row => {
-            if (row.style.display === 'none') return; 
+            if (row.style.display === 'none') return;
 
             const qtyInput = row.querySelector('.returned-qty-input');
             const priceInput = row.querySelector('.unit-price-input');
-            
+
             const qty = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
             const price = parseFloat(priceInput ? priceInput.value : 0) || 0;
             const rowTotal = qty * price;
-            
+
             const totalInput = row.querySelector('.item-total');
             if(totalInput) totalInput.value = rowTotal.toFixed(2);
-            
+
             total += rowTotal;
         });
-        
+
         document.getElementById('subtotal-amount').textContent = total.toFixed(2);
         document.getElementById('grand-total').textContent = total.toFixed(2);
-        
+
         const subHidden = document.querySelector('[name="return_subtotal"]');
         const finalHidden = document.querySelector('[name="return_final_total"]');
         if (subHidden) subHidden.value = total.toFixed(2);
         if (finalHidden) finalHidden.value = total.toFixed(2);
-        
-        // التحديث التلقائي لحقل paid_amount مُزال عمداً — المستخدم يتحكم به يدوياً
-        // والسقف (لا صرف أكثر من المدفوع) يُفحص في السيرفر
     }
 
     function setupBarcodes(index, barcodes, row) {
@@ -353,7 +366,7 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
         if (!bRow) return;
         const grid = bRow.querySelector('.barcode-fields-grid');
         grid.innerHTML = '';
-        
+
         barcodes.forEach((b, i) => {
             const item = document.createElement('div');
             item.className = 'barcode-checkbox-item';
@@ -369,23 +382,23 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
             label.className = 'w-100 px-2';
             label.style.fontSize = '0.75rem';
             label.style.cursor = 'pointer';
-            label.textContent = String(b.barcode_in || ''); 
+            label.textContent = String(b.barcode_in || '');
 
             item.appendChild(checkbox);
             item.appendChild(label);
             grid.appendChild(item);
-            
+
             checkbox.addEventListener('change', function() {
                 const count = bRow.querySelectorAll('.barcode-checkbox:checked').length;
                 const qtyInput = row.querySelector('.returned-qty-input');
                 if(qtyInput) qtyInput.value = count;
-                
+
                 item.classList.toggle('selected', this.checked);
-                
+
                 const ids = Array.from(bRow.querySelectorAll('.barcode-checkbox:checked')).map(c => c.value);
                 const hiddenInput = bRow.querySelector('.selected-barcodes-input');
                 if(hiddenInput) hiddenInput.value = ids.join(',');
-                
+
                 calculateTotals();
             });
         });
@@ -394,19 +407,16 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
     function initPage() {
         document.querySelectorAll('.item-row').forEach((row, index) => {
             updateRowData(row, index);
-            
+
             const qtyInput = row.querySelector('.returned-qty-input');
             if(qtyInput) qtyInput.addEventListener('input', calculateTotals);
-            
-            // ✅✅✅ الوحدة 3-ب: السماح بتغيير سعر الإرجاع — أي تغيير بالسعر يعيد الحساب فوراً
+
             const priceInput = row.querySelector('.unit-price-input');
             if(priceInput) priceInput.addEventListener('input', calculateTotals);
-            
+
             const deleteBtn = row.querySelector('.delete-btn');
             if(deleteBtn) {
                 deleteBtn.addEventListener('click', function() {
-                    // ✅✅✅ الوحدة 3-ب: ضمان وجود حقل DELETE فعلياً حتى يعمل الحذف للصف
-                    // (سابقاً كان الزر يخفي الصف بصرياً فقط ولا يُرسل DELETE — حذف وهمي)
                     let delCheck = row.querySelector('[name$="-DELETE"]');
                     if (!delCheck) {
                         const anyInput = row.querySelector('input[name^="items-"]');
@@ -422,7 +432,6 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
                         }
                     }
                     if (delCheck) {
-                        // الاثنان معاً: checked لحقل checkbox الحقيقي، value لحقل as_hidden المخفي
                         delCheck.checked = true;
                         delCheck.value = 'true';
                         row.style.display = 'none';
@@ -436,12 +445,10 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
 
         calculateTotals();
 
-        // الاستماع لتغير طريقة الدفع
         const paymentSelect = document.querySelector('[name="return_payment_method"]');
         if(paymentSelect) {
             paymentSelect.addEventListener('change', updatePaymentUI);
         }
-        // تشغيل الدالة عند تحميل الصفحة لضبط الحالة الابتدائية
         updatePaymentUI();
 
         const toggleBtn = document.getElementById('toggle-barcodes-btn');
@@ -450,9 +457,50 @@ body { background-color: var(--aqua-1); font-family: 'Tajawal', sans-serif; font
                 const show = !this.classList.contains('active');
                 this.classList.toggle('active', show);
                 document.querySelectorAll('.barcode-row').forEach(r => r.style.display = show ? 'table-row' : 'none');
-                this.innerHTML = show 
-                    ? '<i class="fas fa-eye-slash"></i> إخفاء الباركودات' 
+                this.innerHTML = show
+                    ? '<i class="fas fa-eye-slash"></i> إخفاء الباركودات'
                     : '<i class="fas fa-barcode"></i> إظهار الباركودات';
+            });
+        }
+
+        // إصلاح 1: فحص paid > total قبل الإرسال + loading-overlay
+        const form = document.getElementById('sale-return-form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const overlay = document.getElementById('loading-overlay');
+                const paidAmountRow = document.getElementById('paid-amount-row');
+                const isCashVisible = paidAmountRow && paidAmountRow.style.display !== 'none';
+
+                // فحص paid > total
+                if (isCashVisible) {
+                    const total = parseFloat(document.getElementById('grand-total').textContent) || 0;
+                    const paidInput = document.getElementById('paid-amount');
+                    const paid = paidInput ? (parseFloat(paidInput.value) || 0) : 0;
+                    if (paid > total && total >= 0) {
+                        e.preventDefault();
+                        if (overlay) overlay.classList.remove('show');
+                        alert('المبلغ المصروف (' + paid.toFixed(2) + ') لا يمكن أن يتجاوز إجمالي المرتجع (' + total.toFixed(2) + ')');
+                        return false;
+                    }
+                }
+
+                // فحص: يجب وجود بند مرتجع واحد على الأقل
+                let hasReturnedItem = false;
+                document.querySelectorAll('.item-row').forEach(row => {
+                    if (row.style.display === 'none') return;
+                    const qtyInput = row.querySelector('.returned-qty-input');
+                    if (qtyInput && (parseFloat(qtyInput.value) || 0) > 0) hasReturnedItem = true;
+                });
+                if (!hasReturnedItem) {
+                    e.preventDefault();
+                    if (overlay) overlay.classList.remove('show');
+                    alert('يجب إدخال كمية مرتجعة لبند واحد على الأقل');
+                    return false;
+                }
+
+                // إظهار loading-overlay
+                if (overlay) overlay.classList.add('show');
+                return true;
             });
         }
     }

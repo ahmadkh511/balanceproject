@@ -5,9 +5,6 @@
 
 {% block extra_css %}
 <style>
-/* ============================================
-   [CSS-01] إعدادات التصميم العامة بألوان الأزوردي
-   ============================================ */
 :root {
   --aqua-1: #e0f7fa;
   --aqua-2: #b2ebf2;
@@ -19,9 +16,7 @@
   --shadow-md: 0 4px 12px rgba(0, 150, 167, 0.12);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   background-color: var(--aqua-1);
@@ -29,9 +24,7 @@ body {
   font-size: 0.85rem;
 }
 
-.container-fluid {
-  padding: 0.75rem;
-}
+.container-fluid { padding: 0.75rem; }
 
 .card {
   border: none;
@@ -53,13 +46,8 @@ body {
   border-bottom: 1px solid var(--aqua-2);
 }
 
-.card-header i {
-  font-size: 0.9rem;
-}
-
-.card-body {
-  padding: 1rem;
-}
+.card-header i { font-size: 0.9rem; }
+.card-body { padding: 1rem; }
 
 .form-label {
   font-weight: 500;
@@ -96,35 +84,12 @@ body {
   gap: 0.3rem;
 }
 
-.btn-sm {
-  padding: 0.2rem 0.5rem;
-  font-size: 0.7rem;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%);
-  color: white;
-}
-
-.btn-success {
-  background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
-  color: white;
-}
-
-.btn-warning {
-  background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);
-  color: white;
-}
-
-.btn-secondary {
-  background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-  color: white;
-}
-
-.required-field::after {
-  content: " *";
-  color: #d32f2f;
-}
+.btn-sm { padding: 0.2rem 0.5rem; font-size: 0.7rem; }
+.btn-primary { background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%); color: white; }
+.btn-success { background: linear-gradient(135deg, #00897b 0%, #00695c 100%); color: white; }
+.btn-warning { background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%); color: white; }
+.btn-secondary { background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; }
+.required-field::after { content: " *"; color: #d32f2f; }
 
 .success-message {
   background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
@@ -136,13 +101,9 @@ body {
   font-size: 0.8rem;
 }
 
-.invoice-basic-info .row {
-  margin-bottom: 0.5rem;
-}
+.invoice-basic-info .row { margin-bottom: 0.5rem; }
 
-.paid-amount-container {
-  transition: all 0.3s ease;
-}
+.paid-amount-container { transition: all 0.3s ease; }
 
 .cash-balance-info .alert {
   padding: 0.4rem 0.8rem;
@@ -206,37 +167,11 @@ body {
   color: var(--text-dark);
 }
 
-.items-table-container {
-  overflow-x: auto;
-}
-
-.items-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.75rem;
-}
-
-.items-table thead th {
-  background: linear-gradient(135deg, var(--aqua-3) 0%, var(--aqua-4) 100%);
-  color: white;
-  font-weight: 600;
-  text-align: center;
-  padding: 0.4rem 0.2rem;
-  white-space: nowrap;
-  border-bottom: 2px solid var(--aqua-2);
-}
-
-.items-table tbody td {
-  padding: 0.3rem 0.2rem;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--aqua-1);
-}
-
-.items-table .form-control {
-  padding: 0.2rem 0.3rem;
-  font-size: 0.7rem;
-  height: auto;
-}
+.items-table-container { overflow-x: auto; }
+.items-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.items-table thead th { background: linear-gradient(135deg, var(--aqua-3) 0%, var(--aqua-4) 100%); color: white; font-weight: 600; text-align: center; padding: 0.4rem 0.2rem; white-space: nowrap; border-bottom: 2px solid var(--aqua-2); }
+.items-table tbody td { padding: 0.3rem 0.2rem; vertical-align: middle; border-bottom: 1px solid var(--aqua-1); }
+.items-table .form-control { padding: 0.2rem 0.3rem; font-size: 0.7rem; height: auto; }
 
 .product-image-small {
   width: 25px !important;
@@ -258,359 +193,80 @@ body {
   font-size: 12px;
 }
 
-.barcode-row {
-  background-color: var(--aqua-1);
-}
+.barcode-row { background-color: var(--aqua-1); }
+.barcode-row td { padding: 0 !important; border: none !important; }
+.barcode-fields-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; padding: 0.5rem; }
+.barcode-checkbox-item { display: flex; align-items: center; background: white; border: 1px solid var(--aqua-2); border-radius: 3px; padding: 0.2rem; margin-bottom: 0.2rem; }
+.barcode-checkbox-item.selected { background-color: #e8f5e9; border-color: #00897b; }
+.barcode-label { margin-right: 0.3rem; flex-grow: 1; cursor: default; }
+.barcode-text-container { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.barcode-text { font-family: monospace; font-size: 0.7rem; }
+.copy-barcode-btn { background: none; border: none; color: var(--aqua-4); cursor: pointer; padding: 0.1rem 0.2rem; font-size: 0.6rem; }
 
-.barcode-row td {
-  padding: 0 !important;
-  border: none !important;
-}
+@media (max-width: 768px) { .barcode-fields-grid { grid-template-columns: repeat(3, 1fr); } }
 
-.barcode-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.2rem;
-  padding: 0.5rem;
-}
+.quantity-info-vertical { display: flex; flex-direction: column; gap: 2px; font-size: 0.65rem; }
+.quantity-info-vertical .badge { font-size: 0.6rem; padding: 0.2rem 0.3rem; }
 
-.barcode-checkbox-item {
-  display: flex;
-  align-items: center;
-  background: white;
-  border: 1px solid var(--aqua-2);
-  border-radius: 3px;
-  padding: 0.2rem;
-  margin-bottom: 0.2rem;
-}
+.financial-content { display: flex; gap: 1rem; align-items: flex-start; }
+.financial-image { width: 70px; flex-shrink: 0; }
+.financial-calculations { flex: 1; }
+.financial-section { background: white; border-radius: 8px; padding: 0.75rem; border: 1px solid var(--aqua-2); }
+.financial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.financial-column { display: flex; flex-direction: column; gap: 0.4rem; }
+.financial-row { display: flex; justify-content: space-between; align-items: center; background: var(--aqua-1); border-radius: 4px; padding: 0.3rem 0.5rem; border-left: 3px solid var(--aqua-3); font-size: 0.75rem; }
+.financial-row input { width: 120px; padding: 0.2rem; font-size: 0.75rem; border-radius: 3px; border: 1px solid var(--aqua-2); }
+.financial-label { font-weight: 600; color: var(--text-dark); display: flex; align-items: center; gap: 0.2rem; }
+.financial-value { font-weight: 700; color: var(--text-dark); }
+.grand-total { grid-column: 1 / -1; background: #fff3e0; border-left-color: #ff9800; font-size: 0.85rem; padding: 0.4rem 0.5rem; }
+.remaining-amount { grid-column: 1 / -1; background: #fff8e1; border-left-color: #f57c00; }
+.remaining-amount-in-words-container { grid-column: 1 / -1; background: white; border: 1px solid var(--aqua-2); border-radius: 4px; padding: 0.4rem; margin-top: 0.3rem; }
+.remaining-amount-in-words { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+.remaining-words-label { font-weight: 600; color: var(--text-dark); font-size: 0.75rem; }
+.remaining-words-value { flex: 1; font-size: 0.8rem; background: var(--aqua-1); padding: 0.2rem 0.4rem; border-radius: 3px; min-height: 1.8rem; display: flex; align-items: center; word-break: break-word; white-space: normal; }
+.refresh-remaining-words-btn { background: none; border: none; color: var(--aqua-4); cursor: pointer; font-size: 0.9rem; padding: 0 0.2rem; }
 
-.barcode-checkbox-item.selected {
-  background-color: #e8f5e9;
-  border-color: #00897b;
-}
+@media (max-width: 992px) { .financial-content { flex-direction: column; } .financial-image { width: 100%; display: flex; justify-content: center; } .financial-grid { grid-template-columns: 1fr; } }
 
-.barcode-label {
-  margin-right: 0.3rem;
-  flex-grow: 1;
-  cursor: default;
-}
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
 
-.barcode-text-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
+.invoice-image-preview { width: 60px; height: 60px; border-radius: 6px; border: 2px dashed var(--aqua-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); color: var(--text-dark); margin: 0 auto 0.5rem; }
+.invoice-image-preview i { font-size: 1rem; color: var(--aqua-4); }
+.invoice-image-preview small { font-size: 0.6rem; }
+.invoice-image-preview.has-image { border: 2px solid var(--aqua-4); background: white; }
+.invoice-image-preview.has-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 
-.barcode-text {
-  font-family: monospace;
-  font-size: 0.7rem;
-}
+.image-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
+.image-modal-content { margin: auto; display: block; width: 80%; max-width: 700px; max-height: 80%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.image-modal-close { position: absolute; top: 15px; right: 35px; color: #f1f1f1; font-size: 40px; font-weight: bold; cursor: pointer; }
 
-.copy-barcode-btn {
-  background: none;
-  border: none;
-  color: var(--aqua-4);
-  cursor: pointer;
-  padding: 0.1rem 0.2rem;
-  font-size: 0.6rem;
-}
-
-@media (max-width: 768px) {
-  .barcode-fields-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.quantity-info-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.65rem;
-}
-
-.quantity-info-vertical .badge {
-  font-size: 0.6rem;
-  padding: 0.2rem 0.3rem;
-}
-
-.financial-content {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-.financial-image {
-  width: 70px;
-  flex-shrink: 0;
-}
-
-.financial-calculations {
-  flex: 1;
-}
-
-.financial-section {
-  background: white;
-  border-radius: 8px;
-  padding: 0.75rem;
-  border: 1px solid var(--aqua-2);
-}
-
-.financial-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.financial-column {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.financial-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--aqua-1);
-  border-radius: 4px;
-  padding: 0.3rem 0.5rem;
-  border-left: 3px solid var(--aqua-3);
-  font-size: 0.75rem;
-}
-
-.financial-row input {
-  width: 120px;
-  padding: 0.2rem;
-  font-size: 0.75rem;
-  border-radius: 3px;
-  border: 1px solid var(--aqua-2);
-}
-
-.financial-label {
-  font-weight: 600;
-  color: var(--text-dark);
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-
-.financial-value {
-  font-weight: 700;
-  color: var(--text-dark);
-}
-
-.grand-total {
-  grid-column: 1 / -1;
-  background: #fff3e0;
-  border-left-color: #ff9800;
-  font-size: 0.85rem;
-  padding: 0.4rem 0.5rem;
-}
-
-.remaining-amount {
-  grid-column: 1 / -1;
-  background: #fff8e1;
-  border-left-color: #f57c00;
-}
-
-.remaining-amount-in-words-container {
-  grid-column: 1 / -1;
-  background: white;
-  border: 1px solid var(--aqua-2);
-  border-radius: 4px;
-  padding: 0.4rem;
-  margin-top: 0.3rem;
-}
-
-.remaining-amount-in-words {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex-wrap: wrap;
-}
-
-.remaining-words-label {
-  font-weight: 600;
-  color: var(--text-dark);
-  font-size: 0.75rem;
-}
-
-.remaining-words-value {
-  flex: 1;
-  font-size: 0.8rem;
-  background: var(--aqua-1);
-  padding: 0.2rem 0.4rem;
-  border-radius: 3px;
-  min-height: 1.8rem;
-  display: flex;
-  align-items: center;
-  word-break: break-word;
-  white-space: normal;
-}
-
-.refresh-remaining-words-btn {
-  background: none;
-  border: none;
-  color: var(--aqua-4);
-  cursor: pointer;
-  font-size: 0.9rem;
-  padding: 0 0.2rem;
-}
-
-@media (max-width: 992px) {
-  .financial-content {
-    flex-direction: column;
-  }
-  .financial-image {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
-  .financial-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.form-actions {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.invoice-image-preview {
-  width: 60px;
-  height: 60px;
-  border-radius: 6px;
-  border: 2px dashed var(--aqua-2);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  color: var(--text-dark);
-  margin: 0 auto 0.5rem;
-}
-
-.invoice-image-preview i {
-  font-size: 1rem;
-  color: var(--aqua-4);
-}
-
-.invoice-image-preview small {
-  font-size: 0.6rem;
-}
-
-.invoice-image-preview.has-image {
-  border: 2px solid var(--aqua-4);
-  background: white;
-}
-
-.invoice-image-preview.has-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
-.image-modal {
-  display: none;
-  position: fixed;
-  z-index: 9999;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0,0,0,0.9);
-}
-
-.image-modal-content {
-  margin: auto;
-  display: block;
-  width: 80%;
-  max-width: 700px;
-  max-height: 80%;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.image-modal-close {
-  position: absolute;
-  top: 15px;
-  right: 35px;
-  color: #f1f1f1;
-  font-size: 40px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* تنسيق رسائل التحذير المخصصة */
-.custom-popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  z-index: 1050;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.custom-popup-box {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-  max-width: 500px;
-  width: 90%;
-  text-align: center;
-  animation: popIn 0.3s ease-out;
-}
-
-@keyframes popIn {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.popup-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
+.custom-popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; display: flex; align-items: center; justify-content: center; }
+.custom-popup-box { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); max-width: 500px; width: 90%; text-align: center; animation: popIn 0.3s ease-out; }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.popup-icon { font-size: 3rem; margin-bottom: 1rem; }
 .popup-icon.warning { color: #ffc107; }
 .popup-icon.error { color: #dc3545; }
 .popup-icon.success { color: #28a745; }
+.popup-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--text-dark); }
+.popup-message { font-size: 0.9rem; color: #666; margin-bottom: 1.5rem; }
+.popup-actions { display: flex; gap: 0.5rem; justify-content: center; }
 
-.popup-title {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 0.5rem;
-  color: var(--text-dark);
-}
-
-.popup-message {
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 1.5rem;
-}
-
-.popup-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-}
+.loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 96, 100, 0.85); z-index: 99999; display: none; justify-content: center; align-items: center; flex-direction: column; }
+.loading-overlay.show { display: flex; }
+.loading-spinner { width: 60px; height: 60px; border: 6px solid rgba(255, 255, 255, 0.3); border-top-color: #ffffff; border-radius: 50%; animation: spin 1s linear infinite; }
+.loading-text { color: #ffffff; margin-top: 1rem; font-size: 1.2rem; font-weight: 600; font-family: 'Tajawal', sans-serif; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
 {% endblock %}
 
 {% block content %}
+<div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text"><i class="fas fa-save me-2"></i> جاري حفظ المرتجع...</div>
+</div>
+
 <div class="container-fluid py-2">
-    <!-- العنصر الخفي لبيانات الدفع -->
-    <div id="payment-data" 
+    <div id="payment-data"
          data-is-cash="{% if is_cash_payment %}true{% else %}false{% endif %}"
          data-payment-method="{{ payment_method_name|default:'على الآجل' }}"
          data-invoice-id="{{ original_purchase.uniqueId }}"
@@ -618,7 +274,6 @@ body {
          style="display: none;">
     </div>
 
-    <!-- نافذة عرض الصورة -->
     <div id="imageModal" class="image-modal">
         <span class="image-modal-close">&times;</span>
         <div class="image-modal-content">
@@ -628,11 +283,9 @@ body {
         </div>
     </div>
 
-    <!-- نموذج مرتجع المشتريات -->
     <form method="post" id="purch-return-form" novalidate>
         {% csrf_token %}
 
-        <!-- معلومات الفاتورة الأصلية -->
         <div class="card">
             <div class="card-header">
                 <i class="fas fa-info-circle"></i>مرتجع لفاتورة المشتريات    - رقم: {{ original_purchase.uniqueId }}
@@ -684,7 +337,6 @@ body {
                     </div>
                 </div>
 
-                <!-- معلومات المرتجع -->
                 <div class="row g-2 mt-3">
                     <div class="col-md-4">
                         <label class="form-label required-field"><i class="fas fa-calendar-alt"></i> تاريخ المرتجع</label>
@@ -721,7 +373,6 @@ body {
             </div>
         </div>
 
-        <!-- بنود المرتجع -->
         <div class="items-section">
             <div class="items-header">
                 <h5><i class="fas fa-list"></i> بنود المرتجع</h5>
@@ -758,16 +409,16 @@ body {
                                 {{ item_data.form.purchased_quantity }}
                                 {{ item_data.form.return_unit_price }}
                                 {{ item_data.form.return_total }}
-                                
+
                                 <div class="d-flex align-items-center gap-2">
                                     <div>
                                         {% if item_data.original_item.purch_item_image %}
-                                            <img src="{{ item_data.original_item.purch_item_image.url }}" 
-                                                 alt="{{ item_data.original_item.item_name }}" 
+                                            <img src="{{ item_data.original_item.purch_item_image.url }}"
+                                                 alt="{{ item_data.original_item.item_name }}"
                                                  class="product-image-small">
                                         {% elif item_data.product and item_data.product.product_image %}
-                                            <img src="{{ item_data.product.product_image.url }}" 
-                                                 alt="{{ item_data.product.product_name }}" 
+                                            <img src="{{ item_data.product.product_image.url }}"
+                                                 alt="{{ item_data.product.product_name }}"
                                                  class="product-image-small">
                                         {% else %}
                                             <div class="image-placeholder-small">
@@ -819,14 +470,14 @@ body {
                                 </div>
                             </td>
                         </tr>
-                        
+
                         <tr class="barcode-row" data-item-id="{{ item_data.original_item.id }}" style="display: none;">
                             <td colspan="6">
                                 <div class="barcode-section">
                                     <div class="barcode-header px-2 pt-2">
                                         <div class="small fw-bold">
                                             <i class="fas fa-barcode me-2"></i> اختر الباركود المراد ارجاعه
-                                            <span class="badge bg-info ms-2" 
+                                            <span class="badge bg-info ms-2"
                                                   id="selected-barcodes-count-{{ item_data.original_item.id }}">0</span>
                                         </div>
                                     </div>
@@ -834,18 +485,18 @@ body {
                                     <div class="barcode-fields-grid">
                                         {% for barcode_item in item_data.available_barcodes %}
                                         <div class="barcode-checkbox-item" id="barcode-item-{{ barcode_item.barcode.id }}-{{ item_data.original_item.id }}">
-                                            <input type="checkbox" 
-                                                   name="{{ item_data.form.original_barcodes.html_name }}" 
-                                                   value="{{ barcode_item.barcode.id }}" 
+                                            <input type="checkbox"
+                                                   name="{{ item_data.form.original_barcodes.html_name }}"
+                                                   value="{{ barcode_item.barcode.id }}"
                                                    id="barcode_{{ barcode_item.barcode.id }}_{{ item_data.original_item.id }}"
                                                    class="barcode-checkbox"
                                                    data-item-id="{{ item_data.original_item.id }}"
                                                    style="margin-left: 5px;">
-                                            <label for="barcode_{{ barcode_item.barcode.id }}_{{ item_data.original_item.id }}" 
+                                            <label for="barcode_{{ barcode_item.barcode.id }}_{{ item_data.original_item.id }}"
                                                    class="small mb-0 barcode-label">
                                                 <div class="barcode-text-container">
                                                     <span class="barcode-text">{{ barcode_item.barcode.barcode_in }}</span>
-                                                    <button type="button" class="copy-barcode-btn" data-barcode="{{ barcode_item.barcode.barcode_in }}" title="نسخ الباركود">
+                                                    <button type="button" class="copy-barcode-btn" data-barcode="{{ barcode_item.barcode.barcode_in }}" title="نسخ الباركود" aria-label="نسخ الباركود">
                                                         <i class="fas fa-copy"></i>
                                                     </button>
                                                 </div>
@@ -875,7 +526,6 @@ body {
             </div>
         </div>
 
-        <!-- القسم المالي -->
         <div class="card">
             <div class="card-header">
                 <i class="fas fa-calculator"></i> القسم المالي
@@ -965,7 +615,6 @@ body {
             </div>
         </div>
 
-        <!-- أزرار الحفظ -->
         <div class="form-actions">
             <button type="submit" class="btn btn-success" id="submit-btn">
                 <i class="fas fa-save"></i> حفظ المرتجع
@@ -980,34 +629,28 @@ body {
 
 {% block extra_js %}
 <script nonce="{{ csp_nonce }}">
-// ============================================
-// البيانات العامة
-// ============================================
 window.barcodesVisible = false;
 window.paidAmountModified = false;
-window.expectedReturnTotal = parseFloat('{{ expected_return_total|default:"0" }}') || 0;
+window.expectedReturnTotal = parseFloat('{{ expected_return_total|default:"0" }}'.replace(/[^\d.-]/g, '')) || 0;
 window.currencyName = '{{ original_purchase.purch_currency.name_ar|default:"ليرة سورية" }}';
 
-// ============================================
-// دالة تحويل المبلغ إلى كلمات
-// ============================================
 function numberToWordsAR(number) {
     if (number === 0) return 'صفر';
-    
+
     const units = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
     const tens = ['', 'عشرة', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
     const hundreds = ['', 'مائة', 'مئتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
-    
+
     function convertThreeDigits(num) {
         let result = '';
         const hundred = Math.floor(num / 100);
         const remainder = num % 100;
-        
+
         if (hundred > 0) {
             result += hundreds[hundred];
             if (remainder > 0) result += ' و';
         }
-        
+
         if (remainder > 0) {
             if (remainder < 10) {
                 result += units[remainder];
@@ -1024,90 +667,90 @@ function numberToWordsAR(number) {
                 }
             }
         }
-        
+
         return result;
     }
-    
+
     function convert(num) {
         if (num === 0) return '';
-        
+
         const billions = Math.floor(num / 1000000000);
         const millions = Math.floor((num % 1000000000) / 1000000);
         const thousands = Math.floor((num % 1000000) / 1000);
         const rest = num % 1000;
-        
+
         let result = '';
-        
+
         if (billions > 0) {
             result += convertThreeDigits(billions) + ' مليار';
             if (billions === 1) result = 'مليار';
             else if (billions === 2) result = 'ملياران';
             if (millions > 0 || thousands > 0 || rest > 0) result += ' و';
         }
-        
+
         if (millions > 0) {
             result += convertThreeDigits(millions) + ' مليون';
             if (millions === 1) result = 'مليون';
             else if (millions === 2) result = 'مليونان';
             if (thousands > 0 || rest > 0) result += ' و';
         }
-        
+
         if (thousands > 0) {
             result += convertThreeDigits(thousands) + ' ألف';
             if (thousands === 1) result = 'ألف';
             else if (thousands === 2) result = 'ألفان';
             if (rest > 0) result += ' و';
         }
-        
+
         if (rest > 0) {
             result += convertThreeDigits(rest);
         }
-        
+
         return result;
     }
-    
+
     return convert(number);
 }
 
 function formatAmountToWords(amount, currencyName) {
     if (!amount || amount <= 0) return 'صفر ' + currencyName + ' فقط لا غير';
-    
+
     const integerPart = Math.floor(amount);
     const fractionalPart = Math.round((amount - integerPart) * 100);
-    
+
     let result = '';
-    
+
     if (integerPart > 0) {
         result += numberToWordsAR(integerPart) + ' ' + currencyName;
         if (integerPart === 1) result = 'واحد ' + currencyName;
         else if (integerPart === 2) result = 'اثنان ' + currencyName;
     }
-    
+
     if (fractionalPart > 0) {
         if (integerPart > 0) result += ' و';
         if (fractionalPart === 1) result += numberToWordsAR(fractionalPart) + ' قرش';
         else if (fractionalPart === 2) result += numberToWordsAR(fractionalPart) + ' قرشان';
         else result += numberToWordsAR(fractionalPart) + ' قرشاً';
     }
-    
+
     result += ' فقط لا غير';
     return result;
 }
 
-// ============================================
-// دوال الرسائل المخصصة (Popup)
-// ============================================
+// إصلاح 1: XSS - استخدام textContent و createElement بدلاً من innerHTML مع متغيرات
 function showPopup(title, message, iconType, onConfirm, onCancel) {
-    // إزالة أي popup قديم
     const oldPopup = document.querySelector('.custom-popup-overlay');
     if (oldPopup) oldPopup.remove();
-    
+
     const overlay = document.createElement('div');
     overlay.className = 'custom-popup-overlay';
-    
+
+    const box = document.createElement('div');
+    box.className = 'custom-popup-box';
+
     let iconClass = '';
     let iconColor = '';
-    
+
     if (iconType === 'warning') {
         iconClass = 'fas fa-exclamation-triangle';
         iconColor = 'warning';
@@ -1118,35 +761,53 @@ function showPopup(title, message, iconType, onConfirm, onCancel) {
         iconClass = 'fas fa-check-circle';
         iconColor = 'success';
     }
-    
-    overlay.innerHTML = `
-        <div class="custom-popup-box">
-            <div class="popup-icon ${iconColor}"><i class="${iconClass}"></i></div>
-            <div class="popup-title">${title}</div>
-            <div class="popup-message">${message}</div>
-            <div class="popup-actions">
-                <button type="button" class="btn btn-success" id="popup-confirm-btn">نعم، متأكد</button>
-                <button type="button" class="btn btn-secondary" id="popup-cancel-btn">إلغاء</button>
-            </div>
-        </div>
-    `;
-    
+
+    const iconDiv = document.createElement('div');
+    iconDiv.className = 'popup-icon ' + iconColor;
+    const iconI = document.createElement('i');
+    iconI.className = iconClass;
+    iconDiv.appendChild(iconI);
+    box.appendChild(iconDiv);
+
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'popup-title';
+    titleDiv.textContent = title;
+    box.appendChild(titleDiv);
+
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'popup-message';
+    messageDiv.textContent = message;
+    box.appendChild(messageDiv);
+
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'popup-actions';
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'btn btn-success';
+    confirmBtn.textContent = 'نعم، متأكد';
+    actionsDiv.appendChild(confirmBtn);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn btn-secondary';
+    cancelBtn.textContent = 'إلغاء';
+    actionsDiv.appendChild(cancelBtn);
+
+    box.appendChild(actionsDiv);
+    overlay.appendChild(box);
     document.body.appendChild(overlay);
-    
-    const confirmBtn = overlay.querySelector('#popup-confirm-btn');
-    const cancelBtn = overlay.querySelector('#popup-cancel-btn');
-    
+
     confirmBtn.addEventListener('click', () => {
         overlay.remove();
         if (typeof onConfirm === 'function') onConfirm();
     });
-    
+
     cancelBtn.addEventListener('click', () => {
         overlay.remove();
         if (typeof onCancel === 'function') onCancel();
     });
-    
-    // إغلاق بالنقر خارج الصندوق
+
     overlay.addEventListener('click', (e) => {
         if (e.target === overlay) {
             overlay.remove();
@@ -1155,6 +816,7 @@ function showPopup(title, message, iconType, onConfirm, onCancel) {
     });
 }
 
+// إصلاح 1: XSS - showSuccessToast باستخدام createElement و textContent
 function showSuccessToast(message) {
     const toast = document.createElement('div');
     toast.className = 'success-message';
@@ -1164,30 +826,37 @@ function showSuccessToast(message) {
     toast.style.left = '50%';
     toast.style.transform = 'translateX(-50%)';
     toast.style.zIndex = '9999';
-    toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+
+    const icon = document.createElement('i');
+    icon.className = 'fas fa-check-circle me-2';
+    toast.appendChild(icon);
+    toast.appendChild(document.createTextNode(message));
+
     document.body.appendChild(toast);
-    
+
     setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 500);
     }, 3000);
 }
 
-// ============================================
-// دوال مساعدة
-// ============================================
 function fetchCashBalance() {
     return fetch('/invoice/get-cash-balance/')
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
         .then(data => {
             const cashBalanceElement = document.getElementById('current-cash-balance');
-            if (cashBalanceElement) {
+            if (cashBalanceElement && data && data.balance !== undefined) {
                 cashBalanceElement.textContent = parseFloat(data.balance).toFixed(2);
             }
-            return data.balance;
+            return data ? data.balance : 0;
         })
         .catch(error => {
             console.error('خطأ في جلب رصيد الصندوق:', error);
+            const cashBalanceElement = document.getElementById('current-cash-balance');
+            if (cashBalanceElement) cashBalanceElement.textContent = '—';
             return 0;
         });
 }
@@ -1207,32 +876,37 @@ function updateRemainingAmount() {
     const grandTotalElement = document.getElementById('grand-total');
     const paidAmountInput = document.getElementById('paid-amount');
     const remainingAmountElement = document.getElementById('remaining-amount');
-    
+
     if (grandTotalElement && paidAmountInput && remainingAmountElement) {
         const grandTotalValue = parseFloat(grandTotalElement.textContent) || 0;
         let paidAmountValue = parseFloat(paidAmountInput.value) || 0;
-        
-        // التأكد من أن paidAmountValue ليس NaN
+
         if (isNaN(paidAmountValue)) {
             paidAmountValue = 0;
             paidAmountInput.value = 0;
         }
-        
+
         const remainingAmount = Math.max(0, grandTotalValue - paidAmountValue);
-        
+
         remainingAmountElement.textContent = remainingAmount.toFixed(2);
-        
-        // تحديث المبلغ كتابة
+
         const remainingWordsElement = document.getElementById('remaining-words-value');
         if (remainingWordsElement) {
             if (remainingAmount <= 0) {
-                remainingWordsElement.innerHTML = '<div class="remaining-words-zero">صفر ' + window.currencyName + ' فقط لا غير</div>';
+                const zeroDiv = document.createElement('div');
+                zeroDiv.className = 'remaining-words-zero';
+                zeroDiv.textContent = 'صفر ' + window.currencyName + ' فقط لا غير';
+                remainingWordsElement.innerHTML = '';
+                remainingWordsElement.appendChild(zeroDiv);
             } else {
                 const words = formatAmountToWords(remainingAmount, window.currencyName);
-                remainingWordsElement.innerHTML = '<div>' + words + '</div>';
+                const div = document.createElement('div');
+                div.textContent = words;
+                remainingWordsElement.innerHTML = '';
+                remainingWordsElement.appendChild(div);
             }
         }
-        
+
         const settlementNote = document.getElementById('settlement-note-text');
         const settlementStatus = document.getElementById('settlement-status');
         if (settlementNote && settlementStatus) {
@@ -1247,7 +921,7 @@ function updateRemainingAmount() {
                 settlementStatus.value = 'pending';
             }
         }
-        
+
         document.dispatchEvent(new Event('remainingAmountUpdated'));
     }
 }
@@ -1256,12 +930,12 @@ function updatePaidAmountAutomatically() {
     const paymentDataElement = document.getElementById('payment-data');
     const isCashPayment = paymentDataElement?.dataset.isCash === 'true';
     if (!isCashPayment) return;
-    
+
     const paidAmountInput = document.getElementById('paid-amount');
     const paidAmountModifiedInput = document.getElementById('paid-amount-modified');
     const grandTotal = parseFloat(document.getElementById('grand-total').textContent) || 0;
     const isModified = paidAmountModifiedInput?.value === 'true';
-    
+
     if (paidAmountInput && !isModified) {
         paidAmountInput.value = grandTotal.toFixed(2);
         updateRemainingAmount();
@@ -1271,46 +945,43 @@ function updatePaidAmountAutomatically() {
 
 function updateCalculations() {
     let subtotal = 0;
-    
+
     document.querySelectorAll('.item-row').forEach(row => {
         const itemId = row.getAttribute('data-item-id');
         const quantityInput = row.querySelector('input[name$="-returned_quantity"]');
         const unitPriceInput = row.querySelector('input[name$="-return_unit_price"]');
         const totalInput = row.querySelector('input[name$="-return_total"]');
-        
+
         if (quantityInput && unitPriceInput && totalInput) {
             const quantity = parseFloat(quantityInput.value) || 0;
             const unitPrice = parseFloat(unitPriceInput.value) || 0;
             const total = quantity * unitPrice;
-            
+
             totalInput.value = total.toFixed(2);
-            
+
             const totalDisplay = document.getElementById(`total-display-${itemId}`);
             if (totalDisplay) totalDisplay.textContent = total.toFixed(2);
-            
+
             subtotal += total;
         }
     });
-    
+
     const subtotalEl = document.getElementById('subtotal-amount');
     const grandTotalEl = document.getElementById('grand-total');
-    
+
     if (subtotalEl) subtotalEl.textContent = subtotal.toFixed(2);
     if (grandTotalEl) grandTotalEl.textContent = subtotal.toFixed(2);
-    
+
     updateRemainingAmount();
     document.dispatchEvent(new Event('financialCalculationsUpdated'));
-    
+
     return subtotal;
 }
 
-// ============================================
-// دوال إدارة الباركودات
-// ============================================
 function updateBarcodeCount(itemId) {
     const checkboxes = document.querySelectorAll(`.barcode-checkbox[data-item-id="${itemId}"]`);
     let selectedCount = 0;
-    
+
     checkboxes.forEach(checkbox => {
         const barcodeItem = checkbox.closest('.barcode-checkbox-item');
         if (checkbox.checked) {
@@ -1320,55 +991,46 @@ function updateBarcodeCount(itemId) {
             barcodeItem?.classList.remove('selected');
         }
     });
-    
+
     const counter = document.getElementById(`selected-barcodes-count-${itemId}`);
     if (counter) counter.textContent = selectedCount;
     return selectedCount;
 }
 
-// ============================================
-// التهيئة الرئيسية
-// ============================================
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('بدء تهيئة صفحة مرتجع المشتريات...');
-    
     const paymentDataElement = document.getElementById('payment-data');
     const isCashPayment = paymentDataElement?.dataset.isCash === 'true';
-    
-    // تحديث الحسابات الأولية
+
     updateCalculations();
-    
-    // تعيين المبلغ المستلم تلقائياً
+
     if (isCashPayment) {
         setTimeout(() => {
             updatePaidAmountAutomatically();
         }, 100);
     }
-    
-    // أحداث حقول الكمية
+
     document.querySelectorAll('input[name$="-returned_quantity"]').forEach(input => {
         input.addEventListener('input', function() {
             const max = parseFloat(this.getAttribute('max')) || 0;
             const value = parseFloat(this.value) || 0;
-            
+
             if (max > 0 && value > max) {
                 this.value = max;
                 showPopup('تنبيه', 'الكمية المدخلة تتجاوز الحد الأقصى: ' + max, 'warning');
             }
             if (value < 0) this.value = 0;
-            
+
             updateCalculations();
             updatePaidAmountAutomatically();
         });
     });
-    
-    // أحداث الباركودات
+
     document.querySelectorAll('.barcode-checkbox').forEach(checkbox => {
         checkbox.addEventListener('change', function() {
             const itemId = this.getAttribute('data-item-id');
             const itemRow = document.querySelector(`.item-row[data-item-id="${itemId}"]`);
             const selectedCount = updateBarcodeCount(itemId);
-            
+
             if (itemRow) {
                 const quantityInput = itemRow.querySelector('input[name$="-returned_quantity"]');
                 if (quantityInput) {
@@ -1378,13 +1040,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
-    // نسخ الباركود
+
     document.querySelectorAll('.copy-barcode-btn').forEach(button => {
         button.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            
+
             const barcode = this.getAttribute('data-barcode');
             if (barcode) {
                 navigator.clipboard.writeText(barcode).then(() => {
@@ -1397,8 +1058,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
-    // زر تبديل الباركودات
+
     const toggleBtn = document.getElementById('toggle-barcodes-btn');
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function() {
@@ -1406,61 +1066,52 @@ document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.barcode-row').forEach(row => {
                 row.style.display = window.barcodesVisible ? 'table-row' : 'none';
             });
-            
-            this.innerHTML = window.barcodesVisible 
+
+            this.innerHTML = window.barcodesVisible
                 ? '<i class="fas fa-eye-slash me-1"></i>إخفاء الباركودات'
                 : '<i class="fas fa-eye me-1"></i>إظهار الباركودات';
         });
     }
-    
-    // [تحديث هام] أحداث المبلغ المستلم مع رسالة تأكيد المرتجع الآجل
+
     if (isCashPayment) {
         const paidInput = document.getElementById('paid-amount');
         const paidModifiedInput = document.getElementById('paid-amount-modified');
         let previousPaidValue = paidInput ? paidInput.value : '0';
-        
+
         if (paidInput) {
-            // حفظ القيمة السابقة عند التركيز
             paidInput.addEventListener('focus', function() {
                 previousPaidValue = this.value;
             });
-            
-            // معالجة الخروج من الحقل (Blur)
+
             paidInput.addEventListener('blur', function() {
                 let currentValue = this.value.trim();
-                
-                // تنظيف وتصحيح القيمة
+
                 if (currentValue === '' || isNaN(parseFloat(currentValue))) {
                     currentValue = '0';
                     this.value = '0.00';
                 }
-                
+
                 let currentNumeric = parseFloat(currentValue) || 0;
-                
-                // [الشرط الجديد] إذا أصبح المبلغ صفراً وكانت هناك قيمة سابقة
+
                 const previousNumeric = parseFloat(previousPaidValue) || 0;
-                
+
                 if (currentNumeric === 0 && previousNumeric > 0) {
-                    // إظهار رسالة تحذير للمستخدم لتأكيد الرغبة في مرتجع آجل
                     showPopup(
-                        'تأكيد المرتجع الآجل', 
-                        'أنت على وشك جعل المبلغ المستلم (0). هذا يعني أن المرتجع سيكون <strong>آجل</strong> وسيضاف المبلغ كرصيد للمورد. هل أنت متأكد؟',
+                        'تأكيد المرتجع الآجل',
+                        'أنت على وشك جعل المبلغ المستلم (0). هذا يعني أن المرتجع سيكون آجل وسيضاف المبلغ كرصيد للمورد. هل أنت متأكد؟',
                         'warning',
-                        // عند التأكيد
                         function() {
                             window.paidAmountModified = true;
                             if (paidModifiedInput) paidModifiedInput.value = 'true';
                             updateRemainingAmount();
                             showSuccessToast('تم تسجيل المرتجع كآجل');
                         },
-                        // عند الإلغاء (استعادة القيمة القديمة)
                         function() {
                             paidInput.value = previousNumeric.toFixed(2);
                             updateRemainingAmount();
                         }
                     );
                 } else {
-                    // تحديث عادي
                     this.value = currentNumeric.toFixed(2);
                     window.paidAmountModified = true;
                     if (paidModifiedInput) paidModifiedInput.value = 'true';
@@ -1468,70 +1119,72 @@ document.addEventListener('DOMContentLoaded', function() {
                     updateRemainingAmount();
                 }
             });
-            
-            // عند الكتابة المباشرة
+
             paidInput.addEventListener('input', function(e) {
                 let value = this.value.replace(/[^0-9.-]/g, '');
                 this.value = value;
-                
+
                 window.paidAmountModified = true;
                 if (paidModifiedInput) paidModifiedInput.value = 'true';
-                
+
                 const currentValue = parseFloat(this.value) || 0;
                 checkCashBalance(currentValue);
                 updateRemainingAmount();
             });
-            
+
             fetchCashBalance();
         }
     }
-    
-    // أحداث الصورة
+
     const imageModal = document.getElementById('imageModal');
     const imagePreview = document.getElementById('invoice-image-preview-container');
     const closeModal = document.querySelector('.image-modal-close');
-    
-    if (imagePreview) {
+
+    if (imagePreview && imagePreview.querySelector('img')) {
         imagePreview.addEventListener('click', () => {
             imageModal.style.display = 'block';
         });
     }
-    
+
     if (closeModal) {
         closeModal.addEventListener('click', () => {
             imageModal.style.display = 'none';
         });
     }
-    
+
     window.addEventListener('click', e => {
         if (e.target === imageModal) {
             imageModal.style.display = 'none';
         }
     });
-    
-    // التحقق من النموذج قبل الإرسال
+
     const form = document.getElementById('purch-return-form');
-    
+
     if (form) {
         form.addEventListener('submit', function(e) {
+            // إصلاح 2: عرض loading-overlay أثناء الحفظ
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.classList.add('show');
+
             let hasReturnedItems = false;
-            
+
             document.querySelectorAll('.item-row').forEach(row => {
                 const quantityInput = row.querySelector('input[name$="-returned_quantity"]');
                 const value = parseFloat(quantityInput.value) || 0;
                 if (value > 0) hasReturnedItems = true;
             });
-            
+
             if (!hasReturnedItems) {
                 e.preventDefault();
+                if (overlay) overlay.classList.remove('show');
                 showPopup('خطأ', 'يجب إدخال كمية مرتجعة لبند واحد على الأقل', 'error');
                 return false;
             }
-            
+
             if (isCashPayment) {
                 const paidAmountInput = document.getElementById('paid-amount');
                 let paidAmount = 0;
-                
+
                 if (paidAmountInput) {
                     if (paidAmountInput.value === '' || paidAmountInput.value === null) {
                         paidAmountInput.value = '0.00';
@@ -1544,21 +1197,20 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     }
                 }
-                
+
                 const grandTotal = parseFloat(document.getElementById('grand-total').textContent) || 0;
-                
+
                 if (paidAmount > grandTotal) {
                     e.preventDefault();
-                    showPopup('خطأ', `المبلغ المستلم (${paidAmount}) لا يمكن أن يتجاوز إجمالي المرتجع (${grandTotal})`, 'error');
+                    if (overlay) overlay.classList.remove('show');
+                    showPopup('خطأ', 'المبلغ المستلم (' + paidAmount + ') لا يمكن أن يتجاوز إجمالي المرتجع (' + grandTotal + ')', 'error');
                     return false;
                 }
             }
-            
+
             return true;
         });
     }
-    
-    console.log('اكتملت تهيئة الصفحة بنجاح');
 });
 </script>
 {% endblock %}

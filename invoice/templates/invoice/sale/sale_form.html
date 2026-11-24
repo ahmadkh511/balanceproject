@@ -5,9 +5,6 @@
 
 {% block extra_css %}
 <style>
-/* ============================================
-   [CSS-01] إعدادات التصميم العامة بألوان الأزوردي
-   ============================================ */
 :root {
   --aqua-1: #e0f7fa;
   --aqua-2: #b2ebf2;
@@ -29,7 +26,6 @@ body {
 
 .container-fluid { padding: 0.75rem; }
 
-/* البطاقات */
 .card {
   border: none;
   border-radius: 8px;
@@ -53,7 +49,6 @@ body {
 .card-header i { font-size: 0.9rem; }
 .card-body { padding: 1rem; }
 
-/* الحقول */
 .form-label {
   font-weight: 500;
   font-size: 0.75rem;
@@ -82,7 +77,6 @@ body {
   box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.25);
 }
 
-/* الأزرار */
 .btn {
   border-radius: 4px;
   padding: 0.35rem 0.7rem;
@@ -127,9 +121,6 @@ body {
   list-style-type: disc;
 }
 
-/* ============================================
-   [CSS-02] قسم معلومات الفاتورة الأساسية
-   ============================================ */
 .invoice-basic-info .row { margin-bottom: 0.5rem; }
 .supplier-search-icon, .product-search-icon { display: none !important; }
 #id_sale_notes { height: 2.4rem; resize: none; }
@@ -142,7 +133,7 @@ body {
 }
 .paid-amount-container.show {
   opacity: 1;
-  max-height: 80px;
+  max-height: 200px;
   margin-bottom: 0.5rem;
 }
 
@@ -156,9 +147,6 @@ body {
   color: var(--text-dark);
 }
 
-/* ============================================
-   [CSS-03] قسم بنود الفاتورة
-   ============================================ */
 .items-section {
   background: white;
   border-radius: 8px;
@@ -269,7 +257,6 @@ body {
   text-align: center;
 }
 
-/* الباركودات */
 .barcode-row { background-color: var(--aqua-1); }
 .barcode-row td { padding: 0 !important; border: none !important; }
 .barcode-field-container { padding: 0.2rem 0.5rem; }
@@ -316,11 +303,8 @@ body {
   cursor: pointer;
 }
 
-/* ============================================
-   [CSS-04] أنظمة البحث التلقائي (مصحح أمنياً)
-   ============================================ */
 .product-search-container,
-.supplier-search-container {
+.customer-search-container {
   position: relative;
   width: 100%;
   display: flex;
@@ -364,9 +348,6 @@ body {
 .autocomplete-item-details { display: flex; gap: 0.5rem; font-size: 0.65rem; color: #555; }
 .autocomplete-item-price { color: #00897b; font-weight: 600; }
 
-/* ============================================
-   [CSS-05] صورة الفاتورة
-   ============================================ */
 .invoice-image-preview {
   width: 70px;
   height: 70px;
@@ -387,9 +368,6 @@ body {
 .invoice-image-preview.has-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 .hidden-file-input { display: none !important; }
 
-/* ============================================
-   [CSS-06] القسم المالي
-   ============================================ */
 .financial-content { display: flex; gap: 1rem; align-items: flex-start; }
 .financial-image { width: 90px; flex-shrink: 0; }
 .financial-calculations { flex: 1; }
@@ -440,21 +418,12 @@ body {
   .financial-grid { grid-template-columns: 1fr; }
 }
 
-/* ============================================
-   [CSS-07] أزرار الحفظ
-   ============================================ */
 .form-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
 .btn-success, .btn-secondary { padding: 0.4rem 1rem; font-size: 0.85rem; }
 .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* ============================================
-   [CSS-08] الحقول المخفية
-   ============================================ */
 .item-name-field, .product-search-value { display: none !important; }
 
-/* ============================================
-   [CSS-09] شاشة التحميل
-   ============================================ */
 .loading-overlay {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   background: rgba(0, 96, 100, 0.85); z-index: 99999;
@@ -470,10 +439,6 @@ body {
 .loading-text { color: #ffffff; margin-top: 1rem; font-size: 1.2rem; font-weight: 600; font-family: 'Tajawal', sans-serif; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ============================================
-   [CSS-VALIDATE] ✅ التحقق الفوري من المبلغ المدفوع
-   ============================================ */
-.paid-amount-container.show { max-height: 200px; }
 .paid-amount-error {
     display: none;
     color: #d32f2f;
@@ -502,24 +467,21 @@ body {
 {% endblock %}
 
 {% block content %}
-<!-- شاشة التحميل -->
 <div id="loading-overlay" class="loading-overlay">
     <div class="loading-spinner"></div>
     <div class="loading-text"><i class="fas fa-save me-2"></i> جاري حفظ الفاتورة...</div>
 </div>
 
-<!-- حاوية رسائل النظام (للمعاملة الذرية) -->
 <div id="system-messages-container"></div>
 
 <div class="container-fluid py-2">
     <form method="post" enctype="multipart/form-data" id="sale-form">
         {% csrf_token %}
 
-        <!-- معلومات الفاتورة الأساسية -->
         <div class="card">
             <div class="card-header">
-                <i class="fas fa-file-invoice"></i> 
-                إنشاء فاتورة بيع 
+                <i class="fas fa-file-invoice"></i>
+                إنشاء فاتورة بيع
                 <div class="ms-auto"></div>
                 <a href="{% url 'invoice:sale_list' %}" class="btn btn-sm btn-primary">
                     <i class="fas fa-arrow-right"></i> رجوع
@@ -529,11 +491,11 @@ body {
                 <div class="row g-2">
                     <div class="col-md-3">
                         <label class="form-label required-field"><i class="fas fa-user"></i> العميل</label>
-                        <div class="supplier-search-container">
-                            <input type="text" class="form-control supplier-search-input" id="customer-search" placeholder="ابحث بالاسم..." autocomplete="off">
+                        <div class="customer-search-container">
+                            <input type="text" class="form-control customer-search-input" id="customer-search" placeholder="ابحث بالاسم..." autocomplete="off">
                             <div class="autocomplete-dropdown" id="customer-results"></div>
                         </div>
-                        {{ form.sale_customer }}
+                        <div class="d-none">{{ form.sale_customer }}</div>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label"><i class="fas fa-phone"></i> الهاتف</label>
@@ -562,10 +524,10 @@ body {
                     <div class="col-md-3">
                         <label class="form-label">
                             <i class="fas fa-credit-card"></i> طريقة الدفع
-                            <i class="fas fa-question-circle text-info ms-1" 
-                            data-bs-toggle="popover" 
-                            data-bs-placement="top" 
-                            data-bs-html="true" 
+                            <i class="fas fa-question-circle text-info ms-1"
+                            data-bs-toggle="popover"
+                            data-bs-placement="top"
+                            data-bs-html="true"
                            data-bs-content="<b>انتبه:</b><br>فقط عند اختيار طريقة الدفع نقداً سيظهر حقل في القسم المالي <b>المبلغ المدفوع</b><br>كي يتم تسجل دفعة العميل في حال أن العميل لن يسدد قيمة الفاتورة كاملة">
                             </i>
                         </label>
@@ -575,19 +537,15 @@ body {
                     <div class="col-md-3">
                         <label class="form-label">
                             <i class="fas fa-shipping-fast"></i> شركة الشحن
-                            <i class="fas fa-question-circle text-info ms-1" 
-                            data-bs-toggle="popover" 
-                            data-bs-placement="top" 
-                            data-bs-html="true" 
+                            <i class="fas fa-question-circle text-info ms-1"
+                            data-bs-toggle="popover"
+                            data-bs-placement="top"
+                            data-bs-html="true"
                             data-bs-content="<b>انتبه:</b><br> عند اختيار شركة الشحن    <br>سيظهر حقل رقم ايصال الشحن تلقائيا     ">
                             </i>
                         </label>
                         {{ form.sale_shipping_company }}
                     </div>
-                                        
-
-
-                    
                 </div>
 
                 <div class="row g-2">
@@ -610,7 +568,6 @@ body {
             </div>
         </div>
 
-        <!-- بنود الفاتورة -->
         <div class="items-section">
             <div class="items-header">
                 <h5><i class="fas fa-list"></i> بنود الفاتورة</h5>
@@ -649,7 +606,7 @@ body {
                                 {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
                                 <input type="hidden" name="items-{{ forloop.counter0 }}-item_name" class="item-name-field" value="{% if form.item_name.value %}{{ form.item_name.value }}{% endif %}">
                                 <input type="hidden" name="items-{{ forloop.counter0 }}-product_search" class="product-search-value" value="{% if form.product.value %}{{ form.instance.product.product_name }}{% elif form.item_name.value %}{{ form.item_name.value }}{% endif %}">
-                                
+
                                 <input type="hidden" name="items-{{ forloop.counter0 }}-quantity_with_barcode" value="0">
                                 <input type="hidden" name="items-{{ forloop.counter0 }}-quantity_without_barcode" value="0">
 
@@ -657,7 +614,7 @@ body {
                                     <input type="text" class="form-control product-search-input" placeholder="ابحث بالاسم أو الباركود..." value="{% if form.product.value %}{{ form.instance.product.product_name }}{% elif form.item_name.value %}{{ form.item_name.value }}{% endif %}" autocomplete="off">
                                     <div class="autocomplete-dropdown product-results"></div>
                                 </div>
-                                
+
                             </td>
                             <td>{{ form.sold_quantity }}</td>
                             <td>{{ form.unit_price }}</td>
@@ -672,7 +629,7 @@ body {
                                 </div>
                             </td>
                             <td class="text-center">
-                                <button type="button" class="delete-btn" title="حذف البند"><i class="fas fa-trash"></i></button>
+                                <button type="button" class="delete-btn" title="حذف البند" aria-label="حذف البند"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>
                         <tr class="barcode-row" data-item-index="{{ forloop.counter0 }}" style="display: none;">
@@ -694,7 +651,6 @@ body {
             </div>
         </div>
 
-        <!-- القسم المالي -->
         <div class="card">
             <div class="card-header">
                 <i class="fas fa-calculator"></i> القسم المالي
@@ -778,7 +734,6 @@ body {
             </div>
         </div>
 
-        <!-- أزرار الحفظ -->
         <div class="form-actions">
             <button type="submit" class="btn btn-success" id="save-btn"><i class="fas fa-save"></i> حفظ الفاتورة</button>
             <a href="{% url 'invoice:sale_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i> إلغاء</a>
@@ -802,86 +757,82 @@ window.initializationComplete = false;
 window.usedProductIds = new Set();
 window.CACHE_MAX_SIZE = 50;
 
-// ============================================
-// [JS-02] دوال مساعدة
-// ============================================
+function sanitizeHTML(str) {
+    if (!str) return '';
+    const temp = document.createElement('div');
+    temp.textContent = str;
+    return temp.innerHTML;
+}
+
 function addToCache(cacheObj, key, data) {
     const keys = Object.keys(cacheObj);
-    if (keys.length >= window.CACHE_MAX_SIZE) {
-        delete cacheObj[keys[0]];
-    }
+    if (keys.length >= window.CACHE_MAX_SIZE) delete cacheObj[keys[0]];
     cacheObj[key] = data;
 }
 
+// ============================================
+// [JS-02] دوال مساعدة
+// ============================================
 function fetchCashBalance() {
     return fetch('/invoice/get-cash-balance/')
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
         .then(data => {
             const el = document.getElementById('current-cash-balance');
-            if (el) el.textContent = parseFloat(data.balance).toFixed(2);
-            return data.balance;
+            if (el && data && data.balance !== undefined) el.textContent = parseFloat(data.balance).toFixed(2);
+            return data ? data.balance : undefined;
         })
-        .catch(err => console.error('خطأ في جلب الرصيد', err));
+        .catch(err => {
+            console.error('خطأ في جلب الرصيد', err);
+            const el = document.getElementById('current-cash-balance');
+            if (el) el.textContent = '—';
+            return undefined;
+        });
 }
 
 function checkCashBalance(paidAmount) {
     fetchCashBalance().then(balance => {
         const warning = document.getElementById('cash-balance-warning');
-        if (warning) {
-            warning.classList.toggle('d-none', parseFloat(paidAmount) <= parseFloat(balance));
-        }
+        if (!warning) return;
+        const bal = parseFloat(balance);
+        if (isNaN(bal)) { warning.classList.add('d-none'); return; }
+        warning.classList.toggle('d-none', parseFloat(paidAmount) <= bal);
     });
 }
 
 function checkPaymentMethod(value) {
     const container = document.getElementById('paid-amount-container');
     const input = document.getElementById('paid-amount');
-    
     if (value) {
         fetch(`/invoice/get-payment-method/${value}/`)
-            .then(res => res.json())
+            .then(res => { if(!res.ok) throw new Error(); return res.json(); })
             .then(data => {
                 if (data.is_cash) {
                     container.classList.add('show');
                     window.isPaymentMethodCash = true;
-                    setTimeout(() => {
-                        if(!window.paidAmountModified) copyGrandTotalToPaidAmount();
-                        checkCashBalance(input.value);
-                    }, 50);
+                    setTimeout(() => { if(!window.paidAmountModified) copyGrandTotalToPaidAmount(); checkCashBalance(input.value); }, 50);
                 } else {
-                    container.classList.remove('show');
-                    window.isPaymentMethodCash = false;
-                    if(input) input.value = '0';
-                    window.paidAmountModified = false;
-                    updateRemainingAmount();
+                    container.classList.remove('show'); window.isPaymentMethodCash = false;
+                    if(input) input.value = '0'; window.paidAmountModified = false; updateRemainingAmount();
                 }
-            })
-            .catch(err => console.error('خطأ في جلب طريقة الدفع', err));
+            }).catch(err => console.error('خطأ في جلب طريقة الدفع', err));
     } else {
-        container.classList.remove('show');
-        window.isPaymentMethodCash = false;
+        container.classList.remove('show'); window.isPaymentMethodCash = false;
     }
 }
 
 function copyGrandTotalToPaidAmount() {
     if (!window.isPaymentMethodCash || window.paidAmountModified) return;
-    const totalEl = document.getElementById('grand-total');
-    const paidInput = document.getElementById('paid-amount');
-    if (totalEl && paidInput) {
-        const total = parseFloat(totalEl.textContent) || 0;
-        paidInput.value = total.toFixed(2);
-        updateRemainingAmount();
-        checkCashBalance(total);
-    }
+    const totalEl = document.getElementById('grand-total'); const paidInput = document.getElementById('paid-amount');
+    if (totalEl && paidInput) { const total = parseFloat(totalEl.textContent) || 0; paidInput.value = total.toFixed(2); updateRemainingAmount(); checkCashBalance(total); }
 }
 
 function updateRemainingAmount() {
-    const totalEl = document.getElementById('grand-total');
-    const paidInput = document.getElementById('paid-amount');
-    const remainingEl = document.getElementById('remaining-amount');
+    const totalEl = document.getElementById('grand-total'); const paidInput = document.getElementById('paid-amount'); const remainingEl = document.getElementById('remaining-amount');
     if (totalEl && paidInput && remainingEl) {
-        const total = parseFloat(totalEl.textContent) || 0;
-        const paid = parseFloat(paidInput.value) || 0;
+        const total = parseFloat(totalEl.textContent) || 0; const paid = parseFloat(paidInput.value) || 0;
         remainingEl.textContent = Math.max(0, total - paid).toFixed(2);
         document.dispatchEvent(new Event('remainingAmountUpdated'));
     }
@@ -893,9 +844,12 @@ function setupImagePreview(previewEl, fileInputEl) {
     fileInputEl.addEventListener('change', function() {
         if(this.files && this.files[0]) {
             const reader = new FileReader();
-            reader.onload = (e) => { 
-                previewEl.innerHTML = `<img src="${e.target.result}">`; 
-                previewEl.classList.add('has-image'); 
+            reader.onload = (e) => {
+                previewEl.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                previewEl.appendChild(img);
+                previewEl.classList.add('has-image');
             };
             reader.readAsDataURL(this.files[0]);
         }
@@ -930,6 +884,7 @@ function showErrorMessage(message) {
     setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 500); }, 4000);
 }
 
+// إصلاح 1: XSS - استخدام textContent بدلاً من innerHTML
 function showBackendErrors(htmlResponse) {
     const container = document.getElementById('system-messages-container');
     container.innerHTML = '';
@@ -941,14 +896,17 @@ function showBackendErrors(htmlResponse) {
             const errorDiv = document.createElement('div');
             errorDiv.className = 'error-message-backend';
             errorDiv.style.display = 'block';
-            errorDiv.innerHTML = msg.innerHTML;
+            errorDiv.textContent = msg.textContent || msg.innerText || '';
             container.appendChild(errorDiv);
         });
     } else {
+        const directText = tempDiv.textContent.trim();
         const errorDiv = document.createElement('div');
         errorDiv.className = 'error-message-backend';
         errorDiv.style.display = 'block';
-        errorDiv.innerHTML = '<i class="fas fa-bug me-2"></i>حدث خطأ غير متوقع في البيانات المدخلة، يرجى مراجعة الحقول.';
+        errorDiv.textContent = directText
+            ? directText
+            : 'حدث خطأ غير متوقع في البيانات المدخلة، يرجى مراجعة الحقول.';
         container.appendChild(errorDiv);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -987,10 +945,10 @@ let remainingAmountConverter = {
         if(this.displayElement) this.displayElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
         fetch(`/invoice/api/convert-to-words/?amount=${this.currentRemainingAmount}&currency_id=${this.currentCurrencyId||''}`)
             .then(res => res.json())
-            .then(data => { 
+            .then(data => {
                 if(data.success){
                     addToCache(this.cache, key, data);
-                    this.updateDisplay(data); 
+                    this.updateDisplay(data);
                 }
             })
             .catch(err => {
@@ -999,11 +957,17 @@ let remainingAmountConverter = {
             })
             .finally(() => this.isLoading = false);
     },
-    updateDisplay(data) { if(this.displayElement) this.displayElement.innerHTML = `${data.amount_in_words} (${data.currency?.symbol || ''})`; }
+    updateDisplay(data) {
+        if(this.displayElement) {
+            const words = sanitizeHTML(data.amount_in_words || '');
+            const symbol = sanitizeHTML(data.currency?.symbol || '');
+            this.displayElement.textContent = `${words} (${symbol})`;
+        }
+    }
 };
 
 // ============================================
-// [JS-04] تهيئة الصفحة
+// [JS-04] التهيئة الرئيسية + إصلاح 4: دمج DOMContentLoaded (Popover مدمج)
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
     initializeCustomerAutocomplete();
@@ -1017,12 +981,21 @@ document.addEventListener('DOMContentLoaded', function() {
     setupShippingCompanyEvent();
     setupPaymentMethodEvent();
     hideAllBarcodes();
-    
+
     setTimeout(() => remainingAmountConverter.init(), 1500);
     setTimeout(() => {
         updateItemsCountInput();
         window.initializationComplete = true;
     }, 500);
+
+    // إصلاح 4: دمج Popover في نفس DOMContentLoaded
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl, { trigger: 'hover' });
+    });
+
+    // إصلاح 4: تهيئة فحص المبلغ المدفوع (JS-VALIDATE) داخل نفس DOMContentLoaded
+    initPaidAmountValidation();
 });
 
 // ============================================
@@ -1044,7 +1017,7 @@ function initializeCustomerAutocomplete() {
         clearTimeout(searchTimeout);
         const query = this.value.trim();
         currentQuery = query;
-        
+
         if (query.length < 2) {
             resultsContainer.classList.remove('show');
             customerHidden.value = '';
@@ -1057,7 +1030,7 @@ function initializeCustomerAutocomplete() {
         resultsContainer.classList.add('show');
 
         searchTimeout = setTimeout(() => {
-            fetch(`/invoice/search-suppliers/?q=${encodeURIComponent(query)}`) 
+            fetch(`/invoice/search-suppliers/?q=${encodeURIComponent(query)}`)
                 .then(res => res.json())
                 .then(data => {
                     addToCache(window.suppliersCache, query, data);
@@ -1073,7 +1046,7 @@ function initializeCustomerAutocomplete() {
     function displayCustomerResults(data, query) {
         if (query !== currentQuery) return;
         resultsContainer.innerHTML = '';
-        
+
         if (!data.results || data.results.length === 0) {
             resultsContainer.innerHTML = '<div class="autocomplete-item text-muted">لا توجد نتائج</div>';
             return;
@@ -1082,7 +1055,7 @@ function initializeCustomerAutocomplete() {
         data.results.forEach(cust => {
             const item = document.createElement('div');
             item.className = 'autocomplete-item';
-            
+
             const contentDiv = document.createElement('div');
             contentDiv.className = 'autocomplete-item-content';
 
@@ -1110,7 +1083,7 @@ function initializeCustomerAutocomplete() {
             contentDiv.appendChild(titleDiv);
             contentDiv.appendChild(detailsDiv);
             item.appendChild(contentDiv);
-            
+
             item.addEventListener('click', function() {
                 searchInput.value = cust.text;
                 customerHidden.value = cust.id;
@@ -1119,7 +1092,7 @@ function initializeCustomerAutocomplete() {
                 resultsContainer.classList.remove('show');
                 showSuccessMessage('تم اختيار العميل');
             });
-            
+
             resultsContainer.appendChild(item);
         });
     }
@@ -1132,7 +1105,7 @@ function initializeCustomerAutocomplete() {
 }
 
 // ============================================
-// [JS-06] البحث عن المنتجات
+// [JS-06] البحث عن المنتجات + إصلاح 6: عملة ديناميكية
 // ============================================
 function initializeProductAutocomplete(searchInput, hiddenInput, priceInput, rowElement) {
     const resultsContainer = searchInput.parentNode.querySelector('.product-results');
@@ -1143,7 +1116,7 @@ function initializeProductAutocomplete(searchInput, hiddenInput, priceInput, row
     searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout);
         const query = this.value.trim();
-        
+
         if(searchValueInput) searchValueInput.value = query;
         if(itemNameField) itemNameField.value = query;
 
@@ -1160,7 +1133,7 @@ function initializeProductAutocomplete(searchInput, hiddenInput, priceInput, row
                 displayProductResults(window.productsCache[query], query, resultsContainer, rowElement);
                 return;
             }
-            
+
             fetch(`/invoice/search-products/?q=${encodeURIComponent(query)}`)
                 .then(res => res.json())
                 .then(data => {
@@ -1173,7 +1146,7 @@ function initializeProductAutocomplete(searchInput, hiddenInput, priceInput, row
                 });
         }, 400);
     });
-    
+
     searchInput.addEventListener('blur', () => {
         setTimeout(() => resultsContainer.classList.remove('show'), 200);
     });
@@ -1181,7 +1154,7 @@ function initializeProductAutocomplete(searchInput, hiddenInput, priceInput, row
 
 function displayProductResults(data, query, resultsContainer, rowElement) {
     resultsContainer.innerHTML = '';
-    
+
     if (!data.results || data.results.length === 0) {
         resultsContainer.innerHTML = '<div class="autocomplete-item text-muted">لا توجد نتائج</div>';
         return;
@@ -1193,8 +1166,16 @@ function displayProductResults(data, query, resultsContainer, rowElement) {
     const searchValueInput = rowElement.querySelector('.product-search-value');
     const itemNameField = rowElement.querySelector('.item-name-field');
 
+    // إصلاح 6: عملة ديناميكية من قائمة العملات المختارة
+    const currencySelect = document.getElementById('id_sale_currency');
+    let currencySymbol = '';
+    if (currencySelect && currencySelect.selectedOptions && currencySelect.selectedOptions[0]) {
+        const opt = currencySelect.selectedOptions[0];
+        currencySymbol = opt.getAttribute('data-symbol') || opt.textContent.trim() || '';
+    }
+
     data.results.forEach(prod => {
-        const isUsed = window.usedProductIds.has(parseInt(prod.id));
+        const isUsed = window.usedProductIds.has(parseInt(prod.id, 10));
         const item = document.createElement('div');
         item.className = 'autocomplete-item';
         if (isUsed) item.style.backgroundColor = '#f8d7da';
@@ -1225,39 +1206,38 @@ function displayProductResults(data, query, resultsContainer, rowElement) {
 
         const priceSpan = document.createElement('span');
         priceSpan.className = 'autocomplete-item-price';
-        priceSpan.textContent = `${prod.price || 0} ر.س`;
+        priceSpan.textContent = `${prod.price || 0} ${currencySymbol}`;
         detailsDiv.appendChild(priceSpan);
 
         innerDiv.appendChild(detailsDiv);
         item.appendChild(innerDiv);
-        
+
         item.addEventListener('click', () => {
             if (isUsed) {
                 showErrorMessage('هذه المادة مستخدمة مسبقاً في هذه الفاتورة');
                 return;
             }
-            
+
             searchInput.value = prod.text;
             hiddenInput.value = prod.id;
             if(priceInput) priceInput.value = prod.price || 0;
             if(searchValueInput) searchValueInput.value = prod.text;
             if(itemNameField) itemNameField.value = prod.text;
-            
-            window.usedProductIds.add(parseInt(prod.id));
+
+            window.usedProductIds.add(parseInt(prod.id, 10));
             updateItemCalculations(rowElement);
             resultsContainer.classList.remove('show');
-            
-            // فقط عرض الصورة كمعاينة للواجهة (الـ Backend سيتكفل بنسخها بأمان)
+
             const targetId = rowElement.getAttribute('data-target-id');
             const previewContainer = document.getElementById(`product-image-preview-container-${targetId}`);
             if (previewContainer && prod.image_url) {
-                previewContainer.innerHTML = ''; 
+                previewContainer.innerHTML = '';
                 const imgEl = document.createElement('img');
                 imgEl.src = prod.image_url;
                 previewContainer.appendChild(imgEl);
                 previewContainer.classList.add('has-image');
             }
-            
+
             fetchProductBarcodes(prod.id, rowElement);
         });
         resultsContainer.appendChild(item);
@@ -1270,13 +1250,13 @@ function displayProductResults(data, query, resultsContainer, rowElement) {
 function addNewItem() {
     const tbody = document.getElementById('items-tbody');
     const totalForms = document.getElementById('id_items-TOTAL_FORMS');
-    const formNum = parseInt(totalForms.value);
-    
+    const formNum = parseInt(totalForms.value, 10);
+
     const newRow = document.createElement('tr');
     newRow.className = 'item-row';
     newRow.setAttribute('data-item-index', formNum);
     newRow.setAttribute('data-target-id', formNum);
-    
+
     newRow.innerHTML = `
         <td class="text-center fw-bold">${formNum + 1}</td>
         <td>
@@ -1286,7 +1266,7 @@ function addNewItem() {
             <input type="hidden" name="items-${formNum}-product_search" class="product-search-value">
             <input type="hidden" name="items-${formNum}-quantity_with_barcode" value="0">
             <input type="hidden" name="items-${formNum}-quantity_without_barcode" value="0">
-            
+
             <div class="product-search-container">
                 <input type="text" class="form-control product-search-input" placeholder="ابحث عن مادة..." autocomplete="off">
                 <div class="autocomplete-dropdown product-results"></div>
@@ -1301,33 +1281,33 @@ function addNewItem() {
             <div class="image-preview" id="product-image-preview-container-${formNum}"><i class="fas fa-camera"></i></div>
             <input type="file" name="items-${formNum}-sale_item_image" class="hidden-file-input" accept="image/*" id="id_items-${formNum}-sale_item_image">
         </td>
-        <td class="text-center"><button type="button" class="delete-btn"><i class="fas fa-trash"></i></button></td>
+        <td class="text-center"><button type="button" class="delete-btn" title="حذف البند" aria-label="حذف البند"><i class="fas fa-trash"></i></button></td>
     `;
-    
+
     const barcodeRow = document.createElement('tr');
     barcodeRow.className = 'barcode-row';
     barcodeRow.setAttribute('data-item-index', formNum);
     barcodeRow.style.display = window.barcodesVisible ? 'table-row' : 'none';
     barcodeRow.innerHTML = `<td colspan="8"><div class="barcode-field-container"><div class="barcode-fields-list"></div></div></td>`;
-    
+
     tbody.appendChild(newRow);
     tbody.appendChild(barcodeRow);
     totalForms.value = formNum + 1;
-    
+
     window.barcodeData[formNum] = [];
-    
+
     initializeProductAutocomplete(
-        newRow.querySelector('.product-search-input'), 
-        newRow.querySelector(`input[name="items-${formNum}-product"]`), 
-        newRow.querySelector(`input[name="items-${formNum}-unit_price"]`), 
-        newRow 
+        newRow.querySelector('.product-search-input'),
+        newRow.querySelector(`input[name="items-${formNum}-product"]`),
+        newRow.querySelector(`input[name="items-${formNum}-unit_price"]`),
+        newRow
     );
-    
+
     setupImagePreview(
-        newRow.querySelector('.image-preview'), 
+        newRow.querySelector('.image-preview'),
         newRow.querySelector('.hidden-file-input')
     );
-    
+
     setupItemEvents(newRow);
     updateItemsCountInput();
 }
@@ -1336,20 +1316,20 @@ function initializeAllItems() {
     document.querySelectorAll('.item-row').forEach((item) => {
         const itemIndex = item.getAttribute('data-item-index');
         if (!window.barcodeData[itemIndex]) window.barcodeData[itemIndex] = [];
-        
+
         const hiddenInput = item.querySelector('input[name$="-product"]');
         if (hiddenInput && hiddenInput.value) {
-            window.usedProductIds.add(parseInt(hiddenInput.value));
+            window.usedProductIds.add(parseInt(hiddenInput.value, 10));
             fetchProductBarcodes(hiddenInput.value, item);
         }
-        
+
         initializeProductAutocomplete(
-            item.querySelector('.product-search-input'), 
-            hiddenInput, 
-            item.querySelector('input[name$="-unit_price"]'), 
-            item 
+            item.querySelector('.product-search-input'),
+            hiddenInput,
+            item.querySelector('input[name$="-unit_price"]'),
+            item
         );
-        
+
         setupItemEvents(item);
         updateItemCalculations(item);
     });
@@ -1358,19 +1338,20 @@ function initializeAllItems() {
 function setupItemEvents(item) {
     const qtyInput = item.querySelector('input[name$="-sold_quantity"]');
     const priceInput = item.querySelector('input[name$="-unit_price"]');
-    
+
     [qtyInput, priceInput].forEach(input => {
         if (input) input.addEventListener('input', () => { updateItemCalculations(item); });
     });
-    
+
     const delBtn = item.querySelector('.delete-btn');
     if(delBtn) {
         delBtn.addEventListener('click', () => {
             const idx = item.getAttribute('data-item-index');
             const hiddenP = item.querySelector('input[name$="-product"]');
-            if(hiddenP && hiddenP.value) window.usedProductIds.delete(parseInt(hiddenP.value));
+            if(hiddenP && hiddenP.value) window.usedProductIds.delete(parseInt(hiddenP.value, 10));
             delete window.barcodeData[idx];
-            document.querySelector(`.barcode-row[data-item-index="${idx}"]`)?.remove();
+            const bcRow = document.querySelector(`.barcode-row[data-item-index="${idx}"]`);
+            if (bcRow) bcRow.remove();
             item.remove();
             updateTotalForms();
             updateItemsNumbers();
@@ -1392,7 +1373,7 @@ function setupAllImagePreviews() {
 }
 
 // ============================================
-// [JS-09] الباركودات
+// [JS-08] الباركودات
 // ============================================
 function fetchProductBarcodes(productId, rowElement) {
     const itemIndex = rowElement.getAttribute('data-item-index');
@@ -1413,7 +1394,7 @@ function fetchProductBarcodes(productId, rowElement) {
                 data.barcodes.forEach(bc => {
                     const val = bc.barcode_in || bc.barcode;
                     if(val) window.barcodeData[itemIndex].push(val);
-                    
+
                     const div = document.createElement('div');
                     div.className = 'barcode-item';
 
@@ -1428,6 +1409,7 @@ function fetchProductBarcodes(productId, rowElement) {
                     btn.type = 'button';
                     btn.className = 'barcode-remove-btn';
                     btn.title = 'إزالة من الفاتورة';
+                    btn.setAttribute('aria-label', 'إزالة الباركود');
                     btn.innerHTML = '<i class="fas fa-times"></i>';
 
                     btn.addEventListener('click', function() {
@@ -1436,7 +1418,7 @@ function fetchProductBarcodes(productId, rowElement) {
                         div.remove();
                         qtyInput.value = window.barcodeData[itemIndex].length;
                         if(withBarcodeInput) withBarcodeInput.value = window.barcodeData[itemIndex].length;
-                        
+
                         if (window.barcodeData[itemIndex].length === 0) {
                             barcodeRow.style.display = 'none';
                             qtyInput.readOnly = false;
@@ -1450,9 +1432,9 @@ function fetchProductBarcodes(productId, rowElement) {
                 });
 
                 qtyInput.value = data.barcodes.length;
-                qtyInput.readOnly = true; 
+                qtyInput.readOnly = true;
                 if(withBarcodeInput) withBarcodeInput.value = data.barcodes.length;
-                barcodeRow.style.display = 'table-row'; 
+                barcodeRow.style.display = 'table-row';
             } else {
                 barcodeRow.style.display = 'none';
                 qtyInput.readOnly = false;
@@ -1460,14 +1442,20 @@ function fetchProductBarcodes(productId, rowElement) {
             }
             updateItemCalculations(rowElement);
         })
-        .catch(err => console.error("خطأ في جلب الباركودات", err));
+        .catch(err => {
+            console.error("خطأ في جلب الباركودات", err);
+            qtyInput.readOnly = false;
+            qtyInput.value = 1;
+            if(withBarcodeInput) withBarcodeInput.value = 0;
+            updateItemCalculations(rowElement);
+        });
 }
 
 function hideAllBarcodes() { document.querySelectorAll('.barcode-row').forEach(r => r.style.display = 'none'); }
 function showAllBarcodes() { document.querySelectorAll('.barcode-row').forEach(r => { if(r.querySelector('.barcode-fields-list').children.length > 0) r.style.display = 'table-row'; }); }
 
 // ============================================
-// [JS-10] الحسابات المالية
+// [JS-09] الحسابات المالية
 // ============================================
 function updateFinancialCalculations() {
     let subtotal = 0;
@@ -1476,11 +1464,11 @@ function updateFinancialCalculations() {
     const add = parseFloat(document.getElementById('invoice-addition')?.value) || 0;
     const disc = parseFloat(document.getElementById('invoice-discount')?.value) || 0;
     const total = subtotal + tax + add - disc;
-    
+
     if(document.getElementById('subtotal-amount')) document.getElementById('subtotal-amount').textContent = subtotal.toFixed(2);
     if(document.getElementById('tax-amount')) document.getElementById('tax-amount').textContent = tax.toFixed(2);
     if(document.getElementById('grand-total')) document.getElementById('grand-total').textContent = total.toFixed(2);
-    
+
     copyGrandTotalToPaidAmount();
     updateRemainingAmount();
     document.dispatchEvent(new Event('financialCalculationsUpdated'));
@@ -1509,7 +1497,7 @@ function setupFinancialCalculations() {
 }
 
 // ============================================
-// [JS-11] المعاملة الذرية (AJAX Form Submit)
+// [JS-10] الإرسال عبر AJAX
 // ============================================
 function setupGlobalEvents() {
     document.getElementById('add-single-item')?.addEventListener('click', addNewItem);
@@ -1521,12 +1509,12 @@ function setupGlobalEvents() {
 
 function handleFormSubmit(e) {
     e.preventDefault();
-    
+
     const form = e.target;
     const submitBtn = document.getElementById('save-btn');
     const overlay = document.getElementById('loading-overlay');
     const messagesContainer = document.getElementById('system-messages-container');
-    
+
     messagesContainer.innerHTML = '';
     document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
 
@@ -1573,14 +1561,14 @@ function handleFormSubmit(e) {
     fetch(form.action, {
         method: 'POST',
         body: formData,
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '' }
     })
     .then(response => {
         if (response.redirected) {
             window.location.href = response.url;
             return null;
         }
-        
+
         const contentType = response.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
             return response.json().then(data => ({ isJson: true, data, status: response.status }));
@@ -1595,7 +1583,7 @@ function handleFormSubmit(e) {
             if (result.status === 200 && result.data.redirect_url) {
                 window.location.href = result.data.redirect_url;
             } else {
-                showBackendErrors(`<ul><li>${result.data.error || result.data.message || 'حدث خطأ في البيانات'}</li></ul>`);
+                showBackendErrors(`<ul><li>${sanitizeHTML(result.data.error || result.data.message || 'حدث خطأ في البيانات')}</li></ul>`);
             }
         } else {
             showBackendErrors(result.htmlText);
@@ -1612,12 +1600,12 @@ function handleFormSubmit(e) {
 }
 
 // ============================================
-// [JS-12] أحداث عامة أخرى
+// [JS-11] أحداث عامة + إصلاح 5: setupShippingCompanyEvent مع check() عند التحميل
 // ============================================
 function setupItemsCountInput() {
     const inp = document.getElementById('items-count');
     if(inp) inp.addEventListener('input', function() {
-        const target = parseInt(this.value) || 1;
+        const target = parseInt(this.value, 10) || 1;
         const current = document.querySelectorAll('.item-row').length;
         if(target > current) for(let i=0; i<target-current; i++) addNewItem();
         else if(target < current) {
@@ -1626,8 +1614,9 @@ function setupItemsCountInput() {
                 const item = items[i];
                 const idx = item.getAttribute('data-item-index');
                 const hid = item.querySelector('input[name$="-product"]');
-                if(hid && hid.value) window.usedProductIds.delete(parseInt(hid.value));
-                document.querySelector(`.barcode-row[data-item-index="${idx}"]`)?.remove();
+                if(hid && hid.value) window.usedProductIds.delete(parseInt(hid.value, 10));
+                const bcRow = document.querySelector(`.barcode-row[data-item-index="${idx}"]`);
+                if (bcRow) bcRow.remove();
                 item.remove();
             }
             updateTotalForms();
@@ -1650,17 +1639,14 @@ function setupShippingCompanyEvent() {
     const sel = document.getElementById('id_sale_shipping_company');
     const col = document.getElementById('shipping-num-col');
     const notes = document.getElementById('notes-col');
-    if(sel && col && notes) {
-        sel.addEventListener('change', function() {
-            if(this.value) {
-                col.classList.remove('d-none');
-                notes.classList.replace('col-12', 'col-md-9');
-            } else {
-                col.classList.add('d-none');
-                notes.classList.replace('col-md-9', 'col-12');
-            }
-        });
+    function check() {
+        if (sel && col && notes) {
+            if(sel.value) { col.classList.remove('d-none'); notes.classList.replace('col-12', 'col-md-9'); }
+            else { col.classList.add('d-none'); notes.classList.replace('col-md-9', 'col-12'); }
+        }
     }
+    if (sel) sel.addEventListener('change', check);
+    check();
 }
 
 function setupPaymentMethodEvent() {
@@ -1672,30 +1658,13 @@ function setupPaymentMethodEvent() {
 }
 
 function updateItemsCountInput() { const inp = document.getElementById('items-count'); if(inp) inp.value = document.querySelectorAll('.item-row').length; }
-function updateTotalForms() { document.getElementById('id_items-TOTAL_FORMS').value = document.querySelectorAll('.item-row').length; }
-function updateItemsNumbers() { document.querySelectorAll('.item-row').forEach((r,i) => r.querySelector('td:first-child').textContent = i+1); }
-
-
+function updateTotalForms() { const tf = document.getElementById('id_items-TOTAL_FORMS'); if (tf) tf.value = document.querySelectorAll('.item-row').length; }
+function updateItemsNumbers() { document.querySelectorAll('.item-row').forEach((r,i) => { const td = r.querySelector('td:first-child'); if (td) td.textContent = i+1; }); }
 
 // ============================================
-// [JS-12] تفعيل Popover لعلامات الاستفهام
+// [JS-VALIDATE] فحص المبلغ المدفوع (مدمج في DOMContentLoaded)
 // ============================================
-document.addEventListener('DOMContentLoaded', function () {
-    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-    var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
-        return new bootstrap.Popover(popoverTriggerEl, {
-            trigger: 'hover'
-        });
-    });
-});
-
-// ============================================
-// [JS-VALIDATE] ✅✅✅ التحقق الفوري من المبلغ المدفوع مقابل الإجمالي
-// وحدة مستقلة — تعمل قبل handleFormSubmit [JS-11] دون تعديل أي سطر منه
-// ============================================
-(function() {
-    'use strict';
-
+function initPaidAmountValidation() {
     function parseNum(v) { return parseFloat(String(v || '').replace(/,/g, '')) || 0; }
     function getPaidInput() { return document.getElementById('paid-amount'); }
     function getContainer() { return document.getElementById('paid-amount-container'); }
@@ -1705,7 +1674,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return el ? parseNum(el.textContent) : 0;
     }
 
-    // بناء حاوية رسالة الخطأ أسفل الحقل تلقائياً — بدون تعديل HTML
     function ensureErrorDiv() {
         var container = getContainer();
         if (container && !getErrorDiv()) {
@@ -1732,12 +1700,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // الإرجاع: true = سليم / false = يتجاوز الإجمالي
     function validatePaidAmount(withFeedback) {
         var input = getPaidInput(), container = getContainer();
         if (!input || !container) return true;
 
-        // الحقل مخفي (طريقة دفع غير نقدية) → لا تحقق — متوافق مع checkPaymentMethod
         if (!container.classList.contains('show')) { clearFeedback(); return true; }
 
         var paid = parseNum(input.value);
@@ -1763,42 +1729,27 @@ document.addEventListener('DOMContentLoaded', function () {
             input.focus();
             if (input.scrollIntoView) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        if (typeof showErrorMessage === 'function') {
-            showErrorMessage('⛔ لا يمكن الحفظ: المبلغ المدفوع أكبر من قيمة الفاتورة');
-        }
     }
 
-    function initPaidAmountValidation() {
-        ensureErrorDiv();
-        var input = getPaidInput();
-        if (!input) return;
+    ensureErrorDiv();
+    var input = getPaidInput();
+    if (!input) return;
 
-        // ✅ احمرار فوري + رسالة أسفل الحقل أثناء الكتابة وعند مغادرة الحقل
-        input.addEventListener('input', function() { validatePaidAmount(); });
-        input.addEventListener('change', function() { validatePaidAmount(); });
+    input.addEventListener('input', function() { validatePaidAmount(); });
+    input.addEventListener('change', function() { validatePaidAmount(); });
 
-        // ✅ إعادة التحقق عند أي تغيّر في الإجمالي (بنود / ضريبة / خصم / نسخ تلقائي)
-        document.addEventListener('financialCalculationsUpdated', function() { validatePaidAmount(); });
-        document.addEventListener('remainingAmountUpdated', function() { validatePaidAmount(); });
+    document.addEventListener('financialCalculationsUpdated', function() { validatePaidAmount(); });
+    document.addEventListener('remainingAmountUpdated', function() { validatePaidAmount(); });
 
-        // ✅✅✅ منع الحفظ — مرحلة الالتقاط (capture) = تعمل قبل handleFormSubmit [JS-11]
-        document.addEventListener('submit', function(e) {
-            if (e.target && e.target.id === 'sale-form') blockIfInvalid(e);
-        }, true);
-        document.addEventListener('click', function(e) {
-            var btn = e.target.closest ? e.target.closest('#sale-form button[type="submit"]') : null;
-            if (btn) blockIfInvalid(e);
-        }, true);
+    document.addEventListener('submit', function(e) {
+        if (e.target && e.target.id === 'sale-form') blockIfInvalid(e);
+    }, true);
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest ? e.target.closest('#sale-form button[type="submit"]') : null;
+        if (btn) blockIfInvalid(e);
+    }, true);
 
-        // ✅ فحص أولي بعد اكتمال تهيئة الصفحة
-        setTimeout(function() { validatePaidAmount(); }, 900);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initPaidAmountValidation);
-    } else {
-        initPaidAmountValidation();
-    }
-})();
+    setTimeout(function() { validatePaidAmount(); }, 900);
+}
 </script>
 {% endblock %}

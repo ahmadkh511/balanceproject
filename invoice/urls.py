@@ -40,6 +40,10 @@ urlpatterns = [
     path('products/<slug:slug>/edit/', views.product_edit, name='product_edit'),
     path('products/<slug:product_slug>/barcode/create/', views.barcode_create, name='barcode_create'),
 
+    path('products/import-excel/', views.product_import_excel, name='product_import_excel'),
+
+
+
     path('api/spec-values/<int:type_id>/', get_spec_values_api, name='get_spec_values_api'),
 
     path('settings/specs/manage/', manage_specs, name='manage_specs'),
@@ -70,7 +74,10 @@ urlpatterns = [
     path('search-products/', views.search_products, name='search_products'),
     path('api/product/<int:product_id>/', views.get_product_details, name='get_product_details'),
     path('api/barcode/<str:barcode>/', views.api_barcode_search, name='api_barcode_search'),
-    
+
+
+
+
     # ================ APIs للدفع والصندوق ================
     path('get-payment-method/<int:pk>/', views.get_payment_method, name='get_payment_method'),
     path('update-payment-method-cash/<int:pk>/', views.update_payment_method_cash, name='update_payment_method_cash'),

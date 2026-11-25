@@ -3464,6 +3464,22 @@ def delete_label_size(request, pk):
     return redirect('invoice:manage_label_sizes')
 
 
+# views.py
+import json
+import openpyxl
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import permission_required
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Prefetch
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .models import Product, Barcode  # عدّل المسار حسب مشروعك
+
+
 @login_required
 @permission_required('invoice.view_product', raise_exception=True)
 def product_list(request):
@@ -3471,10 +3487,97 @@ def product_list(request):
     products = Product.objects.all().prefetch_related(
         Prefetch('barcodes', queryset=Barcode.objects.filter(status='active'), to_attr='active_barcodes')
     ).order_by('-date_created')
-    
+
     return render(request, 'invoice/products/product_list.html', {
         'products': products,
-        'title': _('إدارة المنتجات')
+        'title': _('إدارة المنتجات'),
+    })
+
+
+@login_required
+@permission_required('invoice.add_product', raise_exception=True)
+@require_POST
+def product_import_excel(request):
+    """
+    استيراد منتجات من ملف Excel.
+    الأعمدة المتوقعة (كما يصدّرها القالب):
+    A: #  |  B: اسم المنتج  |  C: المخزون  |  D: عدد السيريالات  |  E: الباركود الأساسي  |  F: السيريالات
+    """
+    uploaded = request.FILES.get('file')
+    if not uploaded:
+        return JsonResponse({'ok': False, 'error': 'لم يتم إرسال أي ملف'}, status=400)
+
+    if not uploaded.name.lower().endswith(('.xlsx', '.xlsm')):
+        return JsonResponse({'ok': False, 'error': 'الملف يجب أن يكون بصيغة .xlsx'}, status=400)
+
+    try:
+        wb = openpyxl.load_workbook(uploaded, data_only=True, read_only=True)
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': f'تعذر قراءة الملف: {e}'}, status=400)
+
+    ws = wb.active
+    if ws is None:
+        return JsonResponse({'ok': False, 'error': 'الملف لا يحتوي على ورقة عمل'}, status=400)
+
+    created = 0
+    updated = 0
+    skipped = 0
+    errors = []
+
+    rows = list(ws.iter_rows(min_row=2, values_only=True))
+    if not rows:
+        return JsonResponse({'ok': False, 'error': 'لا توجد بيانات في الملف'}, status=400)
+
+    try:
+        with transaction.atomic():
+            for idx, row in enumerate(rows, start=2):
+                # نتأكد من وجود أعمدة كافية
+                if row is None or len(row) < 2:
+                    skipped += 1
+                    continue
+
+                name = (row[1] or '').strip() if len(row) > 1 else ''
+                if not name:
+                    skipped += 1
+                    continue
+
+                main_barcode = ''
+                if len(row) > 4 and row[4] is not None:
+                    main_barcode = str(row[4]).strip()
+
+                # إذا لا يوجد باركود ولا اسم، تجاهل
+                if not main_barcode:
+                    skipped += 1
+                    continue
+
+                try:
+                    obj, is_new = Product.objects.update_or_create(
+                        main_barcode=main_barcode,
+                        defaults={'product_name': name},
+                    )
+                    # ملاحظة: إذا لم يكن main_barcode فريداً في الموديل،
+                    # فسيتم إنشاء نسخة جديدة بدل التحديث. تأكد من unique=True أو استخدم معياراً آخر.
+                    if is_new:
+                        created += 1
+                    else:
+                        updated += 1
+                except Exception as e:
+                    errors.append(f'صف {idx}: {e}')
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': f'فشل الاستيراد: {e}'}, status=500)
+    finally:
+        try:
+            wb.close()
+        except Exception:
+            pass
+
+    return JsonResponse({
+        'ok': True,
+        'created': created,
+        'updated': updated,
+        'skipped': skipped,
+        'errors': errors,
+        'total': len(rows),
     })
 
 

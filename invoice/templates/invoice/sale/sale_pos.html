@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{# بند 4.7.1 — تحصين قالب نقطة البيع: بناء DOM آمن عبر textContent/replaceChildren، طباعة عبر iframe.srcdoc، ترويسة X-CSRFToken، فحص الدفع الزائد، عملة ديناميكية، parseInt بأساس 10، aria-label #}
 
 {% block title %}نقطة بيع (POS){% endblock %}
 
@@ -157,7 +158,7 @@ body { background-color: #f1f8f9; font-family: 'Tajawal', sans-serif; }
             {{ form.sale_shipping_num }} {{ form.sale_notes }} {{ form.sale_addition }}
             {{ form.sale_image }} {{ form.sale_tax_percentage }}
         </div>
-        
+
         {{ formset.management_form }}
 
         <div class="pos-header">
@@ -235,7 +236,7 @@ body { background-color: #f1f8f9; font-family: 'Tajawal', sans-serif; }
         <td><input type="number" name="items-__prefix__-sold_quantity" value="1" step="1" min="1" class="form-control pos-qty"></td>
         <td><input type="number" name="items-__prefix__-unit_price" value="0" step="0.01" min="0" class="form-control pos-price"></td>
         <td><input type="text" class="form-control item-total" readonly value="0.00"></td>
-        <td><button type="button" class="delete-btn"><i class="fas fa-trash"></i></button></td>
+        <td><button type="button" class="delete-btn" aria-label="حذف البند" title="حذف البند"><i class="fas fa-trash"></i></button></td>
     </tr>
 </template>
 
@@ -246,8 +247,46 @@ body { background-color: #f1f8f9; font-family: 'Tajawal', sans-serif; }
 window.productsCache = {};
 window.usedProductIds = new Set();
 window.isPaymentMethodCash = false;
-window.lastInvoiceData = {}; 
+window.lastInvoiceData = {};
 const PARKED_INVOICES_KEY = 'pos_parked_invoices';
+
+// ============================================
+// 0. أدوات مساعدة آمنة (بند 4.7.1)
+// ============================================
+// تهريب النصوص قبل وضعها في أي HTML (الإيصال الحراري مثلا) — بند 4.7.1 (فحص 1)
+function escapeHtml(text) {
+    return String((text == null) ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// قراءة رمز CSRF من الحقل المخفي أو الكوكيز — بند 4.7.1 (فحص 5: CSRF في ترويسات fetch)
+function getCsrfToken() {
+    const input = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (input && input.value) return input.value;
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+// اسم العملة المختارة ديناميكياً بدل العملة الثابتة القديمة — بند 4.7.1 (فحص 10)
+function getActiveCurrencyName() {
+    const currencySelect = document.getElementById('id_sale_currency');
+    if (currencySelect && currencySelect.value && currencySelect.selectedIndex >= 0) {
+        return currencySelect.options[currencySelect.selectedIndex].text;
+    }
+    return 'العملة الأساسية';
+}
+
+// بناء عنصر رسالة داخل قوائم الاقتراحات عبر DOM APIs — بند 4.7.1 (فحص 1: بناء آمن)
+function makeInfoItem(text, extraClass) {
+    const div = document.createElement('div');
+    div.className = 'autocomplete-item' + (extraClass ? ' ' + extraClass : '');
+    div.textContent = text;
+    return div;
+}
 
 // ============================================
 // 1. اختصارات لوحة المفاتيح و الطباعة الحرارية
@@ -295,13 +334,14 @@ function setupKeyboardShortcuts() {
     });
 }
 
-// إنشاء وطباعة الفاتورة الحرارية
+// إنشاء وطباعة الفاتورة الحرارية عبر iframe.srcdoc — بند 4.7.1 (فحص 2: بديل النافذة المنبثقة القديمة، متوافق مع CSP)
+// جميع القيم الديناميكية تمر عبر escapeHtml قبل حقنها في الإيصال
 function triggerThermalPrint() {
     const data = window.lastInvoiceData;
     const receiptHtml = `
         <html dir="rtl" lang="ar">
         <head>
-            <style>
+            <style nonce="{{ csp_nonce }}">
                 body { font-family: 'Tajawal', 'Courier New', monospace; width: 80mm; margin: 0 auto; padding: 5mm; font-size: 12px; background: white; color: black; }
                 .header { text-align: center; margin-bottom: 10px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
                 .header h2 { margin: 0; font-size: 18px; }
@@ -319,40 +359,58 @@ function triggerThermalPrint() {
         <body>
             <div class="header">
                 <h2>فاتورة مبيعات</h2>
-                <p>رقم الفاتورة: ${data.uid}</p>
-                <p>التاريخ: ${data.date}</p>
-                <p>العميل: ${data.customer}</p>
-                <p>طريقة الدفع: ${data.payment}</p>
-                <p>العملة: ${data.currency}</p>
+                <p>رقم الفاتورة: ${escapeHtml(data.uid)}</p>
+                <p>التاريخ: ${escapeHtml(data.date)}</p>
+                <p>العميل: ${escapeHtml(data.customer)}</p>
+                <p>طريقة الدفع: ${escapeHtml(data.payment)}</p>
+                <p>العملة: ${escapeHtml(data.currency)}</p>
             </div>
             <table>
                 <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
                 <tbody>
-                    ${data.items.map(item => `<tr><td>${item.name}</td><td>${item.qty}</td><td>${item.price}</td><td>${item.total}</td></tr>`).join('')}
+                    ${data.items.map(item => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.qty)}</td><td>${escapeHtml(item.price)}</td><td>${escapeHtml(item.total)}</td></tr>`).join('')}
                 </tbody>
             </table>
             <div class="totals">
-                <div class="total-row"><span>الإجمالي:</span><span>${data.subtotal}</span></div>
-                <div class="total-row"><span>الخصم:</span><span>${data.discount}</span></div>
-                <div class="total-row grand-total"><span>المطلوب:</span><span>${data.grandTotal}</span></div>
-                <div class="total-row"><span>المدفوع:</span><span>${data.paid}</span></div>
-                ${data.balance !== '0.00' ? `<div class="total-row"><span>المتبقي:</span><span>${data.balance}</span></div>` : ''}
+                <div class="total-row"><span>الإجمالي:</span><span>${escapeHtml(data.subtotal)}</span></div>
+                <div class="total-row"><span>الخصم:</span><span>${escapeHtml(data.discount)}</span></div>
+                <div class="total-row grand-total"><span>المطلوب:</span><span>${escapeHtml(data.grandTotal)}</span></div>
+                <div class="total-row"><span>المدفوع:</span><span>${escapeHtml(data.paid)}</span></div>
+                ${data.balance !== '0.00' ? `<div class="total-row"><span>المتبقي:</span><span>${escapeHtml(data.balance)}</span></div>` : ''}
             </div>
             <div class="footer">شكراً لتعاملكم معنا</div>
         </body>
         </html>
     `;
-    const printWindow = window.open('', '', 'width=300,height=600');
-    printWindow.document.write(receiptHtml);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => { printWindow.print(); }, 500);
+    const printFrame = document.createElement('iframe');
+    printFrame.style.position = 'fixed';
+    printFrame.style.right = '0';
+    printFrame.style.bottom = '0';
+    printFrame.style.width = '0';
+    printFrame.style.height = '0';
+    printFrame.style.border = '0';
+    printFrame.setAttribute('title', 'طباعة الفاتورة الحرارية');
+    printFrame.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(printFrame);
+    printFrame.srcdoc = receiptHtml;
+    printFrame.addEventListener('load', function() {
+        setTimeout(function() {
+            try {
+                printFrame.contentWindow.focus();
+                printFrame.contentWindow.print();
+            } catch (err) {
+                console.error('Print error:', err);
+            } finally {
+                setTimeout(function() { printFrame.remove(); }, 1500);
+            }
+        }, 100);
+    });
     resetPosForm();
 }
 
 function resetPosForm() {
     document.getElementById('print-dialog').classList.remove('show');
-    document.getElementById('items-tbody').innerHTML = '';
+    document.getElementById('items-tbody').replaceChildren();
     document.getElementById('invoice-discount').value = 0;
     document.querySelector('input[name="items-TOTAL_FORMS"]').value = 0;
     document.getElementById('customer-search').value = '';
@@ -405,12 +463,13 @@ function parkCurrentInvoice() {
 
     const currencySelectForPark = document.getElementById('id_sale_currency');
     const parkedData = {
-        id: Date.now(), 
+        id: Date.now(),
         timestamp: new Date().toLocaleString('ar-EG'),
         customerName: document.getElementById('customer-search').value || 'عميل نقدي',
         customerId: document.getElementById('id_sale_customer').value,
         paymentMethod: document.getElementById('id_sale_payment_method').value,
         currencyId: currencySelectForPark ? currencySelectForPark.value : '',
+        currencyName: getActiveCurrencyName(),
         discount: document.getElementById('invoice-discount').value,
         items: items
     };
@@ -419,7 +478,7 @@ function parkCurrentInvoice() {
     invoices.push(parkedData);
     saveParkedInvoices(invoices);
     resetPosForm();
-    
+
     const badge = document.getElementById('parked-badge');
     badge.style.transform = "scale(1.5)";
     setTimeout(() => badge.style.transform = "scale(1)", 300);
@@ -429,30 +488,69 @@ function loadParkedInvoices() {
     const invoices = getParkedInvoices();
     const listContainer = document.getElementById('parked-list');
     const dialog = document.getElementById('parked-dialog');
-    
-    listContainer.innerHTML = ''; // تفريغ المحتوى السابق
+
+    listContainer.replaceChildren(); // تفريغ المحتوى السابق بأمان
 
     if (invoices.length === 0) {
-        listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">لا توجد فواتير معلقة حالياً</div>';
+        const emptyDiv = document.createElement('div');
+        emptyDiv.style.textAlign = 'center';
+        emptyDiv.style.padding = '20px';
+        emptyDiv.style.color = '#888';
+        emptyDiv.textContent = 'لا توجد فواتير معلقة حالياً';
+        listContainer.appendChild(emptyDiv);
     } else {
         invoices.forEach(inv => {
+            // بناء العناصر عبر DOM APIs مع textContent — بند 4.7.1 (فحص 1)
             const itemDiv = document.createElement('div');
             itemDiv.className = 'parked-item';
-            // استخدام data-id و data-action بدلاً من onclick لتجنب خطأ CSP
-            itemDiv.innerHTML = `
-                <div class="parked-item-info">
-                    <h6><i class="fas fa-receipt me-1"></i> ${inv.customerName}</h6>
-                    <small>${inv.timestamp} - بنود: ${inv.items.length} - خصم: ${inv.discount} ر.س</small>
-                </div>
-                <div class="parked-item-actions">
-                    <button class="btn-retrieve-park" data-action="retrieve" data-id="${inv.id}"><i class="fas fa-undo"></i> استرجاع</button>
-                    <button class="btn-delete-park" data-action="delete" data-id="${inv.id}"><i class="fas fa-trash"></i></button>
-                </div>
-            `;
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'parked-item-info';
+
+            const titleEl = document.createElement('h6');
+            const titleIcon = document.createElement('i');
+            titleIcon.className = 'fas fa-receipt me-1';
+            titleEl.appendChild(titleIcon);
+            titleEl.appendChild(document.createTextNode(' ' + inv.customerName));
+
+            const detailsEl = document.createElement('small');
+            detailsEl.textContent = inv.timestamp + ' - بنود: ' + inv.items.length + ' - خصم: ' + inv.discount + ' ' + (inv.currencyName || getActiveCurrencyName());
+
+            infoDiv.appendChild(titleEl);
+            infoDiv.appendChild(detailsEl);
+
+            // استخدام data-action و data-id مع تفويض الأحداث بدلاً من onclick لتجنب خطأ CSP
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'parked-item-actions';
+
+            const retrieveBtn = document.createElement('button');
+            retrieveBtn.className = 'btn-retrieve-park';
+            retrieveBtn.setAttribute('data-action', 'retrieve');
+            retrieveBtn.setAttribute('data-id', inv.id);
+            retrieveBtn.setAttribute('aria-label', 'استرجاع الفاتورة المعلقة');
+            const retrieveIcon = document.createElement('i');
+            retrieveIcon.className = 'fas fa-undo me-1';
+            retrieveBtn.appendChild(retrieveIcon);
+            retrieveBtn.appendChild(document.createTextNode(' استرجاع'));
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-delete-park';
+            deleteBtn.setAttribute('data-action', 'delete');
+            deleteBtn.setAttribute('data-id', inv.id);
+            deleteBtn.setAttribute('aria-label', 'حذف الفاتورة المعلقة');
+            const deleteIcon = document.createElement('i');
+            deleteIcon.className = 'fas fa-trash';
+            deleteBtn.appendChild(deleteIcon);
+
+            actionsDiv.appendChild(retrieveBtn);
+            actionsDiv.appendChild(deleteBtn);
+
+            itemDiv.appendChild(infoDiv);
+            itemDiv.appendChild(actionsDiv);
             listContainer.appendChild(itemDiv);
         });
     }
-    
+
     dialog.classList.add('show');
 }
 
@@ -463,7 +561,7 @@ function setupParkedInvoiceActions() {
         if (!btn) return;
 
         const action = btn.dataset.action;
-        const id = parseInt(btn.dataset.id);
+        const id = parseInt(btn.dataset.id, 10);
 
         if (action === 'retrieve') {
             retrieveParkedInvoice(id);
@@ -476,7 +574,7 @@ function setupParkedInvoiceActions() {
 function retrieveParkedInvoice(id) {
     const invoices = getParkedInvoices();
     const invIndex = invoices.findIndex(inv => inv.id === id);
-    
+
     if (invIndex === -1) return;
 
     const inv = invoices[invIndex];
@@ -514,7 +612,7 @@ function deleteParkedInvoice(id) {
     let invoices = getParkedInvoices();
     invoices = invoices.filter(inv => inv.id !== id);
     saveParkedInvoices(invoices);
-    loadParkedInvoices(); 
+    loadParkedInvoices();
 }
 
 // ============================================
@@ -528,20 +626,27 @@ function initializeCustomerAutocomplete() {
     const addressInput = document.getElementById('id_sale_address');
     if (!searchInput || !resultsContainer || !customerHidden) return;
     let searchTimeout; let currentQuery = '';
-    
+
     searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout); const query = this.value.trim(); currentQuery = query;
         if (query.length < 2) { resultsContainer.classList.remove('show'); customerHidden.value = ''; if(phoneInput) phoneInput.value = ''; if(addressInput) addressInput.value = ''; return; }
-        resultsContainer.innerHTML = '<div class="autocomplete-item">جاري البحث...</div>'; resultsContainer.classList.add('show');
+        resultsContainer.replaceChildren(makeInfoItem('جاري البحث...')); resultsContainer.classList.add('show');
         searchTimeout = setTimeout(() => {
             fetch(`/invoice/search-suppliers/?q=${encodeURIComponent(query)}`).then(res => res.json()).then(data => {
-                if (query !== currentQuery) return; resultsContainer.innerHTML = '';
-                if (!data.results || data.results.length === 0) { resultsContainer.innerHTML = '<div class="autocomplete-item text-muted">لا توجد نتائج</div>'; return; }
+                if (query !== currentQuery) return;
+                resultsContainer.replaceChildren();
+                if (!data.results || data.results.length === 0) { resultsContainer.appendChild(makeInfoItem('لا توجد نتائج', 'text-muted')); return; }
                 data.results.forEach(cust => {
                     const item = document.createElement('div'); item.className = 'autocomplete-item';
                     const titleDiv = document.createElement('div'); titleDiv.className = 'autocomplete-item-title'; titleDiv.textContent = cust.text;
                     const detailsDiv = document.createElement('div'); detailsDiv.className = 'autocomplete-item-details';
-                    if (cust.phone) { const s = document.createElement('span'); s.innerHTML = '<i class="fas fa-phone me-1"></i>'; s.appendChild(document.createTextNode(cust.phone)); detailsDiv.appendChild(s); }
+                    if (cust.phone) {
+                        const s = document.createElement('span');
+                        const phoneIcon = document.createElement('i'); phoneIcon.className = 'fas fa-phone me-1';
+                        s.appendChild(phoneIcon);
+                        s.appendChild(document.createTextNode(cust.phone));
+                        detailsDiv.appendChild(s);
+                    }
                     item.appendChild(titleDiv); item.appendChild(detailsDiv);
                     item.addEventListener('click', function() { searchInput.value = cust.text; customerHidden.value = cust.id; if(phoneInput) phoneInput.value = cust.phone || ''; if(addressInput) addressInput.value = cust.address || ''; resultsContainer.classList.remove('show'); document.getElementById('pos-main-scanner').focus(); });
                     resultsContainer.appendChild(item);
@@ -564,7 +669,7 @@ function setupPaymentMethodLogic() {
     paymentSelect.addEventListener('change', function() {
         const isCash = this.options[this.selectedIndex].text.includes('نقد') || this.options[this.selectedIndex].text.includes('كاش');
         window.isPaymentMethodCash = isCash;
-        if (isCash) { paidAmountRow.style.display = 'flex'; paidAmountInput.value = parseFloat(grandTotalEl.textContent) || 0; } 
+        if (isCash) { paidAmountRow.style.display = 'flex'; paidAmountInput.value = parseFloat(grandTotalEl.textContent) || 0; }
         else { paidAmountRow.style.display = 'none'; paidAmountInput.value = 0; }
     });
     paymentSelect.dispatchEvent(new Event('change'));
@@ -580,7 +685,7 @@ function initializePosScanner() {
     searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout); const query = this.value.trim();
         if (query.length < 2) { resultsContainer.classList.remove('show'); return; }
-        resultsContainer.innerHTML = '<div class="autocomplete-item">جاري البحث...</div>'; resultsContainer.classList.add('show');
+        resultsContainer.replaceChildren(makeInfoItem('جاري البحث...')); resultsContainer.classList.add('show');
         searchTimeout = setTimeout(() => {
             if (window.productsCache[query]) { displayPosResults(window.productsCache[query], query, resultsContainer); return; }
             fetch(`/invoice/search-products/?q=${encodeURIComponent(query)}`).then(res => res.json()).then(data => { window.productsCache[query] = data; displayPosResults(data, query, resultsContainer); });
@@ -588,11 +693,17 @@ function initializePosScanner() {
     });
 }
 function displayPosResults(data, query, resultsContainer) {
-    resultsContainer.innerHTML = '';
-    if (!data.results || data.results.length === 0) { resultsContainer.innerHTML = '<div class="autocomplete-item text-muted">لا توجد نتائج</div>'; return; }
+    resultsContainer.replaceChildren();
+    if (!data.results || data.results.length === 0) { resultsContainer.appendChild(makeInfoItem('لا توجد نتائج', 'text-muted')); return; }
     data.results.forEach(prod => {
+        // بناء النتيجة عبر DOM APIs مع textContent — بند 4.7.1 (فحص 1) وبعملة ديناميكية — (فحص 10)
         const item = document.createElement('div'); item.className = 'autocomplete-item';
-        item.innerHTML = `<strong>${prod.text}</strong> - <span style="color:var(--aqua-4)">${prod.price} ر.س</span>`;
+        const nameEl = document.createElement('strong'); nameEl.textContent = prod.text;
+        const priceEl = document.createElement('span'); priceEl.style.color = 'var(--aqua-4)';
+        priceEl.textContent = prod.price + ' ' + getActiveCurrencyName();
+        item.appendChild(nameEl);
+        item.appendChild(document.createTextNode(' - '));
+        item.appendChild(priceEl);
         item.addEventListener('click', () => { addPosItem(prod); document.getElementById('pos-main-scanner').value = ''; resultsContainer.classList.remove('show'); });
         resultsContainer.appendChild(item);
     });
@@ -602,14 +713,18 @@ function displayPosResults(data, query, resultsContainer) {
 // 6. إدارة البنود
 // ============================================
 function addPosItem(prod) {
-    const tbody = document.getElementById('items-tbody'); const totalFormsInput = document.querySelector('input[name="items-TOTAL_FORMS"]'); const formNum = parseInt(totalFormsInput.value);
-    const template = document.getElementById('empty-item-template'); const templateHtml = template.innerHTML.replace(/__prefix__/g, formNum);
-    const tempTbody = document.createElement('tbody'); tempTbody.innerHTML = templateHtml; const newRow = tempTbody.querySelector('tr');
+    const tbody = document.getElementById('items-tbody'); const totalFormsInput = document.querySelector('input[name="items-TOTAL_FORMS"]'); const formNum = parseInt(totalFormsInput.value, 10);
+    // استخدام template.content.cloneNode للبناء الآمن — بند 4.7.1 (فحص 1)
+    const template = document.getElementById('empty-item-template');
+    const newRow = template.content.firstElementChild.cloneNode(true);
+    newRow.querySelectorAll('[name]').forEach(el => {
+        el.setAttribute('name', el.getAttribute('name').replace('__prefix__', formNum));
+    });
     newRow.querySelector('input[name$="-product"]').value = prod.id; newRow.querySelector('input[name$="-item_name"]').value = prod.text;
     newRow.querySelector('input[name$="-product_search"]').value = prod.text; newRow.querySelector('input[name$="-unit_price"]').value = prod.price || 0;
     newRow.querySelector('input[name$="-sold_quantity"]').value = 1; newRow.querySelector('.item-total').value = (parseFloat(prod.price) || 0).toFixed(2);
     newRow.querySelector('.product-display-name').textContent = prod.text; newRow.querySelector('.item-num').textContent = formNum + 1;
-    tbody.appendChild(newRow); totalFormsInput.value = formNum + 1; window.usedProductIds.add(parseInt(prod.id));
+    tbody.appendChild(newRow); totalFormsInput.value = formNum + 1; window.usedProductIds.add(parseInt(prod.id, 10));
     setupRowEvents(newRow); updatePosCalculations();
     const qtyInput = newRow.querySelector('.pos-qty'); if (qtyInput) { qtyInput.focus(); setTimeout(() => qtyInput.select(), 50); }
 }
@@ -617,7 +732,7 @@ function setupRowEvents(row) {
     const qty = row.querySelector('.pos-qty'); const price = row.querySelector('.pos-price'); const del = row.querySelector('.delete-btn'); const scannerInput = document.getElementById('pos-main-scanner');
     [qty, price].forEach(inp => inp.addEventListener('input', () => updateRowTotal(row)));
     [qty, price].forEach(inp => inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); scannerInput.focus(); } }));
-    del.addEventListener('click', () => { const pId = row.querySelector('input[name$="-product"]').value; window.usedProductIds.delete(parseInt(pId)); row.remove(); updatePosCalculations(); scannerInput.focus(); });
+    del.addEventListener('click', () => { const pId = row.querySelector('input[name$="-product"]').value; window.usedProductIds.delete(parseInt(pId, 10)); row.remove(); updatePosCalculations(); scannerInput.focus(); });
 }
 function updateRowTotal(row) { const qty = parseFloat(row.querySelector('.pos-qty').value) || 0; const price = parseFloat(row.querySelector('.pos-price').value) || 0; row.querySelector('.item-total').value = (qty * price).toFixed(2); updatePosCalculations(); }
 function updatePosCalculations() {
@@ -635,9 +750,20 @@ function setupPosFormSubmit() {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         if(document.querySelectorAll('.item-row').length === 0) { alert("لا يمكن حفظ فاتورة بدون بنود!"); return; }
+        // فحص الدفع الزائد قبل الإرسال — بند 4.7.1 (فحص 9)
+        // POS يرجع الباقي للعميل لذلك نطلب تأكيداً بدلاً من المنع القاطع
+        if (window.isPaymentMethodCash) {
+            const totalVal = parseFloat(document.getElementById('grand-total').textContent) || 0;
+            const paidVal = parseFloat(document.getElementById('paid-amount').value) || 0;
+            if (paidVal > totalVal) {
+                const proceed = confirm('المدفوع (' + paidVal.toFixed(2) + ') أكبر من المطلوب (' + totalVal.toFixed(2) + '). سيتم إرجاع الفرق للعميل. هل تريد المتابعة؟');
+                if (!proceed) return;
+            }
+        }
         overlay.classList.add('show');
         const formData = new FormData(form);
-        fetch(form.action, { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        // إضافة ترويسة X-CSRFToken لطلب POST — بند 4.7.1 (فحص 5)
+        fetch(form.action, { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getCsrfToken() } })
         .then(response => response.json())
         .then(data => {
             overlay.classList.remove('show');
@@ -649,14 +775,12 @@ function setupPosFormSubmit() {
                 const grandTotal = document.getElementById('grand-total').textContent;
                 const paid = document.getElementById('paid-amount').value || '0';
                 const balance = (parseFloat(grandTotal) - parseFloat(paid)).toFixed(2);
-                
-                const currencySelectForReceipt = document.getElementById('id_sale_currency');
-                const currencyName = (currencySelectForReceipt && currencySelectForReceipt.value && currencySelectForReceipt.selectedIndex >= 0) ? currencySelectForReceipt.options[currencySelectForReceipt.selectedIndex].text : 'العملة الأساسية';
+
                 window.lastInvoiceData = {
                     uid: data.invoice_uid, date: data.sale_date,
                     customer: document.getElementById('customer-search').value || 'عميل نقدي',
                     payment: document.getElementById('id_sale_payment_method').options[document.getElementById('id_sale_payment_method').selectedIndex].text,
-                    currency: currencyName,
+                    currency: getActiveCurrencyName(),
                     items: items, subtotal: document.getElementById('subtotal-amount').textContent,
                     discount: document.getElementById('invoice-discount').value, grandTotal: grandTotal, paid: paid, balance: balance
                 };
@@ -680,7 +804,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupParkedInvoiceActions(); // تهيئة مستمع الأحداث للفواتير المعلقة
     document.getElementById('invoice-discount').addEventListener('input', updatePosCalculations);
     setupPosFormSubmit();
-    updateParkedBadge(); 
+    updateParkedBadge();
 });
 </script>
 {% endblock %}

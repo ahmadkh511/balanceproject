@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+<!-- بند 4.7.2 — تحصين قالب غرفة المحادثة: ترويسة X-CSRFToken لطلب الإرسال (فحص 5)، طبقة تحميل أثناء الإرسال مع منع الإرسال المزدوج (فحص 8)، aria-label لزر إزالة المرفق (فحص 13) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -467,6 +468,27 @@
     justify-content: center;
   }
 
+  /* ============ طبقة التحميل أثناء الإرسال — بند 4.7.2 (فحص 8) ============ */
+  #loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 96, 100, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+  #loading-overlay.show { display: flex; }
+  #loading-overlay .spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   /* ============ استجابة للجوال ============ */
   @media (max-width: 600px) {
     .chat-wrapper { padding: 0; }
@@ -567,7 +589,7 @@
         <i class="fas fa-paperclip"></i>
         <span id="preview-name"></span>
       </div>
-      <button type="button" id="remove-file" class="remove-btn">
+      <button type="button" id="remove-file" class="remove-btn" aria-label="إزالة الملف المرفق" title="إزالة الملف المرفق">
         <i class="fas fa-times"></i>
       </button>
     </div>
@@ -584,6 +606,11 @@
       </button>
     </div>
   </div>
+</div>
+
+<!-- ============ طبقة التحميل أثناء الإرسال — بند 4.7.2 (فحص 8) ============ -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
 </div>
 
 <!-- ============ JavaScript ============ -->
@@ -616,6 +643,8 @@
   const preview = document.getElementById('preview');
   const previewName = document.getElementById('preview-name');
   const msgInput = document.getElementById('msg-input');
+  const loadingOverlay = document.getElementById('loading-overlay');
+  let sending = false;
 
   let lastMaxId = 0;
   let selectedFile = null;
@@ -732,8 +761,12 @@
   }
 
   function sendMessage() {
+    if (sending) return; // منع الإرسال المزدوج أثناء بطء الشبكة — بند 4.7.2
     const content = msgInput.value.trim();
     if (!content && !selectedFile) return;
+
+    sending = true;
+    loadingOverlay.classList.add('show');
 
     const fd = new FormData();
     if (content) fd.append('content', content);
@@ -743,7 +776,8 @@
     fetch(sendUrl(), {
       method: 'POST',
       body: fd,
-      credentials: 'same-origin'
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrfToken }
     })
       .then(function (r) { return r.json(); })
       .then(function (m) {
@@ -768,7 +802,11 @@
         fileInput.value = '';
         preview.classList.remove('show');
       })
-      .catch(function () { alert('تعذر إرسال الرسالة'); });
+      .catch(function () { alert('تعذر إرسال الرسالة'); })
+      .finally(function () {
+        sending = false;
+        loadingOverlay.classList.remove('show');
+      });
   }
 
   document.getElementById('send-btn').addEventListener('click', sendMessage);

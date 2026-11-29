@@ -1129,7 +1129,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function deleteBanner(id) {
         if (!confirm('حذف البنر؟')) return;
-        window.location.href = '/invoice/delete-banner/' + id + '/';
+    var f = document.createElement('form');
+    f.method = 'POST';
+    f.action = '/invoice/api/banner/delete/' + id + '/';
+    var c = document.createElement('input');
+    c.type = 'hidden';
+    c.name = 'csrfmiddlewaretoken';
+    c.value = '{{ csrf_token }}';
+    f.appendChild(c);
+    document.body.appendChild(f);
+    f.submit();
     }
 
     var saveBannerBtn = document.getElementById('saveBannerBtn');

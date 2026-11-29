@@ -51,6 +51,49 @@ from django import forms
 from django.forms import inlineformset_factory
 from .models import SaleReturn, SaleReturnItem, SaleReturnItemBarcode
 
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+
+
+# ================================================================
+#  بند 4.7-ب — فحص ب4: الحارس الآمن لملفات الصور المرفوعة
+#  ثلاث طبقات فحص: الامتداد المسموح، سقف الحجم (5 ميجابايت)،
+#  ثم التأكد أن المحتوى صورة حقيقية عبر PIL (وليس ملفاً مزيفاً).
+#  ملاحظة مهمة: الفحص يطبق على الرفع الجديد فقط؛ الصور المحفوظة
+#  سابقاً في فورم التعديل تمر بلا فحص حتى لا يتعطل تعديل فاتورة قديمة.
+# ================================================================
+
+MAX_IMAGE_MB = 5
+
+
+def validate_image_upload(f, max_mb=MAX_IMAGE_MB):
+    """
+    يفحص ملف صورة مرفوع حديثاً: الامتداد ثم الحجم ثم المحتوى الحقيقي عبر PIL.
+    يُرجع الملف كما هو عند النجاح، ويُرفض برسالة عربية واضحة عند الفشل.
+    الملفات غير المرفوعة حديثاً (صور محفوظة سابقاً) تُرجع كما هي دون فحص.
+    """
+    # الفحص مخصص للرفع الجديد فقط (UploadedFile) وليس الصور المحفوظة سابقاً
+    if not isinstance(f, UploadedFile):
+        return f
+
+    import os
+    allowed_exts = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
+    ext = os.path.splitext(f.name)[1].lower()
+    if ext not in allowed_exts:
+        raise ValidationError('امتداد الملف "%s" غير مسموح — المسموح: jpg, jpeg, png, webp, gif' % ext)
+
+    if f.size > max_mb * 1024 * 1024:
+        raise ValidationError('حجم الصورة يتجاوز الحد المسموح (%s ميجابايت)' % max_mb)
+
+    try:
+        from PIL import Image
+        img = Image.open(f)
+        img.verify()
+        f.seek(0)
+    except Exception:
+        raise ValidationError('الملف ليس صورة حقيقية — تم رفضه حفاظاً على أمان النظام')
+    return f
+
 
 
 #================================================
@@ -188,7 +231,7 @@ class PurchForm(forms.ModelForm):
 
     def clean(self):
         """
-        ★★★ إصلاح الخلل الرئيسي ★★★
+        ★★★ إصلاح الخلل الرئيسي + فحوص التحقق العملية (بند 4.7-ب) ★★★
         
         المشكلة السابقة: كان الفحص يقارن المبلغ المدفوع بـ calculated_total
         المحسوبة من purch_subtotal — لكن قالب الإنشاء لا يرسل هذا الحقل إطلاقاً،
@@ -202,6 +245,11 @@ class PurchForm(forms.ModelForm):
         الحارس المشروط أدناه يعمل فقط إذا أرسل القالب قيمة subtotal فعلية
         (قالب الإنشاء لا يرسلها أبداً) — بقي كحماية لمسار التعديل حتى
         نراجعه في المرحلة الثانية.
+
+        فحوص التحقق العملية المضافة (بند 4.7-ب):
+        - ب2: المورد إلزامي — لا يمكن حفظ فاتورة شراء بلا مورد.
+        - ب5: رفض تاريخ الفاتورة اللاحق عن اليوم.
+        - ب4: فحص صورة الفاتورة عند الرفع الجديد فقط.
         """
         cleaned_data = super().clean()
         
@@ -210,6 +258,23 @@ class PurchForm(forms.ModelForm):
         # التحقق من أن المبلغ المدفوع ليس سالباً
         if paid_amount < Decimal('0.00'):
             self.add_error('paid_amount', _('المبلغ المدفوع لا يمكن أن يكون سالباً'))
+
+        # ب2: المورد إلزامي (قرار معتمد — لا فاتورة شراء بلا مورد)
+        if not cleaned_data.get('purch_supplier'):
+            self.add_error('purch_supplier', 'يجب اختيار المورد — لا يمكن حفظ فاتورة شراء بلا مورد')
+
+        # ب5: رفض تاريخ الفاتورة اللاحق عن تاريخ اليوم
+        purch_date = cleaned_data.get('purch_date')
+        if purch_date and purch_date > timezone.localdate():
+            self.add_error('purch_date', 'لا يمكن حفظ فاتورة بتاريخ لاحق عن اليوم')
+
+        # ب4: فحص صورة الفاتورة عند الرفع الجديد فقط
+        purch_image = cleaned_data.get('purch_image')
+        if purch_image and hasattr(purch_image, 'size'):
+            try:
+                validate_image_upload(purch_image)
+            except ValidationError as e:
+                self.add_error('purch_image', e.messages[0])
         
         # حارس مشروط: يتفعّل فقط عند إرسال subtotal فعلي مع الفورم
         subtotal = cleaned_data.get('purch_subtotal')
@@ -263,6 +328,45 @@ class PurchItemForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['purch_item_image'].required = False
+
+    def clean(self):
+        """
+        فحوص التحقق العملية (بند 4.7-ب) لبند الشراء:
+        - ب6: رفض سطر فيه بيانات (اسم/كمية/سعر/صورة) دون اختيار مادة —
+          السطر الفارغ تماماً يُتجاهل، والسطر المؤشَّر للحذف في الفورمست يُتجاهل أيضاً.
+        - ب4: فحص صورة البند عند الرفع الجديد فقط.
+        """
+        cleaned_data = super().clean()
+
+        # السطر المؤشَّر للحذف في الفورمست يخرج من الفحص كلياً
+        if cleaned_data.get('DELETE'):
+            return cleaned_data
+
+        product = cleaned_data.get('product')
+        item_name = (cleaned_data.get('item_name') or '').strip()
+        purchased_quantity = cleaned_data.get('purchased_quantity')
+        unit_price = cleaned_data.get('unit_price')
+        purch_item_image = cleaned_data.get('purch_item_image')
+
+        has_data = (
+            bool(item_name)
+            or purchased_quantity not in (None, '')
+            or unit_price not in (None, '')
+            or bool(purch_item_image)
+        )
+
+        # ب6: سطر فيه بيانات بلا مادة — رفض صريح برسالة عربية واضحة
+        if has_data and not product and not self.errors.get('product'):
+            self.add_error('product', 'يجب اختيار المادة — سطر بند فيه بيانات بلا مادة لا يمكن حفظه (احذف السطر أو اختر المادة)')
+
+        # ب4: فحص صورة البند عند الرفع الجديد فقط
+        if purch_item_image and hasattr(purch_item_image, 'size'):
+            try:
+                validate_image_upload(purch_item_image)
+            except ValidationError as e:
+                self.add_error('purch_item_image', e.messages[0])
+
+        return cleaned_data
 
 
 class PurchItemBarcodeForm(forms.ModelForm):
@@ -367,6 +471,35 @@ class PurchEditForm(forms.ModelForm):
         for field_name, field in self.fields.items():
             if field_name not in ['purch_notes', 'purch_image', 'purch_shipping_num']:
                 field.widget.attrs.update({'class': 'form-control'})
+
+
+    def clean(self):
+        """
+        فحوص التحقق العملية (بند 4.7-ب) لمسار تعديل فاتورة الشراء:
+        - ب2: المورد إلزامي (يفحص فقط إذا كان الحقل موجوداً في الفورم).
+        - ب5: رفض تاريخ لاحق عن اليوم.
+        - ب4: فحص صورة الفاتورة عند الرفع الجديد فقط — الصورة القديمة غير المتغيرة تمر بلا فحص.
+        """
+        cleaned_data = super().clean()
+
+        # ب2: المورد إلزامي — بشرط وجود الحقل في الفورم
+        if 'purch_supplier' in self.fields and not cleaned_data.get('purch_supplier'):
+            self.add_error('purch_supplier', 'يجب اختيار المورد — لا يمكن حفظ فاتورة شراء بلا مورد')
+
+        # ب5: رفض تاريخ الفاتورة اللاحق عن تاريخ اليوم
+        purch_date = cleaned_data.get('purch_date')
+        if purch_date and purch_date > timezone.localdate():
+            self.add_error('purch_date', 'لا يمكن حفظ فاتورة بتاريخ لاحق عن اليوم')
+
+        # ب4: فحص صورة الفاتورة عند الرفع الجديد فقط
+        purch_image = cleaned_data.get('purch_image')
+        if purch_image and hasattr(purch_image, 'size'):
+            try:
+                validate_image_upload(purch_image)
+            except ValidationError as e:
+                self.add_error('purch_image', e.messages[0])
+
+        return cleaned_data
 
 
 class PurchItemEditForm(forms.ModelForm):
@@ -822,6 +955,35 @@ class SaleForm(forms.ModelForm):
         ]
         for field_name in non_required_fields:
             self.fields[field_name].required = False
+
+    def clean(self):
+        """
+        فحوص التحقق العملية (بند 4.7-ب) لفاتورة البيع:
+        - ب2: العميل إلزامي — قرار معتمد. الزبون العابر يُدار بسجل ثابت اسمه
+          "زبون عابر" يختاره القالب تلقائياً في نقطة البيع، ولا يُترك الحقل فارغاً أبداً.
+        - ب5: رفض تاريخ لاحق عن اليوم.
+        - ب4: فحص صورة الفاتورة عند الرفع الجديد فقط.
+        """
+        cleaned_data = super().clean()
+
+        # ب2: العميل إلزامي — لا فاتورة بيع بلا عميل
+        if not cleaned_data.get('sale_customer'):
+            self.add_error('sale_customer', 'يجب اختيار العميل — لا يمكن حفظ فاتورة بيع بلا عميل')
+
+        # ب5: رفض تاريخ الفاتورة اللاحق عن تاريخ اليوم
+        sale_date = cleaned_data.get('sale_date')
+        if sale_date and sale_date > timezone.localdate():
+            self.add_error('sale_date', 'لا يمكن حفظ فاتورة بتاريخ لاحق عن اليوم')
+
+        # ب4: فحص صورة الفاتورة عند الرفع الجديد فقط
+        sale_image = cleaned_data.get('sale_image')
+        if sale_image and hasattr(sale_image, 'size'):
+            try:
+                validate_image_upload(sale_image)
+            except ValidationError as e:
+                self.add_error('sale_image', e.messages[0])
+
+        return cleaned_data
     
     # ✅ دوال التنظيف للتعامل مع الفواصل العربية وتحويل النصوص إلى أرقام عشرية
     def clean_sale_tax_percentage(self):
@@ -901,6 +1063,45 @@ class SaleItemForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['sale_item_image'].required = False
+
+    def clean(self):
+        """
+        فحوص التحقق العملية (بند 4.7-ب) لبند البيع:
+        - ب6: رفض سطر فيه بيانات (اسم/كمية/سعر/صورة) دون اختيار مادة —
+          السطر الفارغ تماماً يُتجاهل، والسطر المؤشَّر للحذف في الفورمست يُتجاهل أيضاً.
+        - ب4: فحص صورة البند عند الرفع الجديد فقط.
+        """
+        cleaned_data = super().clean()
+
+        # السطر المؤشَّر للحذف في الفورمست يخرج من الفحص كلياً
+        if cleaned_data.get('DELETE'):
+            return cleaned_data
+
+        product = cleaned_data.get('product')
+        item_name = (cleaned_data.get('item_name') or '').strip()
+        sale_item_image = cleaned_data.get('sale_item_image')
+
+        # ملاحظة: clean_sold_quantity و clean_unit_price تُرجعان قيماً افتراضية
+        # (1.00 و 0.00) عند الفراغ، لذلك نعتمد changed_data لكشف وجود بيانات فعلية
+        has_data = (
+            bool(item_name)
+            or 'sold_quantity' in self.changed_data
+            or 'unit_price' in self.changed_data
+            or bool(sale_item_image)
+        )
+
+        # ب6: سطر فيه بيانات بلا مادة — رفض صريح برسالة عربية واضحة
+        if has_data and not product and not self.errors.get('product'):
+            self.add_error('product', 'يجب اختيار المادة — سطر بند فيه بيانات بلا مادة لا يمكن حفظه (احذف السطر أو اختر المادة)')
+
+        # ب4: فحص صورة البند عند الرفع الجديد فقط
+        if sale_item_image and hasattr(sale_item_image, 'size'):
+            try:
+                validate_image_upload(sale_item_image)
+            except ValidationError as e:
+                self.add_error('sale_item_image', e.messages[0])
+
+        return cleaned_data
     
     def clean_sold_quantity(self):
         value = self.cleaned_data.get('sold_quantity')

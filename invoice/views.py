@@ -53,6 +53,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.safestring import mark_safe
+from django.utils.html import escape
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy as _lazy
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
@@ -93,7 +94,8 @@ from .forms import (
     PurchItemEditFormSet, PurchItemFormSet, SaleForm, SaleItemBarcodeForm,
     SaleItemBarcodeFormSet, SaleItemForm, SaleItemFormSet, SaleReturnForm,
     SaleReturnItemBarcodeForm, SaleReturnItemBarcodeFormSet, SaleReturnItemForm,
-    SaleReturnItemFormSet, ShippingCompanyForm, StatusForm
+    SaleReturnItemFormSet, ShippingCompanyForm, StatusForm,
+    validate_image_upload  # ★ بند 4.7-ب فحص ب4 — الحارس الآمن للصور
 )
 
 # ==================== ملفات المشروع المحلية ====================
@@ -590,11 +592,18 @@ def purch_edit(request, slug):
                     ).first()
                     if supplier:
                         post_data['purch_supplier'] = str(supplier.id)
+            except User.DoesNotExist:
+                # ★ فحص 8 — المورد غير موجود: تجاهل حقل البحث بأمان بدل انهيار الطلب
+                logger.warning(f"لم يتم العثور على مورد بالمعرف '{supplier_search_value}' - تم تجاهل حقل البحث")
             except Exception as e:
                 logger.error(f"خطأ في البحث عن المورد: {e}")
 
         # معالجة بيانات البنود والمنتجات
-        total_forms = int(post_data.get('items-TOTAL_FORMS', 0))
+        # ★ فحص 9 — قيمة تالفة في TOTAL_FORMS لا توقف الطلب (تعالج كـ 0)
+        try:
+            total_forms = int(post_data.get('items-TOTAL_FORMS', 0))
+        except (TypeError, ValueError):
+            total_forms = 0
         for i in range(total_forms):
             product_search_key = f'items-{i}-product_search'
             if product_search_key in post_data:
@@ -1129,6 +1138,10 @@ def purch_return_create_view(request, slug):
                     else:
                         paid_amount = Decimal('0.00')
                     
+                    # ★ فحص 11 — حارس الانحدار: التحقق الخادمي من paid مقابل إجمالي المرتجع
+                    if paid_amount > actual_return_total:
+                        raise ValidationError(_("المبلغ المدفوع لا يمكن أن يتجاوز الإجمالي النهائي للمرتجع"))
+                    
                     purchase_return.paid_amount = paid_amount
                     purchase_return.remaining_amount = Decimal('0.00')
                     purchase_return.settlement_status = 'pending'
@@ -1199,6 +1212,8 @@ def purch_return_create_view(request, slug):
                     messages.success(request, f'✅ تم إنشاء فاتورة المرتجع {purchase_return.uniqueId} بنجاح')
                     return redirect('invoice:purchase_return_detail', slug=purchase_return.slug)
                     
+            except ValidationError as e:
+                messages.error(request, e.messages[0] if hasattr(e, 'messages') and e.messages else str(e))
             except Exception as e:
                 logger.error(f"خطأ في إنشاء المرتجع: {str(e)}", exc_info=True)
                 messages.error(request, 'حدث خطأ غير متوقع أثناء إنشاء المرتجع، يرجى المحاولة مرة أخرى.')
@@ -1585,7 +1600,7 @@ def sale_create(request):
                             qty_input_value = request.POST.get(f'items-{i}-sold_quantity', '0')
                             try:
                                 manual_qty = Decimal(qty_input_value)
-                            except:
+                            except (InvalidOperation, TypeError, ValueError):
                                 manual_qty = Decimal('0.00')
                             
                             if manual_qty > qty_sold_with_barcode:
@@ -1690,47 +1705,49 @@ def handle_sale_cash_transaction(sale):
     is_cash = sale.sale_payment_method and sale.sale_payment_method.is_cash
     new_paid = sale.paid_amount or Decimal('0.00')
 
-    # غير نقدية أو غير مدفوعة → حذف كل الحركات المرتبطة
-    if not is_cash or new_paid <= 0:
-        CashTransaction.objects.filter(
+    # ★ فحص 7 — كل تسوية الصندوق تتم داخل معاملة ذرية واحدة (لا حالات ناقصة)
+    with transaction.atomic():
+        # غير نقدية أو غير مدفوعة → حذف كل الحركات المرتبطة
+        if not is_cash or new_paid <= 0:
+            CashTransaction.objects.filter(
+                sale_invoice=sale, transaction_type='sale_receipt'
+            ).delete()
+            return
+
+        # مجموع الحركات المسجلة فعلياً في الصندوق
+        current_sum = CashTransaction.objects.filter(
             sale_invoice=sale, transaction_type='sale_receipt'
-        ).delete()
-        return
+        ).aggregate(s=Sum('amount_in'))['s'] or Decimal('0.00')
 
-    # مجموع الحركات المسجلة فعلياً في الصندوق
-    current_sum = CashTransaction.objects.filter(
-        sale_invoice=sale, transaction_type='sale_receipt'
-    ).aggregate(s=Sum('amount_in'))['s'] or Decimal('0.00')
+        diff = new_paid - current_sum
 
-    diff = new_paid - current_sum
-
-    if diff > 0:
-        # 💰 زيادة → حركة جديدة بالفرق فقط (تحفظ تاريخ الدفعات)
-        CashTransaction.objects.create(
-            transaction_date=timezone.now(),
-            amount_in=diff,
-            transaction_type='sale_receipt',
-            payment_method=sale.sale_payment_method,
-            sale_invoice=sale,
-            notes=f"تسوية تحصيل فاتورة {sale.uniqueId}",
-            created_by=sale.created_by,
-        )
-    elif diff < 0:
-        # 🔻 نقص (تعديل للأسفل) → نخصم من الأحدث للأقدم
-        to_remove = -diff
-        for tx in CashTransaction.objects.filter(
-            sale_invoice=sale, transaction_type='sale_receipt'
-        ).order_by('-transaction_date'):
-            if to_remove <= 0:
-                break
-            if tx.amount_in <= to_remove:
-                to_remove -= tx.amount_in
-                tx.delete()
-            else:
-                tx.amount_in -= to_remove
-                tx.save(update_fields=['amount_in'])
-                to_remove = Decimal('0.00')
-    # diff == 0 → لا شيء ✓
+        if diff > 0:
+            # 💰 زيادة → حركة جديدة بالفرق فقط (تحفظ تاريخ الدفعات)
+            CashTransaction.objects.create(
+                transaction_date=timezone.now(),
+                amount_in=diff,
+                transaction_type='sale_receipt',
+                payment_method=sale.sale_payment_method,
+                sale_invoice=sale,
+                notes=f"تسوية تحصيل فاتورة {sale.uniqueId}",
+                created_by=sale.created_by,
+            )
+        elif diff < 0:
+            # 🔻 نقص (تعديل للأسفل) → نخصم من الأحدث للأقدم
+            to_remove = -diff
+            for tx in CashTransaction.objects.filter(
+                sale_invoice=sale, transaction_type='sale_receipt'
+            ).order_by('-transaction_date'):
+                if to_remove <= 0:
+                    break
+                if tx.amount_in <= to_remove:
+                    to_remove -= tx.amount_in
+                    tx.delete()
+                else:
+                    tx.amount_in -= to_remove
+                    tx.save(update_fields=['amount_in'])
+                    to_remove = Decimal('0.00')
+        # diff == 0 → لا شيء ✓
 
 
 @login_required
@@ -2424,6 +2441,9 @@ def sale_return_create(request, sale_slug):
                                     try:
                                         barcode_link = SaleItemBarcode.objects.get(barcode_id=int(b_id), sale_item=original_item)
                                         SaleReturnItemBarcode.objects.create(sale_return_item=item_instance, barcode=barcode_link.barcode, quantity_used=Decimal('1.00'), barcode_status='returned')
+                                    except SaleItemBarcode.DoesNotExist:
+                                        # ★ فحص 8 — باركود غير مرتبط بالبند الأصلي: تجاهل آمن
+                                        logger.warning(f"الباركود {b_id} غير مرتبط بالبند الأصلي - تم تجاهله")
                                     except Exception as e:
                                         logger.warning(f"Barcode save error: {e}")
 
@@ -2893,7 +2913,7 @@ def pos_sale_create(request):
                             qty_input_value = request.POST.get(f'items-{i}-sold_quantity', '0')
                             try:
                                 manual_qty = Decimal(qty_input_value)
-                            except:
+                            except (InvalidOperation, TypeError, ValueError):
                                 manual_qty = Decimal('0.00')
                             
                             # في نقطة البيع: إذا لم يتم إدخال باركودات، نعتبر الكمية كلها بدون باركود لنخصمها من المخزون العام
@@ -3432,16 +3452,26 @@ def manage_label_sizes(request):
         is_default = request.POST.get('is_default') == 'on'
         
         if name and width and height:
-            # إذا اختار المستخدم جعلها افتراضية، نلغي الافتراضي السابق
-            if is_default:
-                LabelSize.objects.filter(is_default=True).update(is_default=False)
+            # ★ فحص 9 — قيم غير رقمية ترفض برسالة واضحة بدل انهيار الصفحة
+            try:
+                width_val = int(width)
+                height_val = int(height)
+            except (TypeError, ValueError):
+                messages.error(request, _('العرض والارتفاع يجب أن يكونا أرقاماً صحيحة'))
+                return redirect('invoice:manage_label_sizes')
             
-            LabelSize.objects.create(
-                name=name, 
-                width=int(width), 
-                height=int(height), 
-                is_default=is_default
-            )
+            # ★ فحص 7 — إلغاء الافتراضي السابق + الإنشاء داخل معاملة ذرية واحدة
+            with transaction.atomic():
+                # إذا اختار المستخدم جعلها افتراضية، نلغي الافتراضي السابق
+                if is_default:
+                    LabelSize.objects.filter(is_default=True).update(is_default=False)
+                
+                LabelSize.objects.create(
+                    name=name,
+                    width=width_val,
+                    height=height_val,
+                    is_default=is_default
+                )
             messages.success(request, _('تم إضافة المقاس بنجاح'))
         else:
             messages.error(request, _('الرجاء تعبئة جميع الحقول الأساسية'))
@@ -4070,10 +4100,11 @@ def barcode_create(request, product_slug):
                 barcode = form.save(commit=False)
                 barcode.product = product
                 
-                if barcode.is_primary:
-                    Barcode.objects.filter(product=product, is_primary=True).update(is_primary=False)
-                
-                barcode.save()
+                # ★ فحص 7 — إلغاء الأساسي السابق + الحفظ داخل معاملة ذرية واحدة
+                with transaction.atomic():
+                    if barcode.is_primary:
+                        Barcode.objects.filter(product=product, is_primary=True).update(is_primary=False)
+                    barcode.save()
                 messages.success(request, _('تم إضافة الباركود بنجاح'))
                 return redirect('invoice:product_detail', slug=product.slug)
                 
@@ -4305,16 +4336,19 @@ def cash_transaction_create(request):
     if request.method == 'POST':
         form = CashTransactionForm(request.POST)
         if form.is_valid():
-            transaction = form.save(commit=False)
-            transaction.created_by = request.user
-            transaction.transaction_date = timezone.now()
-            if transaction.transaction_type in ['withdrawal', 'expense']:
-                try:
-                    cash_payment_method = Payment_method.objects.get(name='نقداً')
-                    transaction.payment_method = cash_payment_method
-                except Payment_method.DoesNotExist:
-                    pass
-            transaction.save()
+            # ★ فحص 7 — الحفظ داخل معاملة ذرية
+            # ★ إصلاح ظلّ: المتغير المحلي القديم 'transaction' كان يحجب وحدة django.db.transaction
+            with transaction.atomic():
+                cash_tx = form.save(commit=False)
+                cash_tx.created_by = request.user
+                cash_tx.transaction_date = timezone.now()
+                if cash_tx.transaction_type in ['withdrawal', 'expense']:
+                    try:
+                        cash_payment_method = Payment_method.objects.get(name='نقداً')
+                        cash_tx.payment_method = cash_payment_method
+                    except Payment_method.DoesNotExist:
+                        pass
+                cash_tx.save()
             return redirect('invoice:cash_transaction_list')
     else:
         form = CashTransactionForm()
@@ -5662,7 +5696,11 @@ def unpaid_sales_report(request):
 @permission_required('invoice.view_report', raise_exception=True)
 def dead_stock_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
-    days_threshold = int(request.GET.get('days', 60))
+    # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير
+    try:
+        days_threshold = int(request.GET.get('days', 60))
+    except (TypeError, ValueError):
+        days_threshold = 60
     date_threshold = timezone.now().date() - timedelta(days=days_threshold)
 
     products = Product.objects.filter(
@@ -6354,7 +6392,11 @@ def unpaid_invoices_report(request):
 @permission_required('invoice.view_report', raise_exception=True)
 def dead_stocks_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
-    days_threshold = int(request.GET.get('days', 60))
+    # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير
+    try:
+        days_threshold = int(request.GET.get('days', 60))
+    except (TypeError, ValueError):
+        days_threshold = 60
     date_threshold = timezone.now().date() - timedelta(days=days_threshold)
 
     products = Product.objects.filter(current_stock_quantity__gt=0).order_by('product_name')
@@ -6547,42 +6589,60 @@ def get_product_image_url(product):
 
 
 
+@require_POST
 def get_or_create_cart(request):
-    """جلب سلة التسوق الحالية أو إنشاء جديدة مع دمج سلة الزائر عند تسجيل الدخول"""
-    user = request.user if request.user.is_authenticated else None
-    session_key = request.session.session_key
-    
-    if not session_key:
-        request.session.create()
+    """جلب سلة التسوق الحالية أو إنشاء جديدة مع دمج سلة الزائر عند تسجيل الدخول.
+    ★ فحص 4 — تنشئ سلة وتكتب في قاعدة البيانات: تُستدعى فقط من عروض POST
+    (add_to_cart, update_cart_item, remove_from_cart, place_order_view).
+    للصفحات العامة GET استخدم get_existing_cart أدناه."""
+    # ★ فحص 7 — الإنشاء والدمج والحذف داخل معاملة ذرية واحدة
+    with transaction.atomic():
+        user = request.user if request.user.is_authenticated else None
         session_key = request.session.session_key
 
-    if user:
-        # جلب أو إنشاء سلة المستخدم
-        cart, created = Cart.objects.get_or_create(user=user)
-        
-        # دمج سلة الزائر مع سلة المستخدم عند تسجيل الدخول
-        if not created:
-            guest_cart = Cart.objects.filter(session_key=session_key, user__isnull=True).first()
-            if guest_cart:
-                # دمج العناصر
-                for guest_item in guest_cart.items.all():
-                    cart_item, item_created = CartItem.objects.get_or_create(
-                        cart=cart, 
-                        product=guest_item.product,
-                        defaults={'quantity': guest_item.quantity}
-                    )
-                    if not item_created:
-                        # جمع الكميات إذا كان المنتج موجوداً بالفعل
-                        cart_item.quantity += guest_item.quantity
-                        cart_item.save()
-                
-                # حذف سلة الزائر بعد الدمج
-                guest_cart.delete()
-    else:
-        # سلة الزائر
-        cart, _ = Cart.objects.get_or_create(session_key=session_key, user__isnull=True)
+        if not session_key:
+            request.session.create()
+            session_key = request.session.session_key
 
-    return cart
+        if user:
+            # جلب أو إنشاء سلة المستخدم
+            cart, created = Cart.objects.get_or_create(user=user)
+
+            # دمج سلة الزائر مع سلة المستخدم عند تسجيل الدخول
+            if not created:
+                guest_cart = Cart.objects.filter(session_key=session_key, user__isnull=True).first()
+                if guest_cart:
+                    # دمج العناصر
+                    for guest_item in guest_cart.items.all():
+                        cart_item, item_created = CartItem.objects.get_or_create(
+                            cart=cart,
+                            product=guest_item.product,
+                            defaults={'quantity': guest_item.quantity}
+                        )
+                        if not item_created:
+                            # جمع الكميات إذا كان المنتج موجوداً بالفعل
+                            cart_item.quantity += guest_item.quantity
+                            cart_item.save()
+
+                    # حذف سلة الزائر بعد الدمج
+                    guest_cart.delete()
+        else:
+            # سلة الزائر
+            cart, _ = Cart.objects.get_or_create(session_key=session_key, user__isnull=True)
+
+        return cart
+
+
+def get_existing_cart(request):
+    """جلب السلة الحالية للقراءة فقط دون أي كتابة (للصفحات العامة GET).
+    لا تنشئ جلسة ولا سلة جديدة — تُرجع None إذا لم توجد سلة."""
+    user = request.user if request.user.is_authenticated else None
+    if user:
+        return Cart.objects.filter(user=user).first()
+    session_key = request.session.session_key
+    if session_key:
+        return Cart.objects.filter(session_key=session_key, user__isnull=True).first()
+    return None
 
 
 def prepare_section_data(section):
@@ -6724,7 +6784,8 @@ def store_front(request):
     """عرض واجهة المتجر الرئيسية - تدعم الفلاش المقسم تلقائياً"""
     from django.db.models import Q, Prefetch, F
     
-    cart = get_or_create_cart(request)
+    # ★ فحص 4 — صفحة عامة GET: قراءة السلة دون إنشاء (لا كتابة لزائر جديد)
+    cart = get_existing_cart(request)
     
     # ==========================================
     # 1. الأقسام الديناميكية (تم تطبيق الفلترة والترتيب على مستوى قاعدة البيانات)
@@ -6852,14 +6913,14 @@ def store_front(request):
         try:
             name = name.encode('ascii', 'ignore').decode('ascii').strip()
             if len(name) < 2: name = 'عميل'
-        except: name = 'عميل'
+        except Exception: name = 'عميل'
         
         product = 'منتج'
         if first_item:
             try:
                 product = first_item.product_name.encode('ascii', 'ignore').decode('ascii').strip()
                 if len(product) < 2: product = 'منتج'
-            except: product = 'منتج'
+            except Exception: product = 'منتج'
         
         recent_orders_data.append({
             'name': name,
@@ -6968,21 +7029,23 @@ def add_to_cart(request):
                 'message': f'الكمية المطلوبة غير متوفرة. المتاح: {product.current_stock_quantity}'
             }, status=400)
         
-        cart_item, created = CartItem.objects.get_or_create(
-            cart=cart, 
-            product=product,
-            defaults={'quantity': quantity}
-        )
-        
-        if not created:
-            new_quantity = cart_item.quantity + quantity
-            if product.current_stock_quantity < new_quantity:
-                return JsonResponse({
-                    'success': False,
-                    'message': f'الكمية الإجمالية غير متوفرة. المتاح: {product.current_stock_quantity}'
-                }, status=400)
-            cart_item.quantity = new_quantity
-            cart_item.save()
+        # ★ فحص 7 — الإنشاء/التحديث داخل معاملة ذرية واحدة
+        with transaction.atomic():
+            cart_item, created = CartItem.objects.get_or_create(
+                cart=cart,
+                product=product,
+                defaults={'quantity': quantity}
+            )
+            
+            if not created:
+                new_quantity = cart_item.quantity + quantity
+                if product.current_stock_quantity < new_quantity:
+                    return JsonResponse({
+                        'success': False,
+                        'message': f'الكمية الإجمالية غير متوفرة. المتاح: {product.current_stock_quantity}'
+                    }, status=400)
+                cart_item.quantity = new_quantity
+                cart_item.save()
         
         # حساب الإجمالي الجديد
         total = cart.total_price
@@ -7173,13 +7236,15 @@ def update_cart_item(request):
             return JsonResponse({'success': False, 'message': 'غير مصرح'}, status=403)
         
         quantity = int(data.get('quantity', 1))
-        if quantity > 0:
-            cart_item.quantity = quantity
-            cart_item.save()
-            message = 'تم تحديث الكمية'
-        else:
-            cart_item.delete()
-            message = 'تم حذف المنتج'
+        # ★ فحص 7 — التحديث/الحذف داخل معاملة ذرية واحدة
+        with transaction.atomic():
+            if quantity > 0:
+                cart_item.quantity = quantity
+                cart_item.save()
+                message = 'تم تحديث الكمية'
+            else:
+                cart_item.delete()
+                message = 'تم حذف المنتج'
         
         return JsonResponse({
             'success': True,
@@ -7217,18 +7282,21 @@ def remove_from_cart(request):
 
 def cart_detail(request):
     """عرض صفحة السلة"""
-    cart = get_or_create_cart(request)
+    # ★ فحص 4 — صفحة عامة GET: قراءة السلة دون إنشاء
+    cart = get_existing_cart(request)
+    cart_items = cart.items.select_related('product').all() if cart else CartItem.objects.none()
     return render(request, 'invoice/store/order.html', {
         'cart': cart,
-        'cart_items': cart.items.select_related('product').all(),
+        'cart_items': cart_items,
         'title': 'سلة التسوق'
     })
 
 
 def checkout_view(request):
     """صفحة إتمام الشراء"""
-    cart = get_or_create_cart(request)
-    if cart.items.count() == 0:
+    # ★ فحص 4 — صفحة عامة GET: قراءة السلة دون إنشاء
+    cart = get_existing_cart(request)
+    if cart is None or cart.items.count() == 0:
         return redirect('invoice:store_front')
     return render(request, 'invoice/store/checkout.html', {'cart': cart, 'title': 'إتمام الشراء'})
 
@@ -7550,12 +7618,13 @@ def api_update_badge_image(request, product_id):
     """تحديث صورة الشعار للمنتج"""
     try:
         product = get_object_or_404(Product, id=product_id)
-        settings_obj, _ = ProductStoreSetting.objects.get_or_create(product=product)
-        
-        if 'badge_image' in request.FILES:
-            settings_obj.badge_image = request.FILES['badge_image']
-            settings_obj.save()
-            return JsonResponse({'success': True, 'image_url': settings_obj.badge_image.url})
+        # ★ فحص 7 — إنشاء الإعدادات والحفظ داخل معاملة ذرية واحدة
+        with transaction.atomic():
+            settings_obj, _ = ProductStoreSetting.objects.get_or_create(product=product)
+            if 'badge_image' in request.FILES:
+                settings_obj.badge_image = request.FILES['badge_image']
+                settings_obj.save()
+                return JsonResponse({'success': True, 'image_url': settings_obj.badge_image.url})
         return JsonResponse({'success': False, 'message': 'لم يتم إرسال صورة'}, status=400)
     except Exception as e:
         return JsonResponse({'success': False, 'message': 'حدث خطأ أثناء رفع الصورة'}, status=500)
@@ -7571,17 +7640,19 @@ def api_update_product_store_settings(request, product_id):
         data = json.loads(request.body)
         field_name, value = data.get('field'), data.get('value')
         
-        settings_obj, _ = ProductStoreSetting.objects.get_or_create(product=product)
-        
-        allowed_fields = ['is_visible', 'store_section', 'show_old_price', 'display_order']
-        if field_name in allowed_fields:
-            if field_name in ['is_visible', 'show_old_price']:
-                value = str(value).lower() in ['true', '1', 'yes']
-            elif field_name == 'display_order':
-                value = int(value or 0)
-            setattr(settings_obj, field_name, value)
-            settings_obj.save()
-            return JsonResponse({'success': True, 'new_value': value})
+        # ★ فحص 7 — إنشاء الإعدادات والحفظ داخل معاملة ذرية واحدة
+        with transaction.atomic():
+            settings_obj, _ = ProductStoreSetting.objects.get_or_create(product=product)
+            
+            allowed_fields = ['is_visible', 'store_section', 'show_old_price', 'display_order']
+            if field_name in allowed_fields:
+                if field_name in ['is_visible', 'show_old_price']:
+                    value = str(value).lower() in ['true', '1', 'yes']
+                elif field_name == 'display_order':
+                    value = int(value or 0)
+                setattr(settings_obj, field_name, value)
+                settings_obj.save()
+                return JsonResponse({'success': True, 'new_value': value})
         return JsonResponse({'success': False, 'message': 'حقل غير مسموح'}, status=400)
     except Exception as e:
         return JsonResponse({'success': False, 'message': 'حدث خطأ أثناء التحديث'}, status=500)
@@ -7600,6 +7671,12 @@ def api_add_banner(request):
         image = request.FILES.get('image')
         if not image:
             return JsonResponse({'success': False, 'message': 'الصورة مطلوبة'}, status=400)
+
+        # ★ فحص ب4 — الحارس الآمن للصورة: الامتداد المسموح، سقف الحجم، والمحتوى الحقيقي عبر PIL
+        try:
+            validate_image_upload(image)
+        except ValidationError as e:
+            return JsonResponse({'success': False, 'message': e.messages[0]}, status=400)
 
         banner = StoreBanner.objects.create(
             title=request.POST.get('title') or image.name.rsplit('.', 1)[0],
@@ -7628,6 +7705,11 @@ def api_update_banner(request, banner_id):
         banner.is_active = request.POST.get('is_active') == 'true'
         
         if 'image' in request.FILES:
+            # ★ فحص ب4 — الحارس الآمن للصورة الجديدة عند تعديل البنر
+            try:
+                validate_image_upload(request.FILES['image'])
+            except ValidationError as e:
+                return JsonResponse({'success': False, 'message': e.messages[0]}, status=400)
             banner.image = request.FILES['image']
         banner.save()
         return JsonResponse({'success': True})
@@ -7639,6 +7721,10 @@ def api_update_banner(request, banner_id):
 @permission_required('invoice.delete_storebanner', raise_exception=True)
 def delete_banner(request, banner_id):
     """حذف بنر"""
+    # ★ فحص 4 — عملية حذف لا تُنفذ عبر GET (حماية من الروبوتات والطلبات المسبقة)
+    if request.method != 'POST':
+        messages.warning(request, 'عملية الحذف يجب أن تتم عبر زر الحذف (طلب POST).')
+        return redirect('invoice:control_store')
     get_object_or_404(StoreBanner, id=banner_id).delete()
     messages.success(request, 'تم حذف البنر بنجاح')
     return redirect('invoice:control_store')
@@ -7809,6 +7895,11 @@ def convert_order_to_invoice(request, order_id):
     - النتيجة: حركة الصندوق تبقى محفوظة حتى بعد sale_edit لاحقاً
     اختبار: فحص_بند_2_5.py → 6/6
     """
+    # ★ فحص 4 — التحويل عملية مالية مُنشئة للفواتير: لا تُنفذ عبر GET
+    if request.method != 'POST':
+        messages.warning(request, 'عملية التحويل يجب أن تتم عبر زر التحويل (طلب POST).')
+        return redirect('invoice:order_detail', order_id=order_id)
+
     order = get_object_or_404(WebsiteOrder, id=order_id)
 
     if order.related_sale:
@@ -8065,21 +8156,21 @@ def api_flash_deals(request):
             p = deal.product
             try:
                 original = f"{get_product_price(p):.2f}"
-            except:
+            except Exception:
                 original = "0.00"
             try:
                 remaining = deal.remaining_quantity()
                 percentage = deal.remaining_percentage()
-            except:
+            except Exception:
                 remaining = deal.max_quantity
                 percentage = 100
             try:
                 is_active = deal.is_currently_active()
-            except:
+            except Exception:
                 is_active = deal.is_active
             try:
                 ends_at = deal.ends_at.strftime('%Y-%m-%d %H:%M') if deal.ends_at else ''
-            except:
+            except Exception:
                 ends_at = ''
             
             if is_active:
@@ -8154,14 +8245,18 @@ def api_toggle_flash_deal(request, deal_id):
 
         # ---- الحالة 1: تعطيل عرض نشط فعلاً (والوقت لم ينتهِ) ----
         if deal.is_active and not is_expired:
-            deal.is_active = False
-            deal.save(update_fields=['is_active'])
+            # ★ فحص 7 — الحفظ داخل معاملة ذرية
+            with transaction.atomic():
+                deal.is_active = False
+                deal.save(update_fields=['is_active'])
             return JsonResponse({'success': True, 'is_active': False, 'message': 'تم تعطيل العرض'})
 
         # ---- الحالة 2: تفعيل عرض معطّل لم تنتهِ مدته بعد ----
         if not deal.is_active and not is_expired:
-            deal.is_active = True
-            deal.save(update_fields=['is_active'])
+            # ★ فحص 7 — الحفظ داخل معاملة ذرية
+            with transaction.atomic():
+                deal.is_active = True
+                deal.save(update_fields=['is_active'])
             return JsonResponse({'success': True, 'is_active': True, 'message': 'تم تفعيل العرض — الوقت المتبقي لم ينتهِ بعد'})
 
         # ---- الحالة 3: عرض منتهي (سواء is_active كان True أو False) — مدة جديدة مطلوبة ----
@@ -8185,9 +8280,11 @@ def api_toggle_flash_deal(request, deal_id):
         except (ValueError, TypeError):
             return JsonResponse({'success': False, 'message': 'المدة غير صالحة'}, status=400)
 
-        deal.ends_at = now + timedelta(hours=hours)
-        deal.is_active = True
-        deal.save()
+        # ★ فحص 7 — الحفظ داخل معاملة ذرية
+        with transaction.atomic():
+            deal.ends_at = now + timedelta(hours=hours)
+            deal.is_active = True
+            deal.save()
         return JsonResponse({'success': True, 'is_active': True, 'message': f'تم تفعيل العرض لمدة {hours:g} ساعة من الآن'})
 
     except Exception:
@@ -8197,8 +8294,10 @@ def api_toggle_flash_deal(request, deal_id):
 
 @login_required
 @permission_required('invoice.delete_flashdeal', raise_exception=True)
+@require_POST
 def api_delete_flash_deal(request, deal_id):
     """حذف عرض فلاش"""
+    # ★ فحص 4 — الحذف عبر POST فقط (مثل بقية واجهات api_)
     get_object_or_404(FlashDeal, id=deal_id).delete()
     return JsonResponse({'success': True, 'message': 'تم الحذف'})
 
@@ -8590,11 +8689,12 @@ def upload_restore(request):
             # =========================================================
             logout(request)
             
-            success_message = mark_safe(
-                f'🎉 تم استرجاع النسخة الاحتياطية بنجاح! <br><br>'
-                f'🛡️ <strong>إجراء الأمان:</strong> تم حفظ نسخة للوضع السابق باسم: <br>'
-                f'<strong style="direction: ltr; display: inline-block; background: #eee; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">{safety_filename}</strong><br><br>'
-                f'🔑 تم تسجيل خروجك. بعد تسجيل الدخول، اذهب إلى "مركز النسخ الاحتياطي" لتحميل هذه النسخة إن لزم الأمر.'
+            # ★ فحص 6 — إزالة mark_safe: الرسالة نص عادي واسم الملف يُعرض نصاً آمناً (XSS)
+            success_message = (
+                'تم استرجاع النسخة الاحتياطية بنجاح!\n\n'
+                'إجراء الأمان: تم حفظ نسخة للوضع السابق باسم:\n'
+                f'{safety_filename}\n\n'
+                'تم تسجيل خروجك. بعد تسجيل الدخول، اذهب إلى "مركز النسخ الاحتياطي" لتحميل هذه النسخة إن لزم الأمر.'
             )
             messages.warning(request, success_message)
             
@@ -8602,7 +8702,8 @@ def upload_restore(request):
 
         except Exception as e:
             logout(request)
-            return HttpResponse(f"حدث خطأ فادح أثناء الاسترجاع: <br><br>{str(e)}", status=500)
+            # ★ فحص 6 — تهريب نص الخطأ قبل عرضه في HTML (منع XSS عبر نص الاستثناء)
+            return HttpResponse(f"حدث خطأ فادح أثناء الاسترجاع: <br><br>{escape(str(e))}", status=500)
 
     return redirect('backup_page')
 
@@ -8635,10 +8736,12 @@ def factory_reset_system(request):
             
             for model in invoice_models:
                 try:
-                    count = model.objects.all().count()
-                    if count > 0:
-                        model.objects.all().delete()
-                        print(f"✅ تم مسح ({count}) سجل من جدول: {model.__name__}")
+                    # ★ فحص 7 — معاملة ذرية لكل نموذج (نقطة حفظ داخليّة)
+                    with transaction.atomic():
+                        count = model.objects.all().count()
+                        if count > 0:
+                            model.objects.all().delete()
+                            print(f"✅ تم مسح ({count}) سجل من جدول: {model.__name__}")
                 except Exception as e:
                     print(f"⚠️ تعذر مسح {model.__name__}: {e}")
 
@@ -8651,10 +8754,12 @@ def factory_reset_system(request):
                 for app_config in apps.get_app_configs():
                     try:
                         Model = apps.get_model(app_config.label, model_name)
-                        count = Model.objects.all().count()
-                        if count > 0:
-                            Model.objects.all().delete()
-                            print(f"✅ تم مسح ({count}) سجل من جدول: {model_name} (من تطبيق {app_config.label})")
+                        # ★ فحص 7 — معاملة ذرية لكل نموذج (نقطة حفظ داخليّة)
+                        with transaction.atomic():
+                            count = Model.objects.all().count()
+                            if count > 0:
+                                Model.objects.all().delete()
+                                print(f"✅ تم مسح ({count}) سجل من جدول: {model_name} (من تطبيق {app_config.label})")
                         break
                     except LookupError:
                         continue
@@ -8724,7 +8829,9 @@ def factory_reset_system(request):
                     elif isinstance(field, django_models.ImageField):
                         field_values[fname] = None
                 try:
-                    obj = model_class.objects.create(**field_values)
+                    # ★ فحص 7 — الإنشاء داخل معاملة ذرية
+                    with transaction.atomic():
+                        obj = model_class.objects.create(**field_values)
                     print(f"  ✅ تم إنشاء سجل افتراضي: {model_class.__name__}")
                     return obj
                 except Exception as e:
@@ -8824,9 +8931,9 @@ def factory_reset_system(request):
 
         except Exception as e:
             logout(request)
-            return HttpResponse(f"حدث خطأ أثناء التصفية: <br><br>{str(e)}", status=500)
+            # ★ إصلاح إضافي — تهريب نص الخطأ قبل عرضه في HTML (منع XSS عبر نص الاستثناء)
+            return HttpResponse(f"حدث خطأ أثناء التصفية: <br><br>{escape(str(e))}", status=500)
 
     return redirect('backup_page')
 
 
-#this old version

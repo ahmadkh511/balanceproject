@@ -6972,7 +6972,7 @@ def store_front(request):
     # تجميع السياق (Context)
     # ==========================================
     context = {
-        'cart_count': cart.items.count(),
+        'cart_count': cart.items.count() if cart else 0,
         'dynamic_sections': dynamic_sections, # هذا الكائن الآن مفلتر ومرتب بشكل صحيح
         'sections_data': sections_data,
         'top_banners': StoreBanner.objects.filter(is_active=True, position='top').order_by('order'),

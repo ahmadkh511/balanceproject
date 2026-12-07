@@ -2,7 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لا توجد محادثة</title>
+
+<!-- ===== PWA + Web Push — تأهيل الصفحة للتثبيت والإشعارات (إصلاح عدم نزول التطبيق عند جميع المستخدمين) ===== -->
+<link rel="manifest" href="{% url 'manifest' %}">
+<link rel="apple-touch-icon" href="{% url 'icon_png' 180 %}">
+<meta name="theme-color" content="#0097a7">
+
 <style nonce="{{ csp_nonce }}">
   * { box-sizing: border-box; }
   body {
@@ -65,5 +72,17 @@
   </div>
   <a href="/" class="home-btn">العودة إلى الرئيسية</a>
 </div>
+
+<!-- ===== PWA + Web Push — تسجيل الـService Worker على نطاق الموقع كاملاً ===== -->
+<script nonce="{{ csp_nonce }}">
+(function () {
+  'use strict';
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' }).catch(function () {});
+    });
+  }
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <!-- بند 4.7.2 — تحصين قالب غرفة المحادثة: ترويسة X-CSRFToken لطلب الإرسال (فحص 5)، طبقة تحميل أثناء الإرسال مع منع الإرسال المزدوج (فحص 8)، aria-label لزر إزالة المرفق (فحص 13) -->
+<!-- إضافة: عرض التاريخ والوقت بتوقيت المستخدم المحلي بجانب كل رسالة — بلون أزرق -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -242,6 +243,17 @@
     color: #1a2b3c;
     line-height: 1.5;
     white-space: pre-wrap;
+  }
+  /* إضافة: سطر التاريخ والوقت أسفل كل رسالة — أزرق */
+  .bubble .time {
+    display: block;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #1565c0;
+    text-align: left;
+    direction: ltr;
+    unicode-bidi: embed;
   }
   .bubble img.attach {
     max-width: 220px;
@@ -656,6 +668,14 @@
     return (b / 1024 / 1024).toFixed(1) + ' MB';
   }
 
+  // إضافة: تنسيق التاريخ والوقت — تحويل تلقائي من UTC إلى توقيت جهاز المستخدم
+  function fmtTime(v) {
+    const d = v ? new Date(v) : new Date();
+    if (isNaN(d.getTime())) return '';
+    const p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' - ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
   function renderMessage(m) {
     const mine = m.sender_id === myUserId;
     const wrap = document.createElement('div');
@@ -692,6 +712,17 @@
         audio.src = m.attachment_url;
         bubble.appendChild(audio);
       }
+    }
+
+    // إضافة: سطر التاريخ والوقت أسفل الرسالة — أزرق
+    // الوقت القادم من الخادم بتوقيت UTC ويُحوَّل هنا إلى توقيت جهاز المستخدم
+    // رسائلنا المرسلة للتو: احتياط بساعة المتصفح إن لم يُعد الخادم الحقل
+    const timeStr = m.created_at ? fmtTime(m.created_at) : (mine ? fmtTime(null) : '');
+    if (timeStr) {
+      const t = document.createElement('span');
+      t.className = 'time';
+      t.textContent = timeStr;
+      bubble.appendChild(t);
     }
 
     wrap.appendChild(bubble);

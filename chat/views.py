@@ -55,6 +55,9 @@ def _ctx(request, **data):
     if nonce:
         data['csp_nonce'] = nonce
     data.setdefault('vapid_public_key', VAPID_PUBLIC_KEY)
+    # ★ إصلاح max_size — تمرير الحد الأقصى لحجم المرفقات لكل القوالب
+    # (كان غائباً فيصبح MAX_SIZE في room.html = NaN ويتعطل فحص الحجم في المتصفح)
+    data.setdefault('max_size', settings.CHAT_MAX_FILE_SIZE)
     return data
 
 

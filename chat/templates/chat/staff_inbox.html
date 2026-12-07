@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts - Tajawal -->
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- ===== PWA + Web Push — تأهيل كل صفحات الموقع للتثبيت والإشعارات (إصلاح عدم نزول التطبيق عند جميع المستخدمين) ===== -->
+    <link rel="manifest" href="{% url 'manifest' %}">
+    <link rel="apple-touch-icon" href="{% url 'icon_png' 180 %}">
+    <meta name="theme-color" content="#0097a7">
 
 <style nonce="{{ csp_nonce }}">
     :root {
@@ -935,5 +939,16 @@
     console.log('✅ نظام إدارة المحادثات الموحد - جاهز');
 })();
 </script>
+    <!-- ===== PWA + Web Push — تسجيل الـService Worker على نطاق الموقع كاملاً ===== -->
+    <script nonce="{{ csp_nonce }}">
+    (function () {
+      'use strict';
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' }).catch(function () {});
+        });
+      }
+    })();
+    </script>
 </body>
 </html>

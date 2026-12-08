@@ -156,7 +156,8 @@ def _push_payload(conversation, message, recipient_id):
         'title': 'رسالة جديدة من ' + sender_name,
         'body': _push_preview(message),
         'url': _push_target_url(conversation, recipient_id),
-        'icon': '/chat/icon-192.png',
+        # إضافة: أيقونة الإشعار بأسلوب الدجانغو بدل المسار اليدوي
+        'icon': reverse('icon_png', args=[192]),
         'tag': 'bq-conv-' + str(conversation.id),
     }, ensure_ascii=False)
 
@@ -212,6 +213,8 @@ def _push_notify(conversation, message):
 # Service Worker — يُخدم من /chat/sw.js مع ترويسة
 # Service-Worker-Allowed: / ليصح نطاقه على كامل الموقع
 # لا يحتوي معالج fetch إطلاقاً حتى لا يتدخل في أي طلب
+# إضافة: الروابط الاحتياطية رموز بديلة (__CHAT_URL__ و __CHAT_ICON_URL__)
+# تُستبدل بأسلوب الدجانغو داخل service_worker() وقت التقديم
 # ============================================================
 SW_JS = """/* BalanceIQ Chat — Service Worker: Web Push فقط، لا يتدخل في الطلبات */
 self.addEventListener('install', function (event) {
@@ -237,10 +240,10 @@ self.addEventListener('push', function (event) {
       if (hasFocused) { return null; }
       return self.registration.showNotification(data.title || 'رسالة جديدة', {
         body: data.body || 'لديك رسالة جديدة',
-        icon: data.icon || '/chat/icon-192.png',
-        badge: '/chat/icon-192.png',
+        icon: data.icon || '__CHAT_ICON_URL__',
+        badge: '__CHAT_ICON_URL__',
         tag: data.tag || 'bq-chat',
-        data: { url: data.url || '/chat/' },
+        data: { url: data.url || '__CHAT_URL__' },
         dir: 'rtl',
         lang: 'ar'
       });
@@ -250,7 +253,7 @@ self.addEventListener('push', function (event) {
 
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  var url = (event.notification.data && event.notification.data.url) || '/chat/';
+  var url = (event.notification.data && event.notification.data.url) || '__CHAT_URL__';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
@@ -959,7 +962,8 @@ def share_qr_view(request):
     import io
     from qrcode.constants import ERROR_CORRECT_H
 
-    chat_url = request.build_absolute_uri('/chat/')
+    # إضافة: رابط QR بأسلوب الدجانغو بدل المسار اليدوي
+    chat_url = request.build_absolute_uri(reverse('chat_room'))
 
     qr = qrcode.QRCode(
         version=None,
@@ -1042,8 +1046,13 @@ def push_unsubscribe(request):
 def service_worker(request):
     """يخدم ملف الـ Service Worker من /chat/sw.js.
     ترويسة Service-Worker-Allowed: / تجعل نطاقه كامل الموقع،
-    و no-cache تضمن التقاط التحديثات سريعاً."""
-    resp = HttpResponse(SW_JS, content_type='application/javascript')
+    و no-cache تضمن التقاط التحديثات سريعاً.
+    إضافة: استبدال الروابط الاحتياطية بأسلوب الدجانغو (reverse) هنا
+    وليس على مستوى الوحدة النمطية — تجنباً لمخاطر reverse عند الاستيراد."""
+    sw_js = (SW_JS
+             .replace('__CHAT_URL__', reverse('chat_room'))
+             .replace('__CHAT_ICON_URL__', reverse('icon_png', args=[192])))
+    resp = HttpResponse(sw_js, content_type='application/javascript')
     resp['Service-Worker-Allowed'] = '/'
     resp['Cache-Control'] = 'no-cache'
     return resp
@@ -1073,12 +1082,13 @@ def manifest_view(request):
         'orientation': 'portrait',
         'background_color': '#e0f7fa',
         'theme_color': '#0097a7',
+        # إضافة: أيقونات المانيفست بأسلوب الدجانغو بدل المسارات اليدوية
         'icons': [
-            {'src': base('/chat/icon-192.png'), 'sizes': '192x192',
+            {'src': base(reverse('icon_png', args=[192])), 'sizes': '192x192',
              'type': 'image/png', 'purpose': 'any maskable'},
-            {'src': base('/chat/icon-512.png'), 'sizes': '512x512',
+            {'src': base(reverse('icon_png', args=[512])), 'sizes': '512x512',
              'type': 'image/png', 'purpose': 'any maskable'},
-            {'src': base('/chat/icon.svg'), 'sizes': 'any',
+            {'src': base(reverse('icon_svg')), 'sizes': 'any',
              'type': 'image/svg+xml', 'purpose': 'any'},
         ],
     }

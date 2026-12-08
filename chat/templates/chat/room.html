@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <!-- بند 4.7.2 — تحصين قالب غرفة المحادثة: ترويسة X-CSRFToken لطلب الإرسال (فحص 5)، طبقة تحميل أثناء الإرسال مع منع الإرسال المزدوج (فحص 8)، aria-label لزر إزالة المرفق (فحص 13) -->
 <!-- إضافة: عرض التاريخ والوقت بتوقيت المستخدم المحلي بجانب كل رسالة — بلون أزرق -->
+<!-- إضافة: تحويل روابط الجلب والإرسال من مسارات يدوية إلى أسلوب {% url %} من chat/urls.py -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -244,7 +245,7 @@
     line-height: 1.5;
     white-space: pre-wrap;
   }
-  /* إضافة: سطر التاريخ والوقت أسفل كل رسالة — أزرق */
+  /* سطر التاريخ والوقت أسفل كل رسالة — أزرق */
   .bubble .time {
     display: block;
     margin-top: 4px;
@@ -564,7 +565,10 @@
        data-peer-id="{% if peer %}{{ peer.id }}{% endif %}"
        data-user-id="{{ request.user.id }}"
        data-max-size="{{ max_size }}"
-       data-csrf="{{ csrf_token }}">
+       data-csrf="{{ csrf_token }}"
+       data-messages-url-tpl="{% url 'get_messages' 0 %}"
+       data-send-url-tpl="{% url 'send_message' 0 %}"
+       data-first-send-url="{% if peer %}{% url 'send_first_message' peer.id %}{% endif %}">
 
     <!-- رأس المحادثة -->
     <div class="chat-header">
@@ -643,6 +647,12 @@
   const MAX_SIZE = parseInt(page.dataset.maxSize, 10);
   const csrfToken = page.dataset.csrf;
 
+  // إضافة: روابط الواجهة بأسلوب الدجانغو — مولدة من chat/urls.py عبر {% url %}
+  // الرقم 0 قيمة بديلة تُستبدل عند التشغيل بمعرف المحادثة الفعلي
+  const MSG_URL_TPL = page.dataset.messagesUrlTpl || '';
+  const SEND_URL_TPL = page.dataset.sendUrlTpl || '';
+  const FIRST_SEND_URL = page.dataset.firstSendUrl || '';
+
   let convId = parseInt(page.dataset.convId, 10) || 0;
   const peerId = parseInt(page.dataset.peerId, 10) || 0;
 
@@ -668,7 +678,7 @@
     return (b / 1024 / 1024).toFixed(1) + ' MB';
   }
 
-  // إضافة: تنسيق التاريخ والوقت — تحويل تلقائي من UTC إلى توقيت جهاز المستخدم
+  // تنسيق التاريخ والوقت — تحويل تلقائي من UTC إلى توقيت جهاز المستخدم
   function fmtTime(v) {
     const d = v ? new Date(v) : new Date();
     if (isNaN(d.getTime())) return '';
@@ -714,9 +724,7 @@
       }
     }
 
-    // إضافة: سطر التاريخ والوقت أسفل الرسالة — أزرق
-    // الوقت القادم من الخادم بتوقيت UTC ويُحوَّل هنا إلى توقيت جهاز المستخدم
-    // رسائلنا المرسلة للتو: احتياط بساعة المتصفح إن لم يُعد الخادم الحقل
+    // سطر التاريخ والوقت أسفل الرسالة — أزرق
     const timeStr = m.created_at ? fmtTime(m.created_at) : (mine ? fmtTime(null) : '');
     if (timeStr) {
       const t = document.createElement('span');
@@ -742,7 +750,7 @@
 
   function loadMessages() {
     if (!convId) return;
-    fetch('/chat/' + convId + '/messages/', { credentials: 'same-origin' })
+    fetch(MSG_URL_TPL.replace('/0/', '/' + convId + '/'), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (!data.messages) return;
@@ -786,9 +794,10 @@
     preview.classList.remove('show');
   });
 
+  // إضافة: الرابط يُبنى من {% url %} مع استبدال المعرف البديل
   function sendUrl() {
-    if (isDraft) return '/chat/new/' + peerId + '/send/';
-    return '/chat/' + convId + '/send/';
+    if (isDraft) return FIRST_SEND_URL;
+    return SEND_URL_TPL.replace('/0/', '/' + convId + '/');
   }
 
   function sendMessage() {

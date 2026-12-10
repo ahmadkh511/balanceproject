@@ -573,7 +573,7 @@ def activate_view(request, uidb64, token):
 
             print(f"=== ACTIVATE DEBUG | Account Activated! ===")
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-            messages.success(request, 'تم تفعيل حسابك بنجاح! مرحباً بك في نظام الأزوردي.')
+            messages.success(request, 'تم تفعيل حسابك بنجاح! مرحباً بك في نظام Balanceiq.')
             return redirect('index')
     
     print("=== ACTIVATE DEBUG | Activation Failed! ===")

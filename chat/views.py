@@ -156,7 +156,7 @@ def _push_payload(conversation, message, recipient_id):
         'title': 'رسالة جديدة من ' + sender_name,
         'body': _push_preview(message),
         'url': _push_target_url(conversation, recipient_id),
-        # إضافة: أيقونة الإشعار بأسلوب الدجانغو بدل المسار اليدوي
+        # ★ تحويل رابط يدوي إلى reverse — يظل مربوطاً باسم المسار
         'icon': reverse('icon_png', args=[192]),
         'tag': 'bq-conv-' + str(conversation.id),
     }, ensure_ascii=False)
@@ -213,8 +213,6 @@ def _push_notify(conversation, message):
 # Service Worker — يُخدم من /chat/sw.js مع ترويسة
 # Service-Worker-Allowed: / ليصح نطاقه على كامل الموقع
 # لا يحتوي معالج fetch إطلاقاً حتى لا يتدخل في أي طلب
-# إضافة: الروابط الاحتياطية رموز بديلة (__CHAT_URL__ و __CHAT_ICON_URL__)
-# تُستبدل بأسلوب الدجانغو داخل service_worker() وقت التقديم
 # ============================================================
 SW_JS = """/* BalanceIQ Chat — Service Worker: Web Push فقط، لا يتدخل في الطلبات */
 self.addEventListener('install', function (event) {
@@ -240,10 +238,10 @@ self.addEventListener('push', function (event) {
       if (hasFocused) { return null; }
       return self.registration.showNotification(data.title || 'رسالة جديدة', {
         body: data.body || 'لديك رسالة جديدة',
-        icon: data.icon || '__CHAT_ICON_URL__',
-        badge: '__CHAT_ICON_URL__',
+        icon: data.icon || '/chat/icon-192.png',
+        badge: '/chat/icon-192.png',
         tag: data.tag || 'bq-chat',
-        data: { url: data.url || '__CHAT_URL__' },
+        data: { url: data.url || '/chat/' },
         dir: 'rtl',
         lang: 'ar'
       });
@@ -253,10 +251,10 @@ self.addEventListener('push', function (event) {
 
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  var url = (event.notification.data && event.notification.data.url) || '__CHAT_URL__';
+  var url = (event.notification.data && event.notification.data.url) || '/chat/';
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
+    self.clients.matchAll({ type: 'window' }).then(function (clientList) {
       // 1) نافذة مفتوحة على نفس الرابط؟ ركّزها
       for (var i = 0; i < clientList.length; i++) {
         var c = clientList[i];
@@ -662,7 +660,7 @@ def delete_conversation(request, conv_id):
         messages.error(request, 'حذف المحادثات متاح للمدير فقط.')
         return redirect('staff_inbox')
 
-    conversation = get_object_or_404(Conversation, id=conv_id)
+    conversation = get_object_or_404(Conversation, conv_id)
 
     for msg in conversation.messages.all():
         if msg.attachment:
@@ -962,8 +960,7 @@ def share_qr_view(request):
     import io
     from qrcode.constants import ERROR_CORRECT_H
 
-    # إضافة: رابط QR بأسلوب الدجانغو بدل المسار اليدوي
-    chat_url = request.build_absolute_uri(reverse('chat_room'))
+    chat_url = request.build_absolute_uri('/chat/')
 
     qr = qrcode.QRCode(
         version=None,
@@ -1046,13 +1043,8 @@ def push_unsubscribe(request):
 def service_worker(request):
     """يخدم ملف الـ Service Worker من /chat/sw.js.
     ترويسة Service-Worker-Allowed: / تجعل نطاقه كامل الموقع،
-    و no-cache تضمن التقاط التحديثات سريعاً.
-    إضافة: استبدال الروابط الاحتياطية بأسلوب الدجانغو (reverse) هنا
-    وليس على مستوى الوحدة النمطية — تجنباً لمخاطر reverse عند الاستيراد."""
-    sw_js = (SW_JS
-             .replace('__CHAT_URL__', reverse('chat_room'))
-             .replace('__CHAT_ICON_URL__', reverse('icon_png', args=[192])))
-    resp = HttpResponse(sw_js, content_type='application/javascript')
+    و no-cache تضمن التقاط التحديثات سريعاً."""
+    resp = HttpResponse(SW_JS, content_type='application/javascript')
     resp['Service-Worker-Allowed'] = '/'
     resp['Cache-Control'] = 'no-cache'
     return resp
@@ -1082,7 +1074,7 @@ def manifest_view(request):
         'orientation': 'portrait',
         'background_color': '#e0f7fa',
         'theme_color': '#0097a7',
-        # إضافة: أيقونات المانيفست بأسلوب الدجانغو بدل المسارات اليدوية
+        # ★ تحويل الروابط اليدوية إلى reverse — مربوطة بأسماء المسارات
         'icons': [
             {'src': base(reverse('icon_png', args=[192])), 'sizes': '192x192',
              'type': 'image/png', 'purpose': 'any maskable'},

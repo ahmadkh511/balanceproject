@@ -2,28 +2,28 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BalanceIQ | برنامج محاسبة اون لاين ومتجر إلكتروني لإدارة الأعمال</title>
-
+    
     <!-- وصف الصفحة لمحركات البحث (Meta Description) -->
     <meta name="description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج. جرّب نسخة تجريبية مجانية الآن." />
     <meta name="keywords" content="برنامج محاسبة, محاسبة اون لاين, متجر إلكتروني, إدارة المبيعات, فواتير إلكترونية, نظام ERP, BalanceIQ" />
     <meta name="author" content="BalanceIQ" />
-    <meta name="theme-color" content="#06282d" />
-
+    <meta name="theme-color" content="#0097a7" />
+    
     <!-- وسوم Open Graph لتحسين المظهر عند مشاركة الرابط على واتساب وفيسبوك -->
     <meta property="og:title" content="BalanceIQ | برنامج محاسبة ومتجر إلكتروني" />
     <meta property="og:description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://balanceiqsoft.com/" />
-
+    
     <meta property="og:image" content="https://balanceiqsoft.com{% static 'accounts/images/slides/slaid1.webp' %}" />
     <meta property="og:image:alt" content="نظام BalanceIQ لإدارة الأعمال والمحاسبة" />
     <meta property="og:site_name" content="BalanceIQ" />
     <meta property="og:locale" content="ar_AR" />
-
+    
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="BalanceIQ | برنامج محاسبة ومتجر إلكتروني" />
     <meta name="twitter:description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج." />
@@ -33,321 +33,407 @@
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230097a7'/%3E%3Cstop offset='1' stop-color='%23006064'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
 
+    <!-- Preconnect لخطوط جوجل لتسريع الأداء -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* ============================================
-           نظام التصميم
-           الفكرة: دفتر الأستاذ — خطوط شبكية خفيفة خلف الأقسام الداكنة،
-           ألوان هادئة، وزر واحد دافئ (أصفر) مخصص للتجربة المجانية فقط.
-           ============================================ */
         :root {
-            --ink: #06282d;
-            --ink-2: #0b3d44;
-            --teal: #0a93a4;
-            --teal-d: #067684;
-            --mint: #d9f1f3;
-            --paper: #f4f9f9;
-            --line: #d3e5e7;
-            --text: #1d3a3f;
-            --muted: #587378;
-            --amber: #ffb300;
-            --amber-d: #ff8f00;
-            --radius: 16px;
-            --font-body: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
-            --font-head: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+            --aqua-1: #e0f7fa;
+            --aqua-2: #b2ebf2;
+            --aqua-3: #4dd0e1;
+            --aqua-4: #0097a7;
+            --text-dark: #006064;
+            --text-light: #ffffff;
+            --shadow-sm: 0 2px 8px rgba(0, 150, 167, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 150, 167, 0.12);
         }
 
-        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-        *, *::before, *::after { box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: var(--font-body);
-            color: var(--text);
-            background: #fff;
-            line-height: 1.8;
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--aqua-1);
             overflow-x: hidden;
         }
-        h1, h2, h3, h4, p { margin: 0; }
-        h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.4; }
 
-        :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
-
-        /* شبكة دفتر الأستاذ للأقسام الداكنة */
-        .ledger-bg {
-            background-color: var(--ink);
-            background-image:
-                radial-gradient(ellipse at 15% 20%, rgba(10, 147, 164, 0.35), transparent 55%),
-                linear-gradient(rgba(77, 208, 225, 0.06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(77, 208, 225, 0.06) 1px, transparent 1px);
-            background-size: auto, 44px 44px, 44px 44px;
-        }
-
-        /* ---------- الأزرار ---------- */
-        .landing-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 0.6rem 1.3rem; border-radius: 10px;
-            font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
-            text-decoration: none; white-space: nowrap; border: 1px solid transparent;
-            cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, transform .2s;
-        }
-        .landing-btn:hover { transform: translateY(-2px); }
-        .landing-btn-primary { background: var(--teal-d); color: #fff; }
-        .landing-btn-primary:hover { background: var(--ink-2); color: #fff; }
-        .landing-btn-light { background: #fff; color: var(--ink); }
-        .landing-btn-light:hover { background: var(--mint); color: var(--ink); }
-        .landing-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-        .landing-btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); color: #fff; }
-        .landing-btn-ghost-dark { background: transparent; color: var(--teal-d); border-color: var(--teal); }
-        .landing-btn-ghost-dark:hover { background: var(--teal-d); border-color: var(--teal-d); color: #fff; }
-        .landing-btn-trial-anim { background: linear-gradient(135deg, var(--amber), var(--amber-d)); color: #3a2300; }
-        .landing-btn-trial-anim:hover { color: #3a2300; box-shadow: 0 8px 22px rgba(255, 179, 0, 0.35); }
-        .btn-lg-x { padding: 0.85rem 1.8rem; font-size: 1.05rem; }
-
-        /* ---------- شريط التنقل ---------- */
+        /* شريط التنقل */
         .landing-navbar {
-            position: fixed; top: 0; inset-inline: 0; z-index: 1050;
-            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-            padding: 16px 40px; transition: background-color .3s, box-shadow .3s, padding .3s;
+            position: fixed; top: 0; width: 100%; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1050; background: transparent; transition: all 0.4s ease;
         }
         .landing-navbar.scrolled {
-            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
-            box-shadow: 0 1px 0 var(--line); padding: 10px 40px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-md); padding: 10px 40px;
         }
+        .landing-navbar.scrolled .brand-logo { color: var(--text-dark); }
+        .landing-navbar.scrolled .brand-logo i { color: var(--aqua-4); }
+        .landing-navbar.scrolled .landing-btn-ghost { color: var(--text-dark) !important; border-color: var(--aqua-2); }
+
         .brand-logo {
-            display: inline-flex; align-items: center; gap: 10px;
-            color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 1.3rem;
-            text-decoration: none; transition: color .3s;
+            color: white; font-size: 1.5rem; font-weight: 700;
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; transition: all 0.4s ease;
         }
-        .brand-mark {
-            width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-            background: linear-gradient(135deg, var(--teal), var(--teal-d)); color: #fff; font-size: 1.1rem;
-        }
-        .nav-links { display: flex; gap: 1.75rem; margin-inline-end: auto; margin-inline-start: 2.5rem; }
-        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color .2s; }
-        .nav-links a:hover { color: #fff; }
+        .brand-logo i { color: var(--aqua-3); font-size: 2rem; transition: all 0.4s ease; }
+
         .landing-nav-actions { display: flex; align-items: center; gap: 10px; }
+        .landing-btn {
+            padding: 0.5rem 1.2rem; border-radius: 50px; font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem; font-weight: 600; text-decoration: none;
+            transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;
+            white-space: nowrap;
+        }
+        .landing-btn-primary {
+            background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%);
+            color: white; border: none; box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
+        }
+        .landing-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 151, 167, 0.6); color: white; }
+        .landing-btn-ghost { background: transparent; color: rgba(255, 255, 255, 0.9) !important; border: 1px solid rgba(255, 255, 255, 0.4); }
+        .landing-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: white !important; border-color: white; }
+        .landing-btn-ghost-dark { background: transparent; color: var(--aqua-4) !important; border: 1px solid var(--aqua-3); }
+        .landing-btn-ghost-dark:hover { background: var(--aqua-4); color: white !important; border-color: var(--aqua-4); }
+        .landing-btn-trial-anim { background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(255, 179, 0, 0.4); }
+        .landing-btn-trial-anim:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255, 179, 0, 0.6); color: white; }
 
-        .landing-navbar.scrolled .brand-logo { color: var(--ink); }
-        .landing-navbar.scrolled .nav-links a { color: var(--muted); }
-        .landing-navbar.scrolled .nav-links a:hover { color: var(--ink); }
-        .landing-navbar.scrolled .landing-btn-ghost { color: var(--teal-d); border-color: var(--line); }
-        .landing-navbar.scrolled .landing-btn-ghost:hover { background: var(--mint); border-color: var(--teal); color: var(--ink); }
-
-        /* ---------- الواجهة الرئيسية (Hero) ---------- */
-        .hero { position: relative; padding: 130px 0 90px; color: #fff; overflow: hidden; }
-        .hero-inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3.5rem; align-items: center; }
-
-        .stack { display: grid; }
-        .stack > * { grid-area: 1 / 1; }
-
-        .slide-text { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; align-self: start; }
-        .slide-text.active { opacity: 1; visibility: visible; }
-        .slide-subtitle { display: block; color: #7fe3ee; font-weight: 600; font-size: 1rem; margin-bottom: 0.75rem; }
-        .slide-title { font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 700; margin-bottom: 1.1rem; }
-        .slide-desc { font-size: 1.1rem; color: rgba(255, 255, 255, 0.8); max-width: 34rem; }
-
-        .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2rem; }
-        .hero-note { margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.65); }
-        .hero-note i { color: #7fe3ee; margin-inline-end: 6px; }
-
-        .hero-controls { display: flex; align-items: center; gap: 14px; margin-top: 2.25rem; }
+        /* السلايدر */
+        .hero-slider { position: relative; width: 100%; height: 85vh; overflow: hidden; }
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+            transform: scale(1.05); z-index: 0;
+        }
+        .slide.active { opacity: 1; transform: scale(1); z-index: 1; }
+        .slide-image { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+        .slide-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(0, 96, 100, 0.5) 0%, rgba(0, 0, 0, 0.3) 100%); z-index: 2;
+        }
+        .slide-content {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center; color: var(--text-light); z-index: 3; width: 80%; max-width: 800px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px;
+            padding: 2.5rem 2rem; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+        .slide-subtitle, .slide-title, .slide-desc { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .slide-subtitle { font-size: 1rem; font-weight: 500; letter-spacing: 2px; color: var(--aqua-3); margin-bottom: 0.5rem; display: block; transition-delay: 0.2s; }
+        .slide-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.3; transition-delay: 0.35s; }
+        .slide-desc { font-size: 1.1rem; font-weight: 400; color: rgba(255, 255, 255, 0.85); transition-delay: 0.5s; }
+        .slide.active .slide-subtitle, .slide.active .slide-title, .slide.active .slide-desc { opacity: 1; transform: translateY(0); }
+        
         .slider-nav {
-            width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-            background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.3);
-            cursor: pointer; transition: background-color .2s, border-color .2s;
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(5px); border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white; width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: all 0.3s ease; font-size: 1.2rem;
         }
-        .slider-nav:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
-        .slider-dots { display: flex; gap: 8px; }
+        .slider-nav:hover { background: var(--aqua-4); border-color: var(--aqua-4); transform: translateY(-50%) scale(1.1); }
+        .slider-prev { left: 20px; } .slider-next { right: 20px; }
+        
+        .slider-dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 12px; }
         .dot {
-            width: 10px; height: 10px; padding: 0; border-radius: 10px; border: 0;
-            background: rgba(255, 255, 255, 0.3); cursor: pointer; transition: width .3s, background-color .3s;
+            width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.4);
+            cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent;
         }
-        .dot.active { width: 28px; background: #7fe3ee; }
+        .dot.active { background: var(--aqua-3); border-color: white; transform: scale(1.2); }
+        
+        .progress-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.2); z-index: 10; }
+        .progress-bar-custom { height: 100%; background: var(--aqua-3); width: 0%; transition: width 0.1s linear; }
 
-        .browser-frame {
-            border-radius: 14px; background: var(--ink-2); border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); overflow: hidden;
+        /* مؤشر التمرير */
+        .scroll-indicator {
+            position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+            z-index: 15; color: white; cursor: pointer; opacity: 0.8;
+            animation: bounce 2s infinite; text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 20px;
+            backdrop-filter: blur(3px); transition: opacity 0.3s;
         }
-        .browser-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: rgba(255, 255, 255, 0.06); }
-        .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); display: block; }
-        .browser-bar span { margin-inline-start: 10px; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); direction: ltr; }
-        .slide-shot { opacity: 0; transition: opacity .5s ease; aspect-ratio: 16 / 10; }
-        .slide-shot.active { opacity: 1; }
-        .slide-image { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-        .progress-container { position: absolute; bottom: 0; inset-inline: 0; height: 3px; background: rgba(255, 255, 255, 0.12); }
-        .progress-bar-custom { height: 100%; width: 0; background: #7fe3ee; }
-
-        /* ---------- عناوين الأقسام ---------- */
-        .section-head { max-width: 40rem; margin-bottom: 3rem; }
-        .section-title { color: var(--ink); font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 700; margin-bottom: 0.6rem; }
-        .section-sub { color: var(--muted); font-size: 1.05rem; }
-
-        /* ---------- المعاينة الحيّة ---------- */
-        .live-demo-section { padding: 5rem 0; background: var(--paper); }
-        .demo-panel {
-            display: grid; grid-template-columns: 1.15fr 1fr; background: #fff;
-            border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+        .scroll-indicator:hover { opacity: 1; }
+        .scroll-indicator span { font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-8px);}
+            60% {transform: translateX(-50%) translateY(-4px);}
         }
-        .demo-main { padding: 2.75rem 2.5rem; }
+
+        /* ============================================ */
+        /* قسم المعاينة الحيّة (جديد) — بين السلايدر والمميزات */
+        /* ============================================ */
+        .live-demo-section {
+            padding: 4.5rem 0;
+            background: linear-gradient(180deg, #ffffff 0%, var(--aqua-1) 100%);
+            position: relative;
+        }
+        .live-demo-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 10px 40px rgba(0, 151, 167, 0.15);
+            border: 1px solid var(--aqua-2);
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .live-demo-card::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 180px; height: 180px;
+            background: radial-gradient(circle, rgba(0,151,167,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
         .live-demo-badge {
-            display: inline-flex; align-items: center; gap: 8px; margin-bottom: 1.1rem;
-            background: var(--mint); color: var(--teal-d); font-weight: 600; font-size: 0.85rem;
-            padding: 5px 14px; border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 151, 167, 0.1);
+            color: var(--aqua-4);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 1.25rem;
         }
-        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #00b248; animation: pulse-green 1.8s infinite; }
+        .live-demo-badge .pulse-dot {
+            width: 8px; height: 8px;
+            background: #00c853;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7);
+            animation: pulse-green 1.8s infinite;
+        }
         @keyframes pulse-green {
-            0% { box-shadow: 0 0 0 0 rgba(0, 178, 72, 0.6); }
-            70% { box-shadow: 0 0 0 9px rgba(0, 178, 72, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 178, 72, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 200, 83, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); }
         }
-        .live-demo-title { color: var(--ink); font-size: clamp(1.4rem, 2.3vw, 1.9rem); font-weight: 700; margin-bottom: 0.8rem; }
-        .live-demo-desc { color: var(--muted); max-width: 30rem; margin-bottom: 1.75rem; }
-        .live-demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-        .demo-trial {
-            padding: 2.75rem 2.25rem; display: flex; flex-direction: column; justify-content: center; gap: 1.25rem;
-            background: #fff8e6; border-inline-start: 1px solid #f6e3b2;
+        .live-demo-title {
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 2rem;
+            line-height: 1.4;
+            margin-bottom: 0.75rem;
         }
-        .demo-trial p { color: #5d4300; font-size: 1.05rem; }
-        .demo-trial strong { color: #a85d00; }
-        .demo-trial .together-line { display: block; margin-top: 0.3rem; font-family: var(--font-head); font-weight: 600; color: #a85d00; }
+        .live-demo-title span {
+            color: var(--aqua-4);
+        }
+        .live-demo-desc {
+            color: #546e7a;
+            font-size: 1.05rem;
+            line-height: 1.9;
+            max-width: 680px;
+            margin: 0 auto 1.75rem;
+        }
+        .live-demo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1.75rem;
+        }
+        .live-demo-actions .landing-btn {
+            font-size: 1rem;
+            padding: 0.85rem 1.8rem;
+        }
+        .live-demo-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #90a4ae;
+            font-size: 0.85rem;
+            margin: 0 auto 1.25rem;
+            max-width: 480px;
+        }
+        .live-demo-divider::before,
+        .live-demo-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--aqua-2);
+        }
+        .live-demo-trial-box {
+            background: linear-gradient(135deg, rgba(255, 179, 0, 0.10) 0%, rgba(255, 143, 0, 0.06) 100%);
+            border: 1px solid rgba(255, 179, 0, 0.35);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            text-align: right;
+        }
+        .live-demo-trial-text {
+            flex: 1 1 260px;
+            color: #5d4037;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        .live-demo-trial-text strong {
+            color: #e65100;
+        }
+        .live-demo-trial-text .together-line {
+            display: block;
+            margin-top: 0.25rem;
+            font-weight: 800;
+            color: #e65100;
+            font-size: 1.05rem;
+        }
+        .live-demo-trial-box .landing-btn {
+            flex: 0 0 auto;
+            font-size: 0.95rem;
+            padding: 0.75rem 1.6rem;
+        }
 
-        /* ---------- المميزات ---------- */
-        .features-section { padding: 6rem 0; background: #fff; }
-        .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+        /* الأقسام الأسفلية */
+        .features-section { padding: 6rem 0; background: white; position: relative; margin-top: -5px; }
+        .section-title { border-right: 4px solid var(--aqua-4); padding-right: 1rem; margin-bottom: 3rem; color: var(--text-dark); font-size: 2rem; font-weight: 700; }
         .feature-card {
-            padding: 2rem; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line);
+            background: white; border-radius: 12px; padding: 2rem; text-align: center;
+            box-shadow: var(--shadow-sm); transition: all 0.4s ease; border: 1px solid var(--aqua-1); height: 100%;
         }
-        .feature-card.wide { grid-column: span 2; }
-        .feature-card.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-md); border-color: var(--aqua-2); }
         .feature-icon {
-            width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
-            background: var(--mint); color: var(--teal-d); font-size: 1.25rem; margin-bottom: 1.25rem;
+            width: 80px; height: 80px; background: var(--aqua-1); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;
+            font-size: 2rem; color: var(--aqua-4); transition: all 0.4s ease;
         }
-        .feature-card.dark .feature-icon { background: rgba(127, 227, 238, 0.14); color: #7fe3ee; }
-        .feature-card h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
-        .feature-card.dark h3 { color: #fff; }
-        .feature-card p { color: var(--muted); font-size: 0.97rem; max-width: 32rem; }
-        .feature-card.dark p { color: rgba(255, 255, 255, 0.75); }
+        .feature-card:hover .feature-icon { background: var(--aqua-4); color: white; }
+        .feature-card h3 { color: var(--text-dark); font-weight: 700; margin-bottom: 1rem; }
+        .feature-card p { color: #546e7a; font-size: 0.95rem; line-height: 1.8; margin: 0; }
 
-        /* ---------- آراء العملاء ---------- */
-        .testimonials-section { padding: 6rem 0; background: var(--paper); }
-        .quotes { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.1rem; }
-        .testimonial-card {
-            background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
-            padding: 1.75rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
-        }
-        .testimonial-card.big { grid-row: span 2; padding: 2.5rem; }
-        .testimonial-card.big .testimonial-text { font-size: 1.35rem; line-height: 2; color: var(--ink); }
-        .testimonial-text { color: #3d5a60; font-size: 1.02rem; line-height: 1.9; }
-        .testimonial-author { display: flex; align-items: center; gap: 0.9rem; }
-        .author-avatar {
-            width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
-            background: var(--mint); color: var(--teal-d); font-weight: 700; font-size: 0.95rem;
-        }
-        .author-info h3 { font-size: 1rem; font-weight: 600; color: var(--ink); }
-        .author-info small { color: var(--muted); }
+        .testimonials-section { padding: 6rem 0; background: var(--aqua-1); }
+        .testimonial-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: var(--shadow-sm); height: 100%; position: relative; transition: all 0.3s ease; }
+        .testimonial-card:hover { box-shadow: var(--shadow-md); }
+        .quote-icon { font-size: 2.5rem; color: var(--aqua-2); margin-bottom: 1rem; }
+        .testimonial-text { color: #455a64; font-size: 1rem; line-height: 1.9; margin-bottom: 1.5rem; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+        .author-avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--aqua-3); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; }
+        .author-info h3 { margin: 0; color: var(--text-dark); font-weight: 700; font-size: 1rem; }
+        .author-info small { color: #78909c; }
 
-        /* ---------- الأسعار ---------- */
-        .pricing-section { padding: 6rem 0; background: #fff; }
-        .promo-pill {
-            display: inline-block; margin-bottom: 0.9rem; padding: 4px 14px; border-radius: 50px;
-            background: #fff3d1; color: #8a5200; font-size: 0.85rem; font-weight: 600;
-        }
-        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; align-items: stretch; }
+        /* قسم الأسعار */
+        .pricing-section { padding: 6rem 0; background: white; }
         .pricing-card {
-            position: relative; display: flex; flex-direction: column; padding: 2.25rem 2rem;
-            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            background: white; border-radius: 16px; padding: 2rem 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--aqua-1);
+            height: 100%; display: flex; flex-direction: column; text-align: center;
+            transition: all 0.4s ease; position: relative; margin-top: 10px;
         }
-        .pricing-card.featured { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .pricing-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-md); border-color: var(--aqua-2); }
+        .pricing-card.featured {
+            border: 2px solid var(--aqua-4); box-shadow: var(--shadow-md);
+            transform: scale(1.03);
+        }
+        .pricing-card.featured:hover { transform: scale(1.03) translateY(-10px); }
         .pricing-badge {
-            position: absolute; top: -14px; inset-inline-start: 2rem; padding: 3px 14px; border-radius: 50px;
-            background: #7fe3ee; color: var(--ink); font-size: 0.8rem; font-weight: 700;
+            position: absolute; top: -15px; right: 50%; transform: translateX(50%);
+            background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%);
+            color: white; padding: 4px 18px; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
         }
-        .pricing-header h3 { font-size: 1.25rem; font-weight: 600; color: var(--ink); margin-bottom: 0.2rem; }
-        .pricing-header p { font-size: 0.9rem; color: var(--muted); }
-        .pricing-card.featured .pricing-header h3 { color: #fff; }
-        .pricing-card.featured .pricing-header p { color: rgba(255, 255, 255, 0.7); }
-        .pricing-price { display: flex; align-items: baseline; gap: 6px; margin: 1.5rem 0; }
-        .pricing-price .amount { font-family: var(--font-head); font-size: 3rem; font-weight: 700; line-height: 1; color: var(--ink); }
-        .pricing-price .period { color: var(--muted); font-size: 0.95rem; }
-        .pricing-card.featured .amount { color: #fff; }
-        .pricing-card.featured .period { color: rgba(255, 255, 255, 0.65); }
-        .pricing-features { list-style: none; padding: 0; margin: 0 0 2rem; flex-grow: 1; }
-        .pricing-features li { display: flex; align-items: center; gap: 10px; padding: 0.5rem 0; font-size: 0.97rem; }
-        .pricing-features li i { color: var(--teal); font-size: 0.85rem; flex-shrink: 0; }
-        .pricing-card.featured .pricing-features li i { color: #7fe3ee; }
-        .pricing-features li.disabled { color: #9db1b5; }
-        .pricing-features li.disabled i { color: #c3d2d5; }
-        .pricing-btn { width: 100%; }
-        .pricing-note { margin-top: 2.5rem; color: var(--muted); }
-        .pricing-note i { color: var(--teal); margin-inline-end: 6px; }
+        .pricing-header h3 { color: var(--text-dark); font-weight: 700; font-size: 1.25rem; margin-bottom: 0.25rem; }
+        .pricing-header p { color: #78909c; font-size: 0.85rem; margin-bottom: 0; }
+        .pricing-price {
+            margin: 1.5rem 0; display: flex; justify-content: center; align-items: baseline; gap: 6px;
+            color: var(--text-dark);
+        }
+        .pricing-price .amount { font-size: 3rem; font-weight: 800; line-height: 1; }
+        .pricing-price .period { font-size: 0.9rem; color: #78909c; font-weight: 500; }
+        .pricing-features { list-style: none; padding: 0; margin: 0 0 2rem; text-align: right; flex-grow: 1; }
+        .pricing-features li {
+            padding: 0.55rem 0; color: #455a64; font-size: 0.95rem;
+            display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px dashed var(--aqua-1);
+        }
+        .pricing-features li:last-child { border-bottom: none; }
+        .pricing-features li i { color: var(--aqua-4); font-size: 0.9rem; flex-shrink: 0; }
+        .pricing-features li.disabled { color: #b0bec5; }
+        .pricing-features li.disabled i { color: #cfd8dc; }
+        .pricing-btn { justify-content: center; width: 100%; }
+        .pricing-note { text-align: center; margin-top: 3rem; color: #546e7a; font-size: 0.95rem; }
+        .pricing-note i { color: var(--aqua-4); }
 
-        /* ---------- الدعوة النهائية ---------- */
-        .final-cta-section { padding: 5.5rem 0; color: #fff; text-align: center; }
-        .final-cta-section h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; margin-bottom: 0.8rem; }
-        .final-cta-section p { color: rgba(255, 255, 255, 0.8); font-size: 1.15rem; margin-bottom: 2rem; }
+        .final-cta-section { padding: 5rem 0; background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%); text-align: center; color: white; position: relative; overflow: hidden; }
+        .final-cta-section::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); animation: pulse-bg 6s infinite linear; }
+        @keyframes pulse-bg { 0% { transform: scale(0.5); } 100% { transform: scale(1.5); opacity: 0; } }
+        .final-cta-section h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; position: relative; z-index: 2; }
+        .final-cta-section p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; position: relative; z-index: 2; }
+        .btn-final { font-size: 1.2rem; padding: 1rem 3rem; position: relative; z-index: 2; }
 
-        /* ---------- الفوتر ---------- */
-        .site-footer { padding: 1.75rem 0; background: #041c20; color: rgba(255, 255, 255, 0.65); font-size: 0.9rem; }
-        .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-        .footer-links { display: flex; gap: 1.25rem; }
-        .footer-links a { color: rgba(255, 255, 255, 0.65); text-decoration: none; }
-        .footer-links a:hover { color: #fff; }
+        .site-footer { padding: 2rem 0; background: #004d40; color: rgba(255,255,255,0.7); text-align: center; font-size: 0.9rem; }
 
-        /* ---------- النافذة المنبثقة ---------- */
-        .demo-modal .modal-content { border: 0; border-radius: 18px; }
-        .demo-modal .modal-header, .demo-modal .modal-footer { border-color: var(--line); }
-        .demo-modal .modal-title { color: var(--ink); font-weight: 600; }
-        .demo-modal .modal-body p { color: var(--muted); }
-        .cred-box { background: var(--mint); border-radius: 12px; padding: 1rem 1.25rem; display: grid; gap: 0.6rem; }
-        .cred-box strong { color: var(--ink); }
-        .cred-box code { background: #fff; padding: 2px 10px; border-radius: 6px; color: var(--teal-d); direction: ltr; unicode-bidi: embed; }
-        .cred-note { font-size: 0.8rem; color: #7b9094; margin: 1rem 0 0; }
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
 
-        /* ---------- التجاوب ---------- */
+        /* التجاوب مع الشاشات */
         @media (max-width: 991px) {
-            .hero { padding: 110px 0 70px; }
-            .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
-            .hero-media { order: -1; }
-            .nav-links { display: none; }
-            .landing-nav-actions { margin-inline-start: auto; }
-            .demo-panel { grid-template-columns: 1fr; }
-            .demo-trial { border-inline-start: 0; border-top: 1px solid #f6e3b2; }
-            .bento { grid-template-columns: 1fr 1fr; }
-            .feature-card.wide { grid-column: span 2; }
-            .quotes { grid-template-columns: 1fr; grid-template-rows: auto; }
-            .testimonial-card.big { grid-row: auto; padding: 1.75rem; }
-            .testimonial-card.big .testimonial-text { font-size: 1.1rem; }
-            .pricing-grid { grid-template-columns: 1fr; max-width: 28rem; margin-inline: auto; }
-        }
-        @media (max-width: 640px) {
-            .landing-navbar, .landing-navbar.scrolled { padding: 10px 14px; }
-            .landing-nav-actions { gap: 6px; }
-            .landing-nav-actions .btn-text-full { display: none; }
-            .landing-nav-actions .landing-btn-trial-anim .btn-text-full { display: inline; }
+            .landing-nav-actions { gap: 8px; }
             .landing-btn { padding: 0.5rem 0.8rem; font-size: 0.85rem; }
-            .brand-logo { font-size: 1.1rem; }
-            .slide-desc { font-size: 1rem; }
-            .hero-cta .landing-btn { flex: 1 1 100%; }
-            .demo-main, .demo-trial { padding: 1.75rem 1.25rem; }
-            .live-demo-actions .landing-btn { flex: 1 1 100%; }
-            .bento { grid-template-columns: 1fr; }
-            .feature-card.wide { grid-column: auto; }
-            .features-section, .testimonials-section, .pricing-section { padding: 4rem 0; }
+            .landing-btn .btn-text-full { display: none; }
+            .landing-btn-trial-anim .btn-text-full { display: inline !important; font-size: 0.85rem; }
+            .landing-btn-trial-anim { padding: 0.5rem 1rem; }
         }
+        
+        @media (max-width: 768px) {
+            .hero-slider { height: 80vh; }
+            .slide-title { font-size: 1.8rem; }
+            .slide-desc { display: none; }
+            .glass-card { padding: 1.5rem; }
+            .slider-nav { width: 40px; height: 40px; font-size: 1rem; }
+            .slider-prev { left: 10px; } .slider-next { right: 10px; }
+            .landing-navbar { padding: 10px 15px; }
+            .brand-logo { font-size: 1.2rem; }
+            .brand-logo span { display: inline-block; } 
+            
+            .scroll-indicator { bottom: 140px; } 
+            .section-title { font-size: 1.5rem; }
+            .final-cta-section h2 { font-size: 1.8rem; }
+
+            .landing-nav-actions { gap: 6px; }
+            .landing-btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+            
+            .landing-btn-trial-anim { 
+                padding: 0.5rem 0.9rem; 
+                font-size: 0.85rem; 
+                font-weight: 700;
+            }
+            .landing-btn-trial-anim .btn-text-full { display: inline !important; }
+
+            .pricing-card.featured { transform: none; }
+            .pricing-card.featured:hover { transform: translateY(-6px); }
+            .pricing-price .amount { font-size: 2.4rem; }
+            .pricing-section { padding: 4rem 0; }
+
+            /* تجاوب قسم المعاينة */
+            .live-demo-section { padding: 3rem 0; }
+            .live-demo-card { padding: 1.75rem 1.25rem; }
+            .live-demo-title { font-size: 1.5rem; }
+            .live-demo-desc { font-size: 0.95rem; }
+            .live-demo-actions .landing-btn { font-size: 0.9rem; padding: 0.75rem 1.25rem; }
+            .live-demo-trial-box { padding: 1rem 1.1rem; text-align: center; justify-content: center; }
+            .live-demo-trial-text { flex: 1 1 100%; }
+            .live-demo-trial-box .landing-btn { flex: 1 1 100%; justify-content: center; }
+        }
+
         @media (max-width: 360px) {
-            .brand-logo span.name { display: none; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            *, *::before, *::after { transition: none !important; animation: none !important; }
+            .brand-logo { font-size: 1rem; }
+            .landing-btn-trial-anim { padding: 0.4rem 0.7rem; font-size: 0.75rem; }
         }
     </style>
 </head>
@@ -355,117 +441,125 @@
 
     <!-- الشريط العلوي -->
     <div class="landing-navbar" id="landingNav">
-        <a href="/" class="brand-logo" aria-label="BalanceIQ">
-            <span class="brand-mark">B</span>
-            <span class="name">BalanceIQ</span>
+        <a href="/" class="brand-logo">
+            <span>BalanceIQ</span>
         </a>
-        <nav class="nav-links" aria-label="أقسام الصفحة">
-            <a href="#features">المزايا</a>
-            <a href="#live-demo">المعاينة الحيّة</a>
-            <a href="#pricing">الأسعار</a>
-        </nav>
         <div class="landing-nav-actions" id="navActions">
-            <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-ghost" title="تسجيل الدخول">
+            <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary" title="تسجيل الدخول">
                 <i class="fas fa-sign-in-alt"></i> <span class="btn-text-full">تسجيل الدخول</span>
             </a>
             <a href="{% url 'accounts:register' %}" class="landing-btn landing-btn-ghost" title="حساب جديد">
                 <i class="fas fa-user-plus"></i> <span class="btn-text-full">حساب جديد</span>
             </a>
             <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-trial-anim">
-                <i class="fas fa-rocket"></i> <span class="btn-text-full">تجربة مجانية</span>
-            </a>
+              <i class="fas fa-rocket"></i> <span class="btn-text-full">تجربة مجانية</span>
+           </a>
         </div>
     </div>
 
     <!-- المحتوى الرئيسي -->
     <main>
-        <!-- الواجهة الرئيسية + السلايدر -->
-        <header class="hero ledger-bg" id="heroSlider">
-            <div class="container hero-inner">
-                <div class="hero-copy">
-                    <div class="stack">
-                        <div class="slide-text active">
-                            <span class="slide-subtitle">مرحباً بكم في BalanceIQ</span>
-                            <h1 class="slide-title">إدارة أعمال بذكاء وكفاءة</h1>
-                            <p class="slide-desc">نظام BalanceIQ المتكامل لإدارة المبيعات والمخزون والفواتير بتصميم عصري وسهل الاستخدام.</p>
-                        </div>
-                        <div class="slide-text" aria-hidden="true">
-                            <span class="slide-subtitle">تقارير دقيقة</span>
-                            <h2 class="slide-title">لوحة تحكم تفاعلية لاتخاذ القرار</h2>
-                            <p class="slide-desc">تابع إيراداتك ومصروفاتك لحظة بلحظة من خلال رسوم بيانية واضحة ومحدثة تلقائياً.</p>
-                        </div>
-                        <div class="slide-text" aria-hidden="true">
-                            <span class="slide-subtitle">مرونة تامة</span>
-                            <h2 class="slide-title">إدارة فواتير ومعاملات بدون تعقيد</h2>
-                            <p class="slide-desc">إنشاء الفواتير، إدارة الباركودات، وتتبع الشحنات بكل سهولة وسرعة فائقة.</p>
-                        </div>
-                    </div>
-
-                    <div class="hero-cta">
-                        <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-trial-anim btn-lg-x">
-                            <i class="fas fa-rocket"></i> ابدأ تجربتك المجانية
-                        </a>
-                        <a href="#live-demo" class="landing-btn landing-btn-ghost btn-lg-x">
-                            <i class="fas fa-eye"></i> شاهد المعاينة الحيّة
-                        </a>
-                    </div>
-                    <p class="hero-note"><i class="fas fa-circle-check"></i> 10 أيام مجانية، بدون بطاقة ائتمانية.</p>
-
-                    <div class="hero-controls">
-                        <button class="slider-nav" id="prevBtn" aria-label="الشريحة السابقة"><i class="fas fa-arrow-right"></i></button>
-                        <div class="slider-dots" id="dotsContainer"></div>
-                        <button class="slider-nav" id="nextBtn" aria-label="الشريحة التالية"><i class="fas fa-arrow-left"></i></button>
-                    </div>
-                </div>
-
-                <div class="hero-media">
-                    <div class="browser-frame">
-                        <div class="browser-bar"><i></i><i></i><i></i><span>balanceiqsoft.com</span></div>
-                        <div class="stack">
-                            <div class="slide-shot active">
-                                <img src="{% static 'accounts/images/slides/slaid1.webp' %}" alt="إدارة أعمال" class="slide-image" fetchpriority="high">
-                            </div>
-                            <div class="slide-shot">
-                                <img src="{% static 'accounts/images/slides/slaid2.webp' %}" alt="تقارير دقيقة" class="slide-image" loading="lazy">
-                            </div>
-                            <div class="slide-shot">
-                                <img src="{% static 'accounts/images/slides/slaid3.webp' %}" alt="مرونة تامة" class="slide-image" loading="lazy">
-                            </div>
-                        </div>
+        <!-- السلايدر -->
+        <div class="hero-slider" id="heroSlider">
+            <div class="slide active">
+                <img src="{% static 'accounts/images/slides/slaid1.webp' %}" alt="إدارة أعمال" class="slide-image" fetchpriority="high">
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <div class="glass-card">
+                        <span class="slide-subtitle">مرحباً بكم في</span>
+                        <h1 class="slide-title">إدارة أعمال بذكاء وكفاءة</h1>
+                        <p class="slide-desc">نظام BalanceIQ المتكامل لإدارة المبيعات والمخزون والفواتير بتصميم عصري وسهل الاستخدام.</p>
                     </div>
                 </div>
             </div>
-            <div class="progress-container"><div class="progress-bar-custom" id="progressBar"></div></div>
-        </header>
+            <div class="slide">
+                <img src="{% static 'accounts/images/slides/slaid2.webp' %}" alt="تقارير دقيقة" class="slide-image" loading="lazy">
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <div class="glass-card">
+                        <span class="slide-subtitle">تقارير دقيقة</span>
+                        <h2 class="slide-title">لوحة تحكم تفاعلية لاتخاذ القرار</h2>
+                        <p class="slide-desc">تابع إيراداتك ومصروفاتك لحظة بلحظة من خلال رسوم بيائية واضحة ومحدثة تلقائياً.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="{% static 'accounts/images/slides/slaid3.webp' %}" alt="مرونة تامة" class="slide-image" loading="lazy">
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <div class="glass-card">
+                        <span class="slide-subtitle">مرونة تامة</span>
+                        <h2 class="slide-title">إدارة فواتير ومعاملات بدون تعقيد</h2>
+                        <p class="slide-desc">إنشاء الفواتير، إدارة الباركودات، وتتبع الشحنات بكل سهولة وسرعة فائقة.</p>
+                    </div>
+                </div>
+            </div>
 
-        <!-- قسم المعاينة الحيّة -->
+            <button class="slider-nav slider-next" id="nextBtn" aria-label="الشريحة التالية"><i class="fas fa-chevron-right"></i></button>
+            <button class="slider-nav slider-prev" id="prevBtn" aria-label="الشريحة السابقة"><i class="fas fa-chevron-left"></i></button>
+            <div class="slider-dots" id="dotsContainer"></div>
+            
+            <div class="scroll-indicator" id="scrollDownBtn">
+                <span>اكتشف المزيد</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+
+            <div class="progress-container"><div class="progress-bar-custom" id="progressBar"></div></div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- قسم المعاينة الحيّة (جديد) -->
+        <!-- ============================================ -->
         <section class="live-demo-section" id="live-demo">
             <div class="container">
-                <div class="demo-panel">
-                    <div class="demo-main">
-                        <div class="live-demo-badge">
-                            <span class="pulse-dot"></span>
-                            معاينة حيّة متاحة الآن
-                        </div>
-                        <h2 class="live-demo-title">ادخل نظاماً حقيقياً يعمل، مجاناً</h2>
-                        <p class="live-demo-desc">
-                            معاينة حيّة لنظام BalanceIQ بفواتير ومخزون وطلبات متجر واقعية.
-                            تجوّل كما تشاء. المعاينة للعرض فقط ولا تسمح بالتعديل.
-                        </p>
-                        <div class="live-demo-actions">
-                            <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary">
-                                <i class="fas fa-eye"></i> ادخل المعاينة الحيّة
-                            </a>
-                            <button type="button" class="landing-btn landing-btn-ghost-dark" data-bs-toggle="modal" data-bs-target="#demoCredentialsModal">
-                                <i class="fas fa-key"></i> بيانات الدخول التجريبية
-                            </button>
-                        </div>
+                <div class="live-demo-card fade-up">
+                    <div class="live-demo-badge">
+                        <span class="pulse-dot"></span>
+                        معاينة حيّة — متاحة الآن
                     </div>
-                    <div class="demo-trial">
-                        <p>
-                            أعجبك ما رأيت؟ جرّبه بنفسك <strong>مجاناً لمدة 10 أيام</strong>، مع دعم فني وتعليمي كامل.
+
+                    <h2 class="live-demo-title">
+                        لا تكتفِ بالصور. ادخل نظاماً حقيقياً يعمل — <span>مجاناً</span>.
+                    </h2>
+
+                    <p class="live-demo-desc">
+                        معاينة حيّة لنظام BalanceIQ بفواتير ومخزون وطلبات متجر واقعية.
+                        تجوّل كما تشاء — للعرض فقط، دون تعديل.
+                    </p>
+
+                    <div class="live-demo-actions">
+                        <!-- ✅ زر المعاينة الحيّة — يفتح صفحة تسجيل الدخول -->
+                        <!-- يتم الدخول باسم المستخدم وكلمة المرور التي وزعتها للزوار.
+                             يُفضّل وضع البيانات في وصف منشور المجموعة/الإعلان، لا في الصفحة. -->
+                        <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary">
+                            <i class="fas fa-eye"></i> ادخل المعاينة الحيّة
+                        </a>
+
+                        <!-- ✅ زر ثانوي — يعرض بيانات الدخول التجريبية للزائر في نافذة منبثقة
+                             للحفاظ على الأمان: يمكنك إزالة هذا الزر إن أردت -->
+                        <button type="button" class="landing-btn landing-btn-ghost-dark" data-bs-toggle="modal" data-bs-target="#demoCredentialsModal">
+                            <i class="fas fa-key"></i> بيانات الدخول التجريبية
+                        </button>
+                    </div>
+
+                    <!-- ✅ خيار: إظهار بيانات الدخول مباشرة في الصفحة (بدون نافذة).
+                         ⚠️ تحذير أمني: لا يُنصح بذلك لأن أي زائر سيراها.
+                         إن أردت تفعيلها، أزل التعليق عن السطر التالي واستبدل البيانات:
+                    -->
+                    <!--
+                    <p style="font-size:0.85rem;color:#78909c;margin-bottom:1rem;">
+                        اسم المستخدم: <strong>view</strong> — كلمة المرور: <strong>••••••••</strong>
+                    </p>
+                    -->
+
+                    <div class="live-demo-divider">أو</div>
+
+                    <div class="live-demo-trial-box">
+                        <div class="live-demo-trial-text">
+                            أعجبك ما رأيت؟ جرّبه بنفسك <strong>مجاناً لمدة 10 أيام</strong>،
+                            مع دعم فني وتعليمي كامل.
                             <span class="together-line">لن نتركك وحدك.</span>
-                        </p>
+                        </div>
                         <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-trial-anim">
                             <i class="fas fa-rocket"></i> ابدأ التجربة المجانية
                         </a>
@@ -475,25 +569,36 @@
         </section>
 
         <!-- نافذة منبثقة لبيانات الدخول التجريبية -->
-        <div class="modal fade demo-modal" id="demoCredentialsModal" tabindex="-1" aria-labelledby="demoCredentialsModalLabel" aria-hidden="true">
+        <div class="modal fade" id="demoCredentialsModal" tabindex="-1" aria-labelledby="demoCredentialsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content" dir="rtl">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="demoCredentialsModalLabel"><i class="fas fa-key"></i> بيانات الدخول التجريبية</h5>
+                <div class="modal-content" dir="rtl" style="border-radius:16px;border:none;">
+                    <div class="modal-header" style="border-bottom:1px solid #e0f7fa;">
+                        <h5 class="modal-title" id="demoCredentialsModalLabel" style="color:#006064;font-weight:700;">
+                            <i class="fas fa-key"></i> بيانات الدخول التجريبية
+                        </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
                     </div>
-                    <div class="modal-body p-4">
-                        <p class="mb-3">
+                    <div class="modal-body" style="padding:1.5rem;">
+                        <p style="color:#546e7a;margin-bottom:1rem;">
                             استخدم البيانات التالية لتسجيل الدخول إلى المعاينة الحيّة.
-                            المعاينة <strong>للعرض فقط</strong>، ولا يمكن التعديل أو الحذف.
+                            المعاينة <strong>للعرض فقط</strong> — لا يمكن التعديل أو الحذف.
                         </p>
-                        <div class="cred-box">
-                            <div><strong>اسم المستخدم:</strong> <code>view</code></div>
-                            <div><strong>كلمة المرور:</strong> <code>pppp-pppp-pppp</code></div>
+                        <div style="background:#e0f7fa;border-radius:10px;padding:1rem 1.25rem;font-size:1rem;">
+                            <div style="margin-bottom:0.5rem;">
+                                <strong style="color:#006064;">اسم المستخدم:</strong>
+                                <code style="background:#fff;padding:2px 8px;border-radius:4px;color:#0097a7;">view</code>
+                            </div>
+                            <div>
+                                <strong style="color:#006064;">كلمة المرور:</strong>
+                                <code style="background:#fff;padding:2px 8px;border-radius:4px;color:#0097a7;">pppp-pppp-pppp</code>
+                            </div>
                         </div>
-                        <p class="cred-note"><i class="fas fa-shield-halved"></i> لأسباب أمنية، قد تتغير بيانات الدخول التجريبية من وقت لآخر.</p>
+                        <p style="font-size:0.8rem;color:#90a4ae;margin-top:1rem;margin-bottom:0;">
+                            <i class="fas fa-shield-halved"></i>
+                            لأسباب أمنية، قد يتم تغيير بيانات الدخول التجريبية من وقت لآخر.
+                        </p>
                     </div>
-                    <div class="modal-footer">
+                    <div class="modal-footer" style="border-top:1px solid #e0f7fa;">
                         <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary">
                             <i class="fas fa-sign-in-alt"></i> الانتقال لصفحة الدخول
                         </a>
@@ -505,40 +610,49 @@
         <!-- قسم المميزات -->
         <section class="features-section" id="features">
             <div class="container">
-                <div class="section-head">
-                    <h2 class="section-title">لماذا تختار نظام BalanceIQ؟</h2>
-                    <p class="section-sub">كل ما يحتاجه فريقك لإدارة البيع والمخزون والحسابات في مكان واحد.</p>
-                </div>
-                <div class="bento">
-                    <div class="feature-card wide dark">
-                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                        <h3>سرعة في الأداء</h3>
-                        <p>واجهة عمل خفيفة وسريعة جداً لا تحتاج إلى أجهزة حديثة، مما يوفر الوقت والجهد للموظفين.</p>
+                <h2 class="section-title fade-up">لماذا تختار نظام BalanceIQ؟</h2>
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                            <h3 class="h5">سرعة في الأداء</h3>
+                            <p>واجهة عمل خفيفة وسريعة جداً لا تحتاج إلى أجهزة حديثة، مما يوفر الوقت والجهد للموظفين.</p>
+                        </div>
                     </div>
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
-                        <h3>حماية وأمان عالي</h3>
-                        <p>نظام حماية متقدم لبياناتك مع نسخ احتياطية تلقائية لحظية لضمان عدم فقدان أي معلومة.</p>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+                            <h3 class="h5">حماية وأمان عالي</h3>
+                            <p>نظام حماية متقدم لبياناتك مع إمكانية عمل نسخ احتياطية تلقائية لحظية لضمان عدم فقدان أي معلومة.</p>
+                        </div>
                     </div>
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-barcode"></i></div>
-                        <h3>إدارة باركود ذكية</h3>
-                        <p>ربط مباشر مع أجهزة قراءة الباركود لتسجيل المبيعات وإدارة المخزون بدقة وبدون أخطاء.</p>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-barcode"></i></div>
+                            <h3 class="h5">إدارة باركود ذكية</h3>
+                            <p>ربط مباشر مع أجهزة قراءة الباركود لتسجيل المبيعات وإدارة المخزون بدقة متناهية وبدون أخطاء.</p>
+                        </div>
                     </div>
-                    <div class="feature-card wide">
-                        <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
-                        <h3>تقارير تفصيلية</h3>
-                        <p>لوحة تحكم متكاملة تعرض لك الأرباح والخسائر والحركة التشغيلية في رسوم بيانية واضحة.</p>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+                            <h3 class="h5">تقارير تفصيلية</h3>
+                            <p>لوحة تحكم متكاملة تعرض لك الأرباح، الخسائر، والحركة التشغيلية بشكل رسوم بيائية واضحة.</p>
+                        </div>
                     </div>
-                    <div class="feature-card wide">
-                        <div class="feature-icon"><i class="fas fa-users-gear"></i></div>
-                        <h3>صلاحيات متعددة</h3>
-                        <p>تحكم كامل في صلاحيات المستخدمين (محاسب، مدير، بائع) لضمان تنظيم العمل داخل شركتك.</p>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-users-gear"></i></div>
+                            <h3 class="h5">صلاحيات متعددة</h3>
+                            <p>تحكم كامل في صلاحيات المستخدمين (محاسب، مدير، بائع)، لضمان تنظيم العمل داخل شركتك.</p>
+                        </div>
                     </div>
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-headset"></i></div>
-                        <h3>دعم فني متواصل</h3>
-                        <p>فريق دعم فني متخصص جاهز لمساعدتك على مدار الساعة لحل أي استفسار أو مشكلة تقنية فوراً.</p>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                            <h3 class="h5">دعم فني متواصل</h3>
+                            <p>فريق دعم فني متخصص جاهز لمساعدتك على مدار الساعة لحل أي استفسار أو مشكلة تقنية فوراً.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -547,31 +661,38 @@
         <!-- قسم آراء العملاء -->
         <section class="testimonials-section">
             <div class="container">
-                <div class="section-head">
-                    <h2 class="section-title">ماذا يقول عملاؤنا عنا؟</h2>
-                </div>
-                <div class="quotes">
-                    <figure class="testimonial-card big m-0">
-                        <blockquote class="testimonial-text m-0">"نظام BalanceIQ غير طريقة إدارتنا للمخزون بالكامل. سرعته في تسجيل الفواتير وفر علينا ساعات من العمل اليومي."</blockquote>
-                        <figcaption class="testimonial-author">
-                            <div class="author-avatar">أ.م</div>
-                            <div class="author-info"><h3>أحمد محمد</h3><small>مدير مبيعات - شركة النور</small></div>
-                        </figcaption>
-                    </figure>
-                    <figure class="testimonial-card m-0">
-                        <blockquote class="testimonial-text m-0">"تصميم النظام أنيق وسهل الاستخدام جداً، حتى الموظفون غير الملمين بالتكنولوجيا استطاعوا التعامل معه خلال دقائق."</blockquote>
-                        <figcaption class="testimonial-author">
-                            <div class="author-avatar">س.ع</div>
-                            <div class="author-info"><h3>سارة العتيبي</h3><small>محاسبة - مؤسسة الإبداع</small></div>
-                        </figcaption>
-                    </figure>
-                    <figure class="testimonial-card m-0">
-                        <blockquote class="testimonial-text m-0">"الدعم الفني ممتاز وأسرع من توقعاتي. أي طلب تعديل يتم الاستجابة له بسرعة واحترافية عالية. أنصح به بشدة."</blockquote>
-                        <figcaption class="testimonial-author">
-                            <div class="author-avatar">خ.ف</div>
-                            <div class="author-info"><h3>خالد الفهد</h3><small>صاحب متجر إلكتروني</small></div>
-                        </figcaption>
-                    </figure>
+                <h2 class="section-title fade-up">ماذا يقول عملاؤنا عنا؟</h2>
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="testimonial-card">
+                            <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <p class="testimonial-text">"نظام BalanceIQ غير طريقة إدارتنا للمخزون بالكامل. سرعته في تسجيل الفواتير وفر علينا ساعات من العمل اليومي."</p>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">أ.م</div>
+                                <div class="author-info"><h3 class="h6">أحمد محمد</h3><small>مدير مبيعات - شركة النور</small></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="testimonial-card">
+                            <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <p class="testimonial-text">"تصميم النظام أنيق وسهل الاستخدام جداً، حتى الموظفون غير الملمين بالتكنولوجيا استطاعوا التعامل معه خلال دقائق."</p>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">س.ع</div>
+                                <div class="author-info"><h3 class="h6">سارة العتيبي</h3><small>محاسبة - مؤسسة الإبداع</small></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-12 fade-up">
+                        <div class="testimonial-card">
+                            <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <p class="testimonial-text">"الدعم الفني ممتاز وأسرع من توقعاتي. أي طلب تعديل يتم الاستجابة له بسرعة واحترافية عالية. أنصح به بشدة."</p>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">خ.ف</div>
+                                <div class="author-info"><h3 class="h6">خالد الفهد</h3><small>صاحب متجر إلكتروني</small></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -579,82 +700,82 @@
         <!-- قسم الأسعار -->
         <section class="pricing-section" id="pricing">
             <div class="container">
-                <div class="section-head">
-                    <span class="promo-pill">عروض Black Friday</span>
-                    <h2 class="section-title">باقات الأسعار</h2>
-                    <p class="section-sub">اختر الباقة المناسبة لحجم عملك، وغيّرها متى شئت.</p>
+                <h2 class="section-title fade-up">باقات أسعار ...  Black Friday  </h2>
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="pricing-card">
+                            <div class="pricing-header">
+                                <h3>الباقة الأساسية</h3>
+                                <p>مثالية للمشاريع الناشئة والمتاجر الصغيرة</p>
+                            </div>
+                            <div class="pricing-price">
+                                <span class="amount" dir="ltr">$5</span>
+                                <span class="period">/ شهرياً</span>
+                            </div>
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> حتى 500 فاتورة شهرياً</li>
+                                <li><i class="fas fa-check"></i> إدارة المبيعات والمخزون</li>
+                                <li><i class="fas fa-check"></i> مستخدم واحد</li>
+                                <li><i class="fas fa-check"></i> تقارير أساسية</li>
+                                <li class="disabled"><i class="fas fa-xmark"></i> متجر إلكتروني مدمج</li>
+                                <li class="disabled"><i class="fas fa-xmark"></i> دعم فني ذو أولوية</li>
+                            </ul>
+                            <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-ghost-dark pricing-btn">ابدأ الآن</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="pricing-card featured">
+                            <div class="pricing-badge">الأكثر اختياراً</div>
+                            <div class="pricing-header">
+                                <h3>الباقة الاحترافية</h3>
+                                <p>الأنسب للشركات والمتاجر النامية</p>
+                            </div>
+                            <div class="pricing-price">
+                                <span class="amount" dir="ltr">$15</span>
+                                <span class="period">/ شهرياً</span>
+                            </div>
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> فواتير غير محدودة</li>
+                                <li><i class="fas fa-check"></i> متجر إلكتروني مدمج</li>
+                                <li><i class="fas fa-check"></i> حتى 5 مستخدمين بصلاحيات متعددة</li>
+                                <li><i class="fas fa-check"></i> تقارير ورسوم بيانية تفصيلية</li>
+                                <li><i class="fas fa-check"></i> إدارة باركود وتتبع شحنات</li>
+                                <li><i class="fas fa-check"></i> دعم فني على مدار الساعة</li>
+                            </ul>
+                            <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-primary pricing-btn">ابدأ الآن</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 fade-up">
+                        <div class="pricing-card">
+                            <div class="pricing-header">
+                                <h3>الباقة المؤسسية</h3>
+                                <p>حلول متقدمة للشركات متعددة الفروع</p>
+                            </div>
+                            <div class="pricing-price">
+                                <span class="amount" dir="ltr">$20</span>
+                                <span class="period">/ شهرياً</span>
+                            </div>
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> كل مزايا الباقة الاحترافية</li>
+                                <li><i class="fas fa-check"></i> مستخدمون وفروع غير محدودة</li>
+                                <li><i class="fas fa-check"></i> نسخ احتياطي لحظي للبيانات</li>
+                                <li><i class="fas fa-check"></i> مدير حساب مخصص</li>
+                                <li><i class="fas fa-check"></i> تدريب مجاني لفريق العمل</li>
+                            </ul>
+                            <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-ghost-dark pricing-btn">ابدأ الآن</a>
+                        </div>
+                    </div>
                 </div>
-                <div class="pricing-grid">
-                    <div class="pricing-card">
-                        <div class="pricing-header">
-                            <h3>الباقة الأساسية</h3>
-                            <p>مثالية للمشاريع الناشئة والمتاجر الصغيرة</p>
-                        </div>
-                        <div class="pricing-price">
-                            <span class="amount" dir="ltr">$5</span>
-                            <span class="period">/ شهرياً</span>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="fas fa-check"></i> حتى 500 فاتورة شهرياً</li>
-                            <li><i class="fas fa-check"></i> إدارة المبيعات والمخزون</li>
-                            <li><i class="fas fa-check"></i> مستخدم واحد</li>
-                            <li><i class="fas fa-check"></i> تقارير أساسية</li>
-                            <li class="disabled"><i class="fas fa-xmark"></i> متجر إلكتروني مدمج</li>
-                            <li class="disabled"><i class="fas fa-xmark"></i> دعم فني ذو أولوية</li>
-                        </ul>
-                        <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-ghost-dark pricing-btn">ابدأ الآن</a>
-                    </div>
-
-                    <div class="pricing-card featured">
-                        <div class="pricing-badge">الأكثر اختياراً</div>
-                        <div class="pricing-header">
-                            <h3>الباقة الاحترافية</h3>
-                            <p>الأنسب للشركات والمتاجر النامية</p>
-                        </div>
-                        <div class="pricing-price">
-                            <span class="amount" dir="ltr">$15</span>
-                            <span class="period">/ شهرياً</span>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="fas fa-check"></i> فواتير غير محدودة</li>
-                            <li><i class="fas fa-check"></i> متجر إلكتروني مدمج</li>
-                            <li><i class="fas fa-check"></i> حتى 5 مستخدمين بصلاحيات متعددة</li>
-                            <li><i class="fas fa-check"></i> تقارير ورسوم بيانية تفصيلية</li>
-                            <li><i class="fas fa-check"></i> إدارة باركود وتتبع شحنات</li>
-                            <li><i class="fas fa-check"></i> دعم فني على مدار الساعة</li>
-                        </ul>
-                        <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-light pricing-btn">ابدأ الآن</a>
-                    </div>
-
-                    <div class="pricing-card">
-                        <div class="pricing-header">
-                            <h3>الباقة المؤسسية</h3>
-                            <p>حلول متقدمة للشركات متعددة الفروع</p>
-                        </div>
-                        <div class="pricing-price">
-                            <span class="amount" dir="ltr">$20</span>
-                            <span class="period">/ شهرياً</span>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="fas fa-check"></i> كل مزايا الباقة الاحترافية</li>
-                            <li><i class="fas fa-check"></i> مستخدمون وفروع غير محدودة</li>
-                            <li><i class="fas fa-check"></i> نسخ احتياطي لحظي للبيانات</li>
-                            <li><i class="fas fa-check"></i> مدير حساب مخصص</li>
-                            <li><i class="fas fa-check"></i> تدريب مجاني لفريق العمل</li>
-                        </ul>
-                        <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-ghost-dark pricing-btn">ابدأ الآن</a>
-                    </div>
-                </div>
-                <p class="pricing-note"><i class="fas fa-shield-halved"></i> جميع الباقات تشمل نسخة تجريبية مجانية، بدون الحاجة لبطاقة ائتمانية.</p>
+                <p class="pricing-note fade-up"><i class="fas fa-shield-halved"></i> جميع الباقات تشمل نسخة تجريبية مجانية — بدون الحاجة لبطاقة ائتمانية.</p>
             </div>
         </section>
 
         <!-- قسم دعوة للعمل -->
-        <section class="final-cta-section ledger-bg">
+        <section class="final-cta-section">
             <div class="container">
-                <h2>جاهز لتطوير أعمالك؟</h2>
-                <p>انضم لمئات الشركات التي وثقت بنظام BalanceIQ وابدأ رحلتك الآن مجاناً.</p>
-                <a href="{% url 'accounts:trial_request' %}" class="landing-btn landing-btn-trial-anim btn-lg-x">
+                <h2 class="fade-up">جاهز لتطوير أعمالك؟</h2>
+                <p class="fade-up">انضم لمئات الشركات التي وثقت بنظام BalanceIQ وابدأ رحلتك الآن مجاناً.</p>
+                <a href="{% url 'accounts:trial_request' %}" class="landing-btn landing-btn-trial-anim btn-final fade-up">
                     <i class="fas fa-rocket"></i> ابدأ تجربتك المجانية الآن
                 </a>
             </div>
@@ -663,101 +784,138 @@
 
     <!-- الفوتر -->
     <footer class="site-footer">
-        <div class="container footer-row">
-            <p>جميع الحقوق محفوظة &copy; {% now "Y" %} BalanceIQ</p>
-            <div class="footer-links">
-                <a href="{% url 'accounts:login' %}">تسجيل الدخول</a>
-                <a href="{% url 'accounts:register' %}">حساب جديد</a>
-                <a href="#pricing">الأسعار</a>
-            </div>
+        <div class="container">
+            <p>جميع الحقوق محفوظة &copy; {% now "Y" %} BalanceIQ | تصميم وتطوير بـ <i class="fas fa-heart" style="color:var(--aqua-3);"></i></p>
         </div>
     </footer>
 
     <!-- أكواد الجافاسكريبت -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script nonce="{{ csp_nonce }}">
-        // 1. تأثير الشريط العلوي عند التمرير
-        const landingNav = document.getElementById('landingNav');
-        function updateNav() {
-            landingNav.classList.toggle('scrolled', window.scrollY > 50);
-        }
-        window.addEventListener('scroll', updateNav, { passive: true });
-        updateNav();
+        // 1. التمرير السلس لأسفل
+        document.getElementById('scrollDownBtn').addEventListener('click', function() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        });
 
-        // 2. السلايدر
-        const texts = document.querySelectorAll('.slide-text');
-        const shots = document.querySelectorAll('.slide-shot');
+        // 2. تأثير الشريط العلوي عند التمرير
+        const landingNav = document.getElementById('landingNav');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) { 
+                landingNav.classList.add('scrolled'); 
+            } else { 
+                landingNav.classList.remove('scrolled'); 
+            }
+        });
+
+        // 3. حركات الظهور عند التمرير
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) { 
+                    entry.target.classList.add('visible'); 
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(function(el) { observer.observe(el); });
+
+        // 4. كود السلايدر
+        const slides = document.querySelectorAll('.slide');
         const nextBtn = document.getElementById('nextBtn');
         const prevBtn = document.getElementById('prevBtn');
         const dotsContainer = document.getElementById('dotsContainer');
         const progressBar = document.getElementById('progressBar');
         const slider = document.getElementById('heroSlider');
-
-        const total = texts.length;
+        
+        let currentIndex = 0, slideInterval = null, progressInterval = null, progressWidth = 0;
         const autoPlayDelay = 6000;
-        const tick = 50;
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let currentIndex = 0, elapsed = 0, paused = false;
 
-        const dots = Array.from({ length: total }, function (_, index) {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'dot' + (index === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', 'الانتقال إلى الشريحة ' + (index + 1));
-            dot.addEventListener('click', function () { goToSlide(index); });
+        slides.forEach(function(_, index) {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', function() { goToSlide(index); });
             dotsContainer.appendChild(dot);
-            return dot;
         });
+        const dots = document.querySelectorAll('.dot');
 
         function goToSlide(index) {
-            texts[currentIndex].classList.remove('active');
-            texts[currentIndex].setAttribute('aria-hidden', 'true');
-            shots[currentIndex].classList.remove('active');
+            slides[currentIndex].classList.remove('active'); 
             dots[currentIndex].classList.remove('active');
             currentIndex = index;
-            texts[currentIndex].classList.add('active');
-            texts[currentIndex].removeAttribute('aria-hidden');
-            shots[currentIndex].classList.add('active');
+            slides[currentIndex].classList.add('active'); 
             dots[currentIndex].classList.add('active');
-            elapsed = 0;
-            progressBar.style.width = '0%';
-        }
-        function nextSlide() { goToSlide(currentIndex === total - 1 ? 0 : currentIndex + 1); }
-        function prevSlide() { goToSlide(currentIndex === 0 ? total - 1 : currentIndex - 1); }
-
-        nextBtn.addEventListener('click', nextSlide);
-        prevBtn.addEventListener('click', prevSlide);
-
-        if (!reduceMotion) {
-            setInterval(function () {
-                if (paused) return;
-                elapsed += tick;
-                progressBar.style.width = Math.min(100, elapsed / autoPlayDelay * 100) + '%';
-                if (elapsed >= autoPlayDelay) nextSlide();
-            }, tick);
-            slider.addEventListener('mouseenter', function () { paused = true; });
-            slider.addEventListener('mouseleave', function () { paused = false; });
-            slider.addEventListener('focusin', function () { paused = true; });
-            slider.addEventListener('focusout', function () { paused = false; });
+            resetAutoPlay();
+            resetProgress();
         }
 
-        // الأسهم: اليسار = التالي، اليمين = السابق (اتجاه RTL)
-        document.addEventListener('keydown', function (e) {
-            if (e.target.closest('input, textarea, select, .modal')) return;
-            if (e.key === 'ArrowLeft') nextSlide();
-            if (e.key === 'ArrowRight') prevSlide();
+        nextBtn.addEventListener('click', function() { 
+            goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1); 
+        });
+        prevBtn.addEventListener('click', function() { 
+            goToSlide((currentIndex === 0) ? slides.length - 1 : currentIndex - 1); 
         });
 
-        // السحب باللمس (اتجاه RTL)
+        function startAutoPlay() { 
+            slideInterval = setInterval(function() { 
+                goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1); 
+            }, autoPlayDelay); 
+        }
+
+        function stopAutoPlay() {
+            clearInterval(slideInterval);
+            clearInterval(progressInterval);
+        }
+
+        function resetAutoPlay() { 
+            stopAutoPlay();
+            if (slider.matches(':hover')) return;
+            startAutoPlay(); 
+        }
+
+        function startProgress() {
+            progressWidth = 0; 
+            progressBar.style.width = '0%';
+            const increment = 100 / (autoPlayDelay / 50);
+            progressInterval = setInterval(function() { 
+                progressWidth += increment; 
+                progressBar.style.width = progressWidth + '%'; 
+                if (progressWidth >= 100) progressWidth = 0; 
+            }, 50);
+        }
+        
+        function resetProgress() { 
+            clearInterval(progressInterval); 
+            progressWidth = 0; 
+            progressBar.style.width = '0%'; 
+            if (slider.matches(':hover')) return; 
+            startProgress(); 
+        }
+
+        slider.addEventListener('mouseenter', stopAutoPlay);
+        slider.addEventListener('mouseleave', function() { 
+            resetAutoPlay(); 
+            startProgress(); 
+        });
+
+        document.addEventListener('keydown', function(e) { 
+            if (e.key === 'ArrowLeft') nextBtn.click(); 
+            if (e.key === 'ArrowRight') prevBtn.click(); 
+        });
+
         let touchStartX = 0;
-        slider.addEventListener('touchstart', function (e) {
-            touchStartX = e.changedTouches[0].screenX;
+        slider.addEventListener('touchstart', function(e) { 
+            touchStartX = e.changedTouches[0].screenX; 
         }, { passive: true });
-        slider.addEventListener('touchend', function (e) {
-            const diff = e.changedTouches[0].screenX - touchStartX;
-            if (diff > 50) nextSlide();
-            if (diff < -50) prevSlide();
+        
+        slider.addEventListener('touchend', function(e) { 
+            let touchEndX = e.changedTouches[0].screenX; 
+            if (touchStartX - touchEndX > 50) nextBtn.click(); 
+            if (touchEndX - touchStartX > 50) prevBtn.click(); 
         }, { passive: true });
+
+        startAutoPlay(); 
+        startProgress();
     </script>
 </body>
-</html>------
+</html>

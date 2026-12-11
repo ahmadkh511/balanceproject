@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<!-- بند 4.7.2 — تحصين قالب غرفة المحادثة: ترويسة X-CSRFToken لطلب الإرسال (فحص 5)، طبقة تحميل أثناء الإرسال مع منع الإرسال المزدوج (فحص 8)، aria-label لزر إزالة المرفق (فحص 13) -->
-<!-- إضافة: عرض التاريخ والوقت بتوقيت المستخدم المحلي بجانب كل رسالة — بلون أزرق -->
-<!-- إضافة: تحويل روابط الجلب والإرسال من مسارات يدوية إلى أسلوب {% url %} من chat/urls.py -->
+<!-- بند 4.7.2 — تحصين قالب غرفة المحادثة -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0097a7">
 
-<!-- ===== PWA + Web Push (المرحلة 2) ===== -->
-<link rel="manifest" href="{% url 'manifest' %}">
-<link rel="icon" type="image/svg+xml" href="{% url 'icon_svg' %}">
-<link rel="apple-touch-icon" href="{% url 'icon_png' 180 %}">
+<!-- ===== PWA ===== -->
+<link rel="manifest" href="{% url 'chat:manifest' %}">
+<link rel="icon" type="image/svg+xml" href="{% url 'chat:icon_svg' %}">
+<link rel="apple-touch-icon" href="{% url 'chat:icon_png' 180 %}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -58,12 +56,8 @@
     overflow: hidden;
   }
 
-  body {
-    display: flex;
-    flex-direction: column;
-  }
+  body { display: flex; flex-direction: column; }
 
-  /* ============ الشريط العلوي ============ */
   .top-bar {
     height: 50px;
     background: linear-gradient(135deg, var(--aqua-4), var(--aqua-5));
@@ -76,14 +70,8 @@
     flex-shrink: 0;
     z-index: 100;
   }
-  .top-bar-left,
-  .top-bar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .top-bar a,
-  .top-bar button {
+  .top-bar-left, .top-bar-right { display: flex; align-items: center; gap: 8px; }
+  .top-bar a, .top-bar button {
     color: var(--text-light);
     text-decoration: none;
     padding: 6px 12px;
@@ -99,30 +87,11 @@
     gap: 6px;
     transition: all 0.2s;
   }
-  .top-bar a:hover,
-  .top-bar button:hover {
-    background: rgba(255,255,255,0.25);
-    color: #fff;
-  }
-  .top-bar .username {
-    font-weight: 600;
-    font-size: 13px;
-    padding: 0 8px;
-    opacity: 0.95;
-  }
-  .top-bar .username i {
-    margin-left: 6px;
-    opacity: 0.8;
-  }
+  .top-bar a:hover, .top-bar button:hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .top-bar .username { font-weight: 600; font-size: 13px; padding: 0 8px; opacity: 0.95; }
+  .top-bar .username i { margin-left: 6px; opacity: 0.8; }
 
-  /* ============ منطقة المحادثة ============ */
-  .chat-wrapper {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    padding: 12px;
-    overflow: hidden;
-  }
+  .chat-wrapper { flex: 1; display: flex; justify-content: center; padding: 12px; overflow: hidden; }
   .chat-container {
     width: 100%;
     max-width: 900px;
@@ -143,21 +112,9 @@
     align-items: center;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
-  .chat-header .title {
-    font-weight: 700;
-    font-size: 15px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .chat-header .title i {
-    font-size: 14px;
-    opacity: 0.9;
-  }
-  .chat-header .actions {
-    display: flex;
-    gap: 8px;
-  }
+  .chat-header .title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .chat-header .title i { font-size: 14px; opacity: 0.9; }
+  .chat-header .actions { display: flex; gap: 8px; }
   .chat-header .actions a {
     color: var(--text-light);
     text-decoration: none;
@@ -172,11 +129,8 @@
     gap: 6px;
     transition: all 0.2s;
   }
-  .chat-header .actions a:hover {
-    background: rgba(255,255,255,0.28);
-  }
+  .chat-header .actions a:hover { background: rgba(255,255,255,0.28); }
 
-  /* ============ منطقة الرسائل ============ */
   #chat-log {
     flex: 1;
     overflow-y: auto;
@@ -188,20 +142,10 @@
   }
   #chat-log::-webkit-scrollbar { width: 6px; }
   #chat-log::-webkit-scrollbar-track { background: transparent; }
-  #chat-log::-webkit-scrollbar-thumb {
-    background: var(--aqua-3);
-    border-radius: 3px;
-  }
+  #chat-log::-webkit-scrollbar-thumb { background: var(--aqua-3); border-radius: 3px; }
 
-  .msg {
-    display: flex;
-    margin: 4px 0;
-    animation: fadeIn 0.25s ease-out;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .msg { display: flex; margin: 4px 0; animation: fadeIn 0.25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .msg.mine { justify-content: flex-start; }
   .msg.other { justify-content: flex-end; }
   .msg.sys { justify-content: center; }
@@ -214,15 +158,8 @@
     position: relative;
     box-shadow: 0 1px 2px rgba(0,0,0,0.08);
   }
-  .bubble.mine {
-    background: linear-gradient(135deg, #d4f4d9, #b8ecc4);
-    border-bottom-right-radius: 4px;
-  }
-  .bubble.other {
-    background: #ffffff;
-    border: 1px solid var(--aqua-2);
-    border-bottom-left-radius: 4px;
-  }
+  .bubble.mine { background: linear-gradient(135deg, #d4f4d9, #b8ecc4); border-bottom-right-radius: 4px; }
+  .bubble.other { background: #ffffff; border: 1px solid var(--aqua-2); border-bottom-left-radius: 4px; }
   .bubble.sys {
     background: #fff8e1;
     border: 1px dashed var(--aqua-3);
@@ -232,20 +169,8 @@
     max-width: 90%;
     text-align: center;
   }
-  .bubble .sender {
-    font-weight: 700;
-    font-size: 11px;
-    color: var(--aqua-5);
-    display: block;
-    margin-bottom: 3px;
-  }
-  .bubble .content {
-    font-size: 14px;
-    color: #1a2b3c;
-    line-height: 1.5;
-    white-space: pre-wrap;
-  }
-  /* سطر التاريخ والوقت أسفل كل رسالة — أزرق */
+  .bubble .sender { font-weight: 700; font-size: 11px; color: var(--aqua-5); display: block; margin-bottom: 3px; }
+  .bubble .content { font-size: 14px; color: #1a2b3c; line-height: 1.5; white-space: pre-wrap; }
   .bubble .time {
     display: block;
     margin-top: 4px;
@@ -256,22 +181,10 @@
     direction: ltr;
     unicode-bidi: embed;
   }
-  .bubble img.attach {
-    max-width: 220px;
-    border-radius: var(--radius-sm);
-    margin-top: 6px;
-    cursor: pointer;
-    display: block;
-    transition: opacity 0.2s;
-  }
+  .bubble img.attach { max-width: 220px; border-radius: var(--radius-sm); margin-top: 6px; cursor: pointer; display: block; transition: opacity 0.2s; }
   .bubble img.attach:hover { opacity: 0.85; }
-  .bubble audio {
-    max-width: 260px;
-    margin-top: 6px;
-    display: block;
-  }
+  .bubble audio { max-width: 260px; margin-top: 6px; display: block; }
 
-  /* ============ منطقة الإدخال ============ */
   .input-area {
     border-top: 1px solid var(--aqua-2);
     padding: 12px 16px;
@@ -296,11 +209,7 @@
     flex-shrink: 0;
     transition: all 0.2s;
   }
-  .attach-btn:hover {
-    background: var(--aqua-3);
-    color: white;
-    transform: scale(1.05);
-  }
+  .attach-btn:hover { background: var(--aqua-3); color: white; transform: scale(1.05); }
   #msg-input {
     flex: 1;
     padding: 10px 14px;
@@ -337,13 +246,9 @@
     transition: all 0.2s;
     box-shadow: 0 2px 6px rgba(0, 151, 167, 0.3);
   }
-  .send-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
-  }
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4); }
   .send-btn:active { transform: scale(0.95); }
 
-  /* ============ معاينة الملف ============ */
   #preview {
     display: none;
     margin: 0 16px 8px;
@@ -358,15 +263,8 @@
     gap: 10px;
   }
   #preview.show { display: flex; }
-  #preview .file-info {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  #preview .file-info i {
-    color: var(--aqua-4);
-  }
+  #preview .file-info { flex: 1; display: flex; align-items: center; gap: 8px; }
+  #preview .file-info i { color: var(--aqua-4); }
   #preview .remove-btn {
     background: #dc3545;
     color: white;
@@ -380,11 +278,8 @@
     align-items: center;
     justify-content: center;
   }
-  #preview .remove-btn:hover {
-    background: #c82333;
-  }
+  #preview .remove-btn:hover { background: #c82333; }
 
-  /* ============ التنبيهات (توست أنيق يختفي تلقائياً) ============ */
   .messages-container {
     position: fixed;
     bottom: 20px;
@@ -411,41 +306,16 @@
     animation: toastIn 0.3s ease-out;
     transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  @keyframes toastIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .alert.toast-hide {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  .alert-error, .alert-danger {
-    background: #ffebee;
-    color: #b71c1c;
-    border: 1px solid #ffcdd2;
-  }
-  .alert-success {
-    background: #e8f5e9;
-    color: #1b5e20;
-    border: 1px solid #c8e6c9;
-  }
-  .alert-info {
-    background: #e3f2fd;
-    color: #0d47a1;
-    border: 1px solid #bbdefb;
-  }
-  .alert-warning {
-    background: #fff8e1;
-    color: #7a5f00;
-    border: 1px solid #ffe082;
-  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .alert.toast-hide { opacity: 0; transform: translateY(14px); }
+  .alert-error, .alert-danger { background: #ffebee; color: #b71c1c; border: 1px solid #ffcdd2; }
+  .alert-success { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; }
+  .alert-info { background: #e3f2fd; color: #0d47a1; border: 1px solid #bbdefb; }
+  .alert-warning { background: #fff8e1; color: #7a5f00; border: 1px solid #ffe082; }
 
-  /* ============ زر التنبيهات + لافتة iOS (المرحلة 2) ============ */
-  .push-btn.on {
-    background: rgba(255, 255, 255, 0.32);
-    font-weight: 700;
-  }
+  .push-btn.on { background: rgba(255, 255, 255, 0.32); font-weight: 700; }
   .push-btn i { margin-left: 2px; }
+
   #ios-banner {
     position: fixed;
     bottom: 76px;
@@ -481,7 +351,6 @@
     justify-content: center;
   }
 
-  /* ============ طبقة التحميل أثناء الإرسال — بند 4.7.2 (فحص 8) ============ */
   #loading-overlay {
     position: fixed;
     inset: 0;
@@ -502,7 +371,6 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ============ استجابة للجوال ============ */
   @media (max-width: 600px) {
     .chat-wrapper { padding: 0; }
     .chat-container { border-radius: 0; max-width: 100%; height: 100%; }
@@ -518,18 +386,11 @@
 </head>
 <body>
 
-<!-- ============ الشريط العلوي ============ -->
 <div class="top-bar">
   <div class="top-bar-left">
-    <a href="/">
-      <i class="fas fa-home"></i>
-      الرئيسية
-    </a>
+    <a href="/"><i class="fas fa-home"></i> الرئيسية</a>
     {% if request.user.is_staff %}
-    <a href="{% url 'staff_inbox' %}">
-      <i class="fas fa-inbox"></i>
-      الأرشيف
-    </a>
+    <a href="{% url 'chat:staff_inbox' %}"><i class="fas fa-inbox"></i> الأرشيف</a>
     {% endif %}
     <button type="button" id="push-btn" class="push-btn" style="display:none;">
       <i class="fas fa-bell"></i>
@@ -541,14 +402,10 @@
       <i class="fas fa-user-circle"></i>
       {{ request.user.get_full_name|default:request.user.username }}
     </span>
-    <a href="{% url 'accounts:logout' %}">
-      <i class="fas fa-sign-out-alt"></i>
-      خروج
-    </a>
+    <a href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt"></i> خروج</a>
   </div>
 </div>
 
-<!-- ============ التنبيهات (توست يختفي تلقائياً) ============ -->
 {% if messages %}
 <div class="messages-container">
   {% for message in messages %}
@@ -557,7 +414,6 @@
 </div>
 {% endif %}
 
-<!-- ============ المحادثة ============ -->
 <div class="chat-wrapper">
   <div class="chat-container"
        id="chat-page"
@@ -566,11 +422,10 @@
        data-user-id="{{ request.user.id }}"
        data-max-size="{{ max_size }}"
        data-csrf="{{ csrf_token }}"
-       data-messages-url-tpl="{% url 'get_messages' 0 %}"
-       data-send-url-tpl="{% url 'send_message' 0 %}"
-       data-first-send-url="{% if peer %}{% url 'send_first_message' peer.id %}{% endif %}">
+       data-messages-url-tpl="{% url 'chat:get_messages' 0 %}"
+       data-send-url-tpl="{% url 'chat:send_message' 0 %}"
+       data-first-send-url="{% if peer %}{% url 'chat:send_first_message' peer.id %}{% endif %}">
 
-    <!-- رأس المحادثة -->
     <div class="chat-header">
       <div class="title">
         <i class="fas fa-comments"></i>
@@ -588,18 +443,13 @@
       </div>
       {% if request.user.is_staff %}
       <div class="actions">
-        <a href="{% url 'staff_inbox' %}">
-          <i class="fas fa-arrow-right"></i>
-          العودة
-        </a>
+        <a href="{% url 'chat:staff_inbox' %}"><i class="fas fa-arrow-right"></i> العودة</a>
       </div>
       {% endif %}
     </div>
 
-    <!-- منطقة الرسائل -->
     <div id="chat-log"></div>
 
-    <!-- معاينة الملف -->
     <div id="preview">
       <div class="file-info">
         <i class="fas fa-paperclip"></i>
@@ -610,7 +460,6 @@
       </button>
     </div>
 
-    <!-- منطقة الإدخال -->
     <div class="input-area">
       <input type="file" id="file-input" accept="image/*,audio/*" style="display:none;">
       <button type="button" id="attach-btn" class="attach-btn" title="إرفاق ملف">
@@ -624,17 +473,12 @@
   </div>
 </div>
 
-<!-- ============ طبقة التحميل أثناء الإرسال — بند 4.7.2 (فحص 8) ============ -->
-<div id="loading-overlay">
-  <div class="spinner"></div>
-</div>
+<div id="loading-overlay"><div class="spinner"></div></div>
 
-<!-- ============ JavaScript ============ -->
 <script nonce="{{ csp_nonce }}">
 (function () {
   'use strict';
 
-  // إخفاء التنبيهات تلقائياً بعد 4 ثوانٍ حتى لا تبقى ثابتة على الشاشة
   document.querySelectorAll('.alert').forEach(function (el) {
     setTimeout(function () {
       el.classList.add('toast-hide');
@@ -644,11 +488,9 @@
 
   const page = document.getElementById('chat-page');
   const myUserId = parseInt(page.dataset.userId, 10);
-  const MAX_SIZE = parseInt(page.dataset.maxSize, 10);
+  const MAX_SIZE = parseInt(page.dataset.maxSize, 10) || (5 * 1024 * 1024);
   const csrfToken = page.dataset.csrf;
 
-  // إضافة: روابط الواجهة بأسلوب الدجانغو — مولدة من chat/urls.py عبر {% url %}
-  // الرقم 0 قيمة بديلة تُستبدل عند التشغيل بمعرف المحادثة الفعلي
   const MSG_URL_TPL = page.dataset.messagesUrlTpl || '';
   const SEND_URL_TPL = page.dataset.sendUrlTpl || '';
   const FIRST_SEND_URL = page.dataset.firstSendUrl || '';
@@ -656,8 +498,6 @@
   let convId = parseInt(page.dataset.convId, 10) || 0;
   const peerId = parseInt(page.dataset.peerId, 10) || 0;
 
-  // وضع المسودة: لا توجد محادثة في قاعدة البيانات بعد.
-  // ستُنشأ فعليًا عند إرسال أول رسالة (send_first_message).
   let isDraft = (convId === 0 && peerId > 0);
 
   const log = document.getElementById('chat-log');
@@ -678,7 +518,6 @@
     return (b / 1024 / 1024).toFixed(1) + ' MB';
   }
 
-  // تنسيق التاريخ والوقت — تحويل تلقائي من UTC إلى توقيت جهاز المستخدم
   function fmtTime(v) {
     const d = v ? new Date(v) : new Date();
     if (isNaN(d.getTime())) return '';
@@ -724,7 +563,6 @@
       }
     }
 
-    // سطر التاريخ والوقت أسفل الرسالة — أزرق
     const timeStr = m.created_at ? fmtTime(m.created_at) : (mine ? fmtTime(null) : '');
     if (timeStr) {
       const t = document.createElement('span');
@@ -794,14 +632,13 @@
     preview.classList.remove('show');
   });
 
-  // إضافة: الرابط يُبنى من {% url %} مع استبدال المعرف البديل
   function sendUrl() {
     if (isDraft) return FIRST_SEND_URL;
     return SEND_URL_TPL.replace('/0/', '/' + convId + '/');
   }
 
   function sendMessage() {
-    if (sending) return; // منع الإرسال المزدوج أثناء بطء الشبكة — بند 4.7.2
+    if (sending) return;
     const content = msgInput.value.trim();
     if (!content && !selectedFile) return;
 
@@ -824,8 +661,6 @@
         if (m.error) { alert(m.error); return; }
 
         if (isDraft && m.conv_id) {
-          // أول رسالة في وضع المسودة: المحادثة أُنشئت الآن — ننتقل للوضع العادي
-          // ونترك التحميل الدوري يجلب الرسالة الحقيقية ببياناتها الكاملة
           convId = m.conv_id;
           page.dataset.convId = String(convId);
           isDraft = false;
@@ -871,7 +706,6 @@
 })();
 </script>
 
-<!-- ============ تفعيل التنبيهات الفورية Web Push (المرحلة 2) ============ -->
 <div id="ios-banner">
   <div>
     <strong>لتفعيل التنبيهات على الآيفون:</strong>
@@ -885,10 +719,10 @@
 </div>
 
 <script type="application/json" id="push-config" nonce="{{ csp_nonce }}">{
-  "vapidKey": "{{ vapid_public_key }}",
-  "subUrl": "{% url 'push_subscribe' %}",
-  "unsubUrl": "{% url 'push_unsubscribe' %}",
-  "swUrl": "{% url 'service_worker' %}"
+  "vapidKey": "{{ vapid_public_key|default:'' }}",
+  "subUrl": "{% url 'chat:push_subscribe' %}",
+  "unsubUrl": "{% url 'chat:push_unsubscribe' %}",
+  "swUrl": "{% url 'chat:service_worker' %}"
 }</script>
 
 <script nonce="{{ csp_nonce }}">
@@ -909,15 +743,11 @@
   var UNSUB_URL = cfg.unsubUrl || '';
   var SW_URL = cfg.swUrl || '';
 
-  function isIOS() {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent);
-  }
-
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
            window.navigator.standalone === true;
   }
-
   function pushSupported() {
     return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
   }
@@ -943,10 +773,7 @@
     return fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': CSRF
-      },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
       body: JSON.stringify(body || {})
     }).then(function (r) { return r.json(); });
   }
@@ -959,14 +786,10 @@
     return arr;
   }
 
-  function registerSW() {
-    return navigator.serviceWorker.register(SW_URL, { scope: '/' });
-  }
+  function registerSW() { return navigator.serviceWorker.register(SW_URL, { scope: '/' }); }
 
   function syncToServer(sub, enable) {
-    if (enable) {
-      return postJSON(SUB_URL, { subscription: sub.toJSON() });
-    }
+    if (enable) return postJSON(SUB_URL, { subscription: sub.toJSON() });
     return postJSON(UNSUB_URL, { endpoint: sub.endpoint });
   }
 
@@ -985,20 +808,11 @@
   function setBtnState(on) {
     if (!btn) return;
     btn.style.display = '';
-    if (on) {
-      btn.classList.add('on');
-      label.textContent = 'التنبيهات مفعّلة';
-    } else {
-      btn.classList.remove('on');
-      label.textContent = 'تفعيل التنبيهات';
-    }
+    if (on) { btn.classList.add('on'); label.textContent = 'التنبيهات مفعّلة'; }
+    else { btn.classList.remove('on'); label.textContent = 'تفعيل التنبيهات'; }
   }
-
   function hideBtn() { if (btn) { btn.style.display = 'none'; } }
-
-  function showIosBanner(show) {
-    if (iosBanner) { iosBanner.style.display = show ? 'flex' : 'none'; }
-  }
+  function showIosBanner(show) { if (iosBanner) { iosBanner.style.display = show ? 'flex' : 'none'; } }
 
   function checkIosBanner() {
     var dismissed = false;
@@ -1009,21 +823,10 @@
   }
 
   function enablePush() {
-    if (!pushSupported()) {
-      showToast('متصفحك لا يدعم التنبيهات الفورية', 'alert-warning');
-      return;
-    }
-    if (isIOS() && !isStandalone()) {
-      showIosBanner(true);
-      showToast('على الآيفون: أضف التطبيق للشاشة الرئيسية أولاً', 'alert-warning');
-      return;
-    }
-    // نطلب الإذن أولاً مباشرة داخل نقرة المستخدم (شرط iOS)
+    if (!pushSupported()) { showToast('متصفحك لا يدعم التنبيهات الفورية', 'alert-warning'); return; }
+    if (isIOS() && !isStandalone()) { showIosBanner(true); showToast('على الآيفون: أضف التطبيق للشاشة الرئيسية أولاً', 'alert-warning'); return; }
     Notification.requestPermission().then(function (perm) {
-      if (perm !== 'granted') {
-        showToast('لم يتم السماح بالتنبيهات — فعّلها من إعدادات المتصفح', 'alert-warning');
-        return;
-      }
+      if (perm !== 'granted') { showToast('لم يتم السماح بالتنبيهات', 'alert-warning'); return; }
       registerSW().then(function (reg) {
         return navigator.serviceWorker.ready.then(function () {
           return reg.pushManager.getSubscription().then(function (existing) {
@@ -1056,9 +859,7 @@
           });
         });
       });
-    }).catch(function () {
-      showToast('تعذر تعطيل التنبيهات', 'alert-error');
-    });
+    }).catch(function () { showToast('تعذر تعطيل التنبيهات', 'alert-error'); });
   }
 
   if (btn) {
@@ -1075,7 +876,6 @@
     });
   }
 
-  // الحالة عند التحميل
   if (!pushSupported() || !VAPID_KEY || (window.Notification && Notification.permission === 'denied')) {
     hideBtn();
     checkIosBanner();
@@ -1084,11 +884,9 @@
       return navigator.serviceWorker.ready.then(function () {
         return reg.pushManager.getSubscription().then(function (sub) {
           if (sub && Notification.permission === 'granted') {
-            // مزامنة صامتة مع الخادم حتى تبقى قاعدة الاشتراكات محدّثة
             syncToServer(sub, true).catch(function () {});
             setBtnState(true);
           } else if (Notification.permission === 'granted') {
-            // إذن سابق بلا اشتراك — نشترك الآن بصمت
             return subscribeExisting(reg).catch(function () { setBtnState(false); });
           } else {
             setBtnState(false);

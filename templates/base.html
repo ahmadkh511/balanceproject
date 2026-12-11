@@ -7,11 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}نظام إدارة الفواتير{% endblock %}</title>
 
-    <!-- ✅ إضافة: أيقونة الموقع (Favicon) مدمجة بدون ملف خارجي -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230097a7'/%3E%3Cstop offset='1' stop-color='%23006064'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
-    <!-- ===== PWA + Web Push — تأهيل كل صفحات الموقع للتثبيت والإشعارات (إصلاح عدم نزول التطبيق عند جميع المستخدمين) ===== -->
-    <link rel="manifest" href="{% url 'manifest' %}">
-    <link rel="apple-touch-icon" href="{% url 'icon_png' 180 %}">
+
+    <!-- ===== PWA + Web Push ===== -->
+    <link rel="manifest" href="{% url 'chat:manifest' %}">
+    <link rel="apple-touch-icon" href="{% url 'chat:icon_png' 180 %}">
     <meta name="theme-color" content="#0097a7">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
@@ -23,7 +23,6 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-
 
     <style>
         :root {
@@ -130,17 +129,11 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
             position: relative; overflow: hidden;
         }
-        .sidebar-toggle::before {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
-            opacity: 0; transition: opacity 0.3s ease; border-radius: 10px;
-        }
         .sidebar-toggle:hover {
             background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.5);
             transform: scale(1.05) rotate(-5deg); color: #ffffff;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         }
-        .sidebar-toggle:hover::before { opacity: 1; }
         .sidebar-toggle:active { transform: scale(0.95); }
         .sidebar-toggle.active {
             background: rgba(255, 255, 255, 0.25); border-color: rgba(255, 255, 255, 0.6);
@@ -691,7 +684,7 @@
                         </li>
                         {% endif %}
 
-                        {# ============ التقارير (تبقى superuser فقط لأنها ليست موديلات) ============ #}
+                        {# ============ التقارير ============ #}
                         {% if user.is_superuser %}
                         <li class="has-submenu {% if 'report' in current_url_name %}active{% endif %}">
                             <a href="#"><i class="fas fa-chart-bar nav-icon"></i>التقارير</a>
@@ -770,8 +763,8 @@
                         id="notificationBtn"
                         class="nav-action-btn"
                         title="المحادثات"
-                        data-unread-url="{% url 'unread_count_api' %}"
-                        data-chat-url="{% if request.user.is_staff %}{% url 'staff_inbox' %}{% else %}{% url 'chat_room' %}{% endif %}"
+                        data-unread-url="{% url 'chat:unread_count_api' %}"
+                        data-chat-url="{% if request.user.is_staff %}{% url 'chat:staff_inbox' %}{% else %}{% url 'chat:chat_room' %}{% endif %}"
                         data-initial-count="{{ unread_chat_count|default:0 }}">
                     <i class="fas fa-bell"></i>
                     <span class="nav-badge red" id="unreadBadge" style="display:none;">0</span>
@@ -797,7 +790,6 @@
                         <div class="ud-login-info">
                             <i class="fas fa-clock"></i>
                             <span>آخر دخول:</span>
-                            <!-- ✅ إصلاح: كان يعرض الوقت الحالي بدلاً من آخر دخول فعلي -->
                             <strong>{% if user.last_login %}{{ user.last_login|date:"j F Y H:i" }}{% else %}أول تسجيل دخول{% endif %}</strong>
                         </div>
                         <div class="ud-links">
@@ -1016,7 +1008,6 @@
         {% if messages %}
         <div class="alert-container">
             {% for message in messages %}
-            <!-- ✅ إصلاح: رسائل 'error' في جانغو كانت تنتج alert-error غير الموجودة في Bootstrap -->
             <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
                 <div class="d-flex align-items-center">
                     <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}fa-exclamation-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} ms-2"></i>
@@ -1224,7 +1215,6 @@
             try {
                 var cartCountEl = document.getElementById('cart-count');
                 var serverCount = cartCountEl ? (parseInt(cartCountEl.textContent, 10) || 0) : 0;
-                // ✅ إصلاح: كانت القيمة القديمة المخزنة في المتصفح تلغي قيمة السيرفر الحقيقية
                 if (cartCountEl) {
                     window.updateCartBadge(serverCount);
                 } else {
@@ -1388,37 +1378,16 @@
                 notifBtn.addEventListener('click', function () { window.location.href = chatUrl; });
                 function refreshUnread() {
                     fetch(unreadUrl, { credentials: 'same-origin' })
-                        .then(function (r) { return r.json(); })
-                        .then(function (data) { if (data && typeof data.count === 'number') { applyUnreadCount(data.count); } })
-                        .catch(function () {});
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) { applyUnreadCount(data.unread || 0); })
+                        .catch(function() {});
                 }
-                setInterval(refreshUnread, 30000);
+                setInterval(refreshUnread, 20000);
             }
-        });
 
-        function confirmDelete(message) {
-            if (!message) message = 'هل أنت متأكد من أنك تريد الحذف؟';
-            return confirm(message);
-        }
+        });
     </script>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ===== PWA + Web Push — تسجيل الـService Worker على نطاق الموقع كاملاً ===== -->
-    <script nonce="{{ csp_nonce }}">
-    (function () {
-      'use strict';
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' }).catch(function () {});
-        });
-      }
-    })();
-    </script>
     {% block extra_js %}{% endblock %}
-
-    {# ✅ تم حذف نافذة إجبار تغيير كلمة المرور (show_force_change) بناءً على طلب صاحب النظام #}
-
 </body>
 </html>

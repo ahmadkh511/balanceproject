@@ -2,46 +2,36 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BalanceIQ | برنامج محاسبة اون لاين ومتجر إلكتروني لإدارة الأعمال</title>
-    
+
     <!-- وصف الصفحة لمحركات البحث (Meta Description) -->
     <meta name="description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج. جرّب نسخة تجريبية مجانية الآن." />
     <meta name="keywords" content="برنامج محاسبة, محاسبة اون لاين, متجر إلكتروني, إدارة المبيعات, فواتير إلكترونية, نظام ERP, BalanceIQ" />
     <meta name="author" content="BalanceIQ" />
     <meta name="theme-color" content="#0097a7" />
-    
+
     <!-- وسوم Open Graph لتحسين المظهر عند مشاركة الرابط على واتساب وفيسبوك -->
     <meta property="og:title" content="BalanceIQ | برنامج محاسبة ومتجر إلكتروني" />
     <meta property="og:description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://balanceiqsoft.com/" />
-    
-    <!-- ✅ إصلاح: إضافة og:image — يجب أن يكون رابط الصورة مطلقاً (كاملاً) وليس نسبياً حتى تظهر في معاينة واتساب وفيسبوك -->
-    <!-- ملاحظة: للحصول على أفضل معاينة استخدم صورة مخصصة بأبعاد 1200×630 بصيغة JPG/PNG وحجم أقل من 300KB
-         ضعها في static/accounts/images/ ثم غيّر الرابطين أدناه إلى og-image.jpg مثلاً -->
+
     <meta property="og:image" content="https://balanceiqsoft.com{% static 'accounts/images/slides/slaid1.webp' %}" />
     <meta property="og:image:alt" content="نظام BalanceIQ لإدارة الأعمال والمحاسبة" />
     <meta property="og:site_name" content="BalanceIQ" />
     <meta property="og:locale" content="ar_AR" />
-    
-    <!-- ✅ إضافة: وسوم Twitter/X لمعاينة أفضل عند المشاركة -->
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="BalanceIQ | برنامج محاسبة ومتجر إلكتروني" />
     <meta name="twitter:description" content="نظام BalanceIQ المتكامل لإدارة المبيعات والمحاسبة عبر الإنترنت مع متجر إلكتروني مدمج." />
     <meta name="twitter:image" content="https://balanceiqsoft.com{% static 'accounts/images/slides/slaid1.webp' %}" />
 
-    <!-- توحيد الرابط (Canonical URL) لتجنب تكرار المحتوى لمحركات البحث -->
     <link rel="canonical" href="https://balanceiqsoft.com/" />
 
-    <!-- ✅ إضافة: أيقونة الموقع (Favicon) — أيقونة SVG مدمجة تعمل فوراً بدون أي ملفات إضافية -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230097a7'/%3E%3Cstop offset='1' stop-color='%23006064'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
-    <!-- عند توفر ملفات أيقونات رسمية ضعها في static/accounts/images/ وأزل التعليق عن السطرين التاليين:
-    <link rel="icon" href="{% static 'accounts/images/favicon.ico' %}" sizes="any" />
-    <link rel="apple-touch-icon" href="{% static 'accounts/images/apple-touch-icon.png' %}" />
-    -->
 
     <!-- Preconnect لخطوط جوجل لتسريع الأداء -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,255 +39,988 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        /* ============================================
+           نظام التصميم — هوية تركوازية مطوّرة
+           ============================================ */
         :root {
-            --aqua-1: #e0f7fa;
-            --aqua-2: #b2ebf2;
-            --aqua-3: #4dd0e1;
-            --aqua-4: #0097a7;
-            --text-dark: #006064;
-            --text-light: #ffffff;
-            --shadow-sm: 0 2px 8px rgba(0, 150, 167, 0.08);
-            --shadow-md: 0 4px 12px rgba(0, 150, 167, 0.12);
+            /* سلّم الألوان التركوازي */
+            --aq-50:  #f2fbfe;
+            --aq-100: #e0f7fa;
+            --aq-200: #b2ebf2;
+            --aq-300: #4dd0e1;
+            --aq-400: #26c6da;
+            --aq-500: #0097a7;
+            --aq-600: #00838f;
+            --aq-700: #006064;
+
+            /* ألوان مساندة */
+            --ink:      #0b3c40;   /* عناوين داكنة */
+            --slate:    #546e7a;   /* نص ثانوي */
+            --muted:    #90a4ae;
+            --white:    #ffffff;
+            --gold-1:   #ffb300;
+            --gold-2:   #ff8f00;
+
+            /* تدرجات */
+            --grad-primary: linear-gradient(135deg, #0097a7 0%, #006064 100%);
+            --grad-gold:    linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);
+            --grad-deep:    linear-gradient(135deg, #006064 0%, #00363a 100%);
+
+            /* ظلال ملوّنة */
+            --shadow-sm: 0 2px 10px rgba(0, 151, 167, 0.08);
+            --shadow-md: 0 12px 32px rgba(0, 151, 167, 0.14);
+            --shadow-lg: 0 24px 64px rgba(0, 96, 100, 0.18);
+
+            /* انحناءات */
+            --r-sm: 12px;
+            --r-md: 16px;
+            --r-lg: 24px;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html { scroll-behavior: smooth; }
+
         body {
             font-family: 'Tajawal', sans-serif;
-            background-color: var(--aqua-1);
+            background-color: var(--aq-50);
+            color: var(--ink);
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* شريط التنقل */
+        ::selection { background: var(--aq-300); color: var(--aq-700); }
+
+        /* شريط تمرير مخصص */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--aq-100); }
+        ::-webkit-scrollbar-thumb { background: var(--aq-400); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--aq-500); }
+
+        /* ============================================
+           الأزرار الموحّدة
+           ============================================ */
+        .landing-btn {
+            padding: 0.55rem 1.35rem;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center; justify-content: center; gap: 8px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+        }
+        .landing-btn:focus-visible { outline: 3px solid rgba(77, 208, 225, 0.55); outline-offset: 2px; }
+
+        .landing-btn-primary {
+            background: var(--grad-primary);
+            color: var(--white);
+            box-shadow: 0 6px 16px rgba(0, 151, 167, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .landing-btn-primary::after {
+            content: '';
+            position: absolute; top: 0; right: -80%; width: 50%; height: 100%;
+            background: linear-gradient(105deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: skewX(-20deg);
+            transition: right 0.6s ease;
+        }
+        .landing-btn-primary:hover::after { right: 130%; }
+        .landing-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 151, 167, 0.5);
+            color: var(--white);
+        }
+
+        .landing-btn-ghost {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .landing-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--white) !important;
+            border-color: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .landing-btn-ghost-dark {
+            background: transparent;
+            color: var(--aq-500) !important;
+            border: 1.5px solid var(--aq-300);
+        }
+        .landing-btn-ghost-dark:hover {
+            background: var(--aq-500);
+            color: var(--white) !important;
+            border-color: var(--aq-500);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0, 151, 167, 0.3);
+        }
+
+        .landing-btn-trial-anim {
+            background: var(--grad-gold);
+            color: var(--white);
+            box-shadow: 0 6px 16px rgba(255, 179, 0, 0.4);
+        }
+        .landing-btn-trial-anim:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(255, 179, 0, 0.55);
+            color: var(--white);
+        }
+
+        /* ============================================
+           شريط التنقل
+           ============================================ */
         .landing-navbar {
-            position: fixed; top: 0; width: 100%; padding: 15px 40px;
+            position: fixed; top: 0; right: 0; left: 0;
+            padding: 16px 40px;
             display: flex; justify-content: space-between; align-items: center;
-            z-index: 1050; background: transparent; transition: all 0.4s ease;
+            z-index: 1050;
+            background: linear-gradient(180deg, rgba(0, 48, 52, 0.45) 0%, transparent 100%);
+            transition: all 0.4s ease;
         }
         .landing-navbar.scrolled {
-            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
-            box-shadow: var(--shadow-md); padding: 10px 40px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px) saturate(1.4);
+            -webkit-backdrop-filter: blur(14px) saturate(1.4);
+            box-shadow: 0 4px 24px rgba(0, 96, 100, 0.1);
+            padding: 10px 40px;
         }
-        .landing-navbar.scrolled .brand-logo { color: var(--text-dark); }
-        .landing-navbar.scrolled .brand-logo i { color: var(--aqua-4); }
-        .landing-navbar.scrolled .landing-btn-ghost { color: var(--text-dark) !important; border-color: var(--aqua-2); }
+        .landing-navbar.scrolled .brand-logo,
+        .landing-navbar.scrolled .brand-logo i { color: var(--aq-700); }
+        .landing-navbar.scrolled .landing-btn-ghost {
+            color: var(--aq-700) !important;
+            border-color: var(--aq-200);
+            background: transparent;
+        }
+        .landing-navbar.scrolled .landing-btn-ghost:hover {
+            background: var(--aq-100);
+            color: var(--aq-700) !important;
+        }
 
         .brand-logo {
-            color: white; font-size: 1.5rem; font-weight: 700;
+            color: var(--white);
+            font-size: 1.55rem; font-weight: 800;
             display: flex; align-items: center; gap: 10px;
-            text-decoration: none; transition: all 0.4s ease;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            letter-spacing: -0.3px;
         }
-        .brand-logo i { color: var(--aqua-3); font-size: 2rem; transition: all 0.4s ease; }
+        .brand-logo i {
+            color: var(--aq-300);
+            font-size: 1.9rem;
+            transition: all 0.4s ease;
+        }
+        .brand-logo:hover { transform: translateY(-1px); }
 
         .landing-nav-actions { display: flex; align-items: center; gap: 10px; }
-        .landing-btn {
-            padding: 0.5rem 1.2rem; border-radius: 50px; font-family: 'Tajawal', sans-serif;
-            font-size: 0.9rem; font-weight: 600; text-decoration: none;
-            transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;
-            white-space: nowrap;
-        }
-        .landing-btn-primary {
-            background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%);
-            color: white; border: none; box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
-        }
-        .landing-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 151, 167, 0.6); color: white; }
-        .landing-btn-ghost { background: transparent; color: rgba(255, 255, 255, 0.9) !important; border: 1px solid rgba(255, 255, 255, 0.4); }
-        .landing-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: white !important; border-color: white; }
-        .landing-btn-ghost-dark { background: transparent; color: var(--aqua-4) !important; border: 1px solid var(--aqua-3); }
-        .landing-btn-ghost-dark:hover { background: var(--aqua-4); color: white !important; border-color: var(--aqua-4); }
-        .landing-btn-trial-anim { background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(255, 179, 0, 0.4); }
-        .landing-btn-trial-anim:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255, 179, 0, 0.6); color: white; }
 
-        /* السلايدر */
-        .hero-slider { position: relative; width: 100%; height: 85vh; overflow: hidden; }
+        /* ============================================
+           سلايدر الهيرو (مطوّر)
+           ============================================ */
+        .hero-slider { position: relative; width: 100%; height: 88vh; min-height: 560px; overflow: hidden; background: #00363a; }
+
         .slide {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0; transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
-            transform: scale(1.05); z-index: 0;
+            opacity: 0;
+            transition: opacity 0.7s ease-in-out, transform 1.2s ease-in-out;
+            transform: scale(1.06);
+            z-index: 0;
         }
         .slide.active { opacity: 1; transform: scale(1); z-index: 1; }
-        .slide-image { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+
+        .slide-image { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.55) saturate(1.1); }
         .slide-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, rgba(0, 96, 100, 0.5) 0%, rgba(0, 0, 0, 0.3) 100%); z-index: 2;
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 70% 30%, rgba(38, 198, 218, 0.25) 0%, transparent 55%),
+                linear-gradient(135deg, rgba(0, 48, 52, 0.72) 0%, rgba(0, 20, 22, 0.45) 100%);
+            z-index: 2;
         }
+
         .slide-content {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            text-align: center; color: var(--text-light); z-index: 3; width: 80%; max-width: 800px;
+            text-align: center; color: var(--white);
+            z-index: 3; width: 86%; max-width: 820px;
         }
+
         .glass-card {
-            background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px;
-            padding: 2.5rem 2rem; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--r-lg);
+            padding: 3rem 2.5rem;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+            position: relative;
         }
-        .slide-subtitle, .slide-title, .slide-desc { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
-        .slide-subtitle { font-size: 1rem; font-weight: 500; letter-spacing: 2px; color: var(--aqua-3); margin-bottom: 0.5rem; display: block; transition-delay: 0.2s; }
-        .slide-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.3; transition-delay: 0.35s; }
-        .slide-desc { font-size: 1.1rem; font-weight: 400; color: rgba(255, 255, 255, 0.85); transition-delay: 0.5s; }
-        .slide.active .slide-subtitle, .slide.active .slide-title, .slide.active .slide-desc { opacity: 1; transform: translateY(0); }
-        
+        /* خط ضوئي أعلى البطاقة الزجاجية */
+        .glass-card::before {
+            content: '';
+            position: absolute; top: -1px; right: 24px; left: 24px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+        }
+
+        .slide-subtitle, .slide-title, .slide-desc {
+            opacity: 0; transform: translateY(22px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .slide-subtitle {
+            font-size: 0.95rem; font-weight: 600; letter-spacing: 3px;
+            color: var(--aq-300); margin-bottom: 0.6rem;
+            display: inline-block; text-transform: uppercase;
+            padding: 4px 18px; border-radius: 50px;
+            background: rgba(77, 208, 225, 0.12);
+            border: 1px solid rgba(77, 208, 225, 0.3);
+            transition-delay: 0.15s;
+        }
+        .slide-title {
+            font-size: 2.9rem; font-weight: 800;
+            margin-bottom: 1.1rem; line-height: 1.25;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+            transition-delay: 0.3s;
+        }
+        .slide-desc {
+            font-size: 1.12rem; font-weight: 400;
+            color: rgba(255, 255, 255, 0.88);
+            max-width: 600px; margin: 0 auto;
+            transition-delay: 0.45s;
+        }
+        .slide.active .slide-subtitle,
+        .slide.active .slide-title,
+        .slide.active .slide-desc { opacity: 1; transform: translateY(0); }
+
+        /* شرائح عائمة فوق الصور */
+        .float-chip {
+            position: absolute; z-index: 4;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: var(--white);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            animation: chip-float 6s ease-in-out infinite;
+            opacity: 0; transition: opacity 0.8s ease 0.6s;
+        }
+        .slide.active .float-chip { opacity: 1; }
+        .float-chip i { color: var(--aq-300); font-size: 1.05rem; }
+        .float-chip strong { font-weight: 800; }
+        .chip-1 { top: 18%; right: 6%;  animation-delay: 0s; }
+        .chip-2 { bottom: 18%; right: 9%;  animation-delay: 1.8s; }
+        .chip-3 { top: 24%; left: 5%;   animation-delay: 0.9s; }
+        /* إخفاء الشرائح العائمة على الشاشات المتوسطة والصغيرة لتجنب التداخل مع البطاقة */
+        @media (max-width: 1199px) { .float-chip { display: none; } }
+        @keyframes chip-float {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-12px); }
+        }
+
+        /* أزرار التنقل */
         .slider-nav {
             position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
-            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(5px); border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white; width: 50px; height: 50px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            transition: all 0.3s ease; font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--white);
+            width: 52px; height: 52px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease; font-size: 1.15rem;
         }
-        .slider-nav:hover { background: var(--aqua-4); border-color: var(--aqua-4); transform: translateY(-50%) scale(1.1); }
-        .slider-prev { left: 20px; } .slider-next { right: 20px; }
-        
-        .slider-dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 12px; }
+        .slider-nav:hover {
+            background: var(--aq-500); border-color: var(--aq-500);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .slider-prev { left: 22px; }
+        .slider-next { right: 22px; }
+
+        /* نقاط المؤشر — على شكل كبسولات */
+        .slider-dots {
+            position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+            z-index: 10; display: flex; gap: 10px;
+        }
         .dot {
-            width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.4);
-            cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent;
+            width: 10px; height: 10px; border-radius: 50px;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .dot.active { background: var(--aqua-3); border-color: white; transform: scale(1.2); }
-        
-        .progress-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.2); z-index: 10; }
-        .progress-bar-custom { height: 100%; background: var(--aqua-3); width: 0%; transition: width 0.1s linear; }
+        .dot:hover { background: rgba(255, 255, 255, 0.6); }
+        .dot.active {
+            width: 34px;
+            background: var(--aq-300);
+            box-shadow: 0 0 14px rgba(77, 208, 225, 0.7);
+        }
+
+        .progress-container {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 4px;
+            background: rgba(255, 255, 255, 0.15); z-index: 10;
+        }
+        .progress-bar-custom {
+            height: 100%;
+            background: linear-gradient(90deg, var(--aq-300), var(--aq-400));
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 12px rgba(77, 208, 225, 0.8);
+        }
 
         /* مؤشر التمرير */
         .scroll-indicator {
             position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
-            z-index: 15; color: white; cursor: pointer; opacity: 0.8;
-            animation: bounce 2s infinite; text-align: center;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            z-index: 15; color: var(--white); cursor: pointer; opacity: 0.85;
+            animation: bounce 2s infinite;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
             display: flex; flex-direction: column; align-items: center; gap: 5px;
-            background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 20px;
-            backdrop-filter: blur(3px); transition: opacity 0.3s;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 14px; border-radius: 20px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: opacity 0.3s;
         }
-        .scroll-indicator:hover { opacity: 1; }
-        .scroll-indicator span { font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; }
+        .scroll-indicator:hover { opacity: 1; background: rgba(255, 255, 255, 0.18); }
+        .scroll-indicator span { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; }
         @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
-            40% {transform: translateX(-50%) translateY(-8px);}
-            60% {transform: translateX(-50%) translateY(-4px);}
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-8px); }
+            60% { transform: translateX(-50%) translateY(-4px); }
         }
 
-        /* الأقسام الأسفلية */
-        .features-section { padding: 6rem 0; background: white; position: relative; margin-top: -5px; }
-        .section-title { border-right: 4px solid var(--aqua-4); padding-right: 1rem; margin-bottom: 3rem; color: var(--text-dark); font-size: 2rem; font-weight: 700; }
+        /* ============================================
+           عناوين الأقسام الموحّدة
+           ============================================ */
+        .section-head { text-align: center; max-width: 640px; margin: 0 auto 3.25rem; }
+        .section-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--aq-100);
+            color: var(--aq-600);
+            border: 1px solid var(--aq-200);
+            font-weight: 700; font-size: 0.82rem;
+            padding: 6px 16px; border-radius: 50px;
+            margin-bottom: 0.9rem;
+        }
+        .section-eyebrow i { font-size: 0.8rem; }
+        .section-title {
+            color: var(--ink);
+            font-size: 2.15rem; font-weight: 800; line-height: 1.35;
+            margin-bottom: 0.75rem;
+        }
+        .section-title .grad-text {
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section-sub { color: var(--slate); font-size: 1.05rem; line-height: 1.9; margin: 0; }
+
+        /* موجة فاصلة بين السلايدر والقسم التالي */
+        .wave-sep { display: block; width: 100%; height: 70px; margin-top: -60px; position: relative; z-index: 5; }
+
+        /* ============================================
+           قسم المعاينة الحيّة
+           ============================================ */
+        .live-demo-section {
+            padding: 5.5rem 0 5rem;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(77, 208, 225, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 92% 80%, rgba(0, 151, 167, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, var(--white) 0%, var(--aq-50) 100%);
+            position: relative;
+        }
+        .live-demo-card {
+            background: var(--white);
+            border-radius: var(--r-lg);
+            padding: 3rem 2.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--aq-200);
+            text-align: center;
+            max-width: 900px; margin: 0 auto;
+            position: relative; overflow: hidden;
+        }
+        .live-demo-card::before {
+            content: '';
+            position: absolute; top: -70px; right: -70px;
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, rgba(0, 151, 167, 0.14) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .live-demo-card::after {
+            content: '';
+            position: absolute; bottom: -80px; left: -80px;
+            width: 240px; height: 240px;
+            background: radial-gradient(circle, rgba(255, 179, 0, 0.09) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .live-demo-badge {
+            display: inline-flex; align-items: center; gap: 9px;
+            background: rgba(0, 151, 167, 0.09);
+            color: var(--aq-600);
+            border: 1px solid rgba(0, 151, 167, 0.22);
+            font-weight: 700; font-size: 0.85rem;
+            padding: 7px 18px; border-radius: 50px;
+            margin-bottom: 1.4rem;
+            position: relative; z-index: 1;
+        }
+        .live-demo-badge .pulse-dot {
+            width: 9px; height: 9px;
+            background: #00c853; border-radius: 50%;
+            display: inline-block;
+            animation: pulse-green 1.8s infinite;
+        }
+        @keyframes pulse-green {
+            0%   { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); }
+            70%  { box-shadow: 0 0 0 11px rgba(0, 200, 83, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); }
+        }
+        .live-demo-title {
+            color: var(--ink);
+            font-weight: 800; font-size: 2.1rem; line-height: 1.45;
+            margin-bottom: 0.9rem;
+            position: relative; z-index: 1;
+        }
+        .live-demo-title span {
+            background: var(--grad-primary);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .live-demo-desc {
+            color: var(--slate); font-size: 1.06rem; line-height: 1.95;
+            max-width: 680px; margin: 0 auto 1.9rem;
+            position: relative; z-index: 1;
+        }
+        .live-demo-actions {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 12px; margin-bottom: 1.9rem;
+            position: relative; z-index: 1;
+        }
+        .live-demo-actions .landing-btn { font-size: 1rem; padding: 0.9rem 1.9rem; }
+
+        .live-demo-divider {
+            display: flex; align-items: center; gap: 12px;
+            color: var(--muted); font-size: 0.85rem; font-weight: 600;
+            margin: 0 auto 1.4rem; max-width: 480px;
+            position: relative; z-index: 1;
+        }
+        .live-demo-divider::before,
+        .live-demo-divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: var(--aq-200);
+        }
+        .live-demo-trial-box {
+            background: linear-gradient(135deg, rgba(255, 179, 0, 0.10) 0%, rgba(255, 143, 0, 0.05) 100%);
+            border: 1px solid rgba(255, 179, 0, 0.35);
+            border-radius: 18px;
+            padding: 1.4rem 1.6rem;
+            display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: space-between;
+            gap: 1rem; text-align: right;
+            position: relative; z-index: 1;
+        }
+        .live-demo-trial-text {
+            flex: 1 1 260px;
+            color: #5d4037; font-size: 1rem; line-height: 1.85;
+        }
+        .live-demo-trial-text strong { color: #e65100; }
+        .live-demo-trial-text .together-line {
+            display: block; margin-top: 0.3rem;
+            font-weight: 800; color: #e65100; font-size: 1.07rem;
+        }
+        .live-demo-trial-box .landing-btn { flex: 0 0 auto; font-size: 0.95rem; padding: 0.8rem 1.7rem; }
+
+        /* ============================================
+           شريط الإحصائيات (عدّادات متحركة)
+           الأرقام قابلة للتعديل من قسم HTML أدناه
+           ============================================ */
+        .stats-section {
+            padding: 4rem 0;
+            background: var(--grad-deep);
+            position: relative;
+            overflow: hidden;
+        }
+        .stats-section::before {
+            content: '';
+            position: absolute; top: -40%; right: 10%;
+            width: 420px; height: 420px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(77, 208, 225, 0.18) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .stats-section::after {
+            content: '';
+            position: absolute; bottom: -45%; left: 6%;
+            width: 380px; height: 380px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 151, 167, 0.22) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; position: relative; z-index: 1; }
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--r-md);
+            padding: 1.8rem 1.2rem;
+            transition: all 0.35s ease;
+        }
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-4px);
+            border-color: rgba(77, 208, 225, 0.4);
+        }
+        .stat-item i {
+            font-size: 1.5rem; color: var(--aq-300);
+            margin-bottom: 0.7rem; display: block;
+        }
+        .stat-num {
+            display: block;
+            color: var(--white);
+            font-size: 2.3rem; font-weight: 800; line-height: 1.15;
+        }
+        .stat-label { color: rgba(255, 255, 255, 0.72); font-size: 0.95rem; font-weight: 500; }
+
+        /* ============================================
+           قسم المميزات
+           ============================================ */
+        .features-section { padding: 6rem 0; background: var(--white); position: relative; }
+
         .feature-card {
-            background: white; border-radius: 12px; padding: 2rem; text-align: center;
-            box-shadow: var(--shadow-sm); transition: all 0.4s ease; border: 1px solid var(--aqua-1); height: 100%;
+            background: var(--white);
+            border-radius: var(--r-lg);
+            padding: 2.4rem 1.8rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--aq-100);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
         }
-        .feature-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-md); border-color: var(--aqua-2); }
+        .feature-card::before {
+            content: '';
+            position: absolute; top: 0; right: 50%; left: 50%;
+            height: 3px;
+            background: var(--grad-primary);
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--aq-200);
+        }
+        .feature-card:hover::before { right: 0; left: 0; }
+
         .feature-icon {
-            width: 80px; height: 80px; background: var(--aqua-1); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;
-            font-size: 2rem; color: var(--aqua-4); transition: all 0.4s ease;
+            width: 84px; height: 84px;
+            background: linear-gradient(145deg, var(--aq-100) 0%, var(--aq-200) 100%);
+            border-radius: 26px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem; color: var(--aq-600);
+            transition: all 0.4s ease;
+            transform: rotate(-6deg);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
         }
-        .feature-card:hover .feature-icon { background: var(--aqua-4); color: white; }
-        .feature-card h3 { color: var(--text-dark); font-weight: 700; margin-bottom: 1rem; }
-        .feature-card p { color: #546e7a; font-size: 0.95rem; line-height: 1.8; margin: 0; }
+        .feature-card:hover .feature-icon {
+            background: var(--grad-primary);
+            color: var(--white);
+            transform: rotate(0deg) scale(1.06);
+            box-shadow: 0 12px 28px rgba(0, 151, 167, 0.35);
+        }
+        .feature-card h3 { color: var(--ink); font-weight: 800; margin-bottom: 0.9rem; font-size: 1.15rem; }
+        .feature-card p { color: var(--slate); font-size: 0.95rem; line-height: 1.85; margin: 0; }
 
-        .testimonials-section { padding: 6rem 0; background: var(--aqua-1); }
-        .testimonial-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: var(--shadow-sm); height: 100%; position: relative; transition: all 0.3s ease; }
-        .testimonial-card:hover { box-shadow: var(--shadow-md); }
-        .quote-icon { font-size: 2.5rem; color: var(--aqua-2); margin-bottom: 1rem; }
-        .testimonial-text { color: #455a64; font-size: 1rem; line-height: 1.9; margin-bottom: 1.5rem; font-style: italic; }
-        .testimonial-author { display: flex; align-items: center; gap: 1rem; }
-        .author-avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--aqua-3); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; }
-        .author-info h3 { margin: 0; color: var(--text-dark); font-weight: 700; font-size: 1rem; }
-        .author-info small { color: #78909c; }
+        /* ============================================
+           آراء العملاء
+           ============================================ */
+        .testimonials-section {
+            padding: 6rem 0;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(77, 208, 225, 0.09) 0%, transparent 40%),
+                var(--aq-100);
+        }
+        .testimonial-card {
+            background: var(--white);
+            border-radius: var(--r-lg);
+            padding: 2.2rem;
+            box-shadow: var(--shadow-sm);
+            height: 100%;
+            position: relative;
+            transition: all 0.35s ease;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .testimonial-card:hover { box-shadow: var(--shadow-md); transform: translateY(-6px); }
+        .testimonial-card::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: var(--r-lg);
+            background: linear-gradient(160deg, rgba(0, 151, 167, 0.04) 0%, transparent 45%);
+            pointer-events: none;
+        }
+        .quote-icon { font-size: 2rem; color: var(--aq-300); margin-bottom: 0.9rem; }
+        .testimonial-stars { color: var(--gold-1); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 0.8rem; }
+        .testimonial-text { color: #455a64; font-size: 1rem; line-height: 1.95; margin-bottom: 1.6rem; font-style: italic; }
+        .testimonial-author {
+            display: flex; align-items: center; gap: 1rem;
+            padding-top: 1.2rem;
+            border-top: 1px dashed var(--aq-200);
+        }
+        .author-avatar {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: var(--grad-primary);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.1rem;
+            box-shadow: 0 6px 14px rgba(0, 151, 167, 0.3);
+            flex-shrink: 0;
+        }
+        .author-info h3 { margin: 0; color: var(--ink); font-weight: 700; font-size: 1rem; }
+        .author-info small { color: var(--muted); }
 
-        /* ✅ إضافة: قسم الأسعار */
-        .pricing-section { padding: 6rem 0; background: white; }
+        /* ============================================
+           قسم الأسعار
+           ============================================ */
+        .pricing-section {
+            padding: 6rem 0;
+            background: var(--white);
+            position: relative;
+        }
+        .pricing-section::before {
+            content: '';
+            position: absolute; top: 0; right: 0; left: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--aq-200), transparent);
+        }
+
         .pricing-card {
-            background: white; border-radius: 16px; padding: 2rem 1.75rem;
-            box-shadow: var(--shadow-sm); border: 1px solid var(--aqua-1);
-            height: 100%; display: flex; flex-direction: column; text-align: center;
-            transition: all 0.4s ease; position: relative; margin-top: 10px;
+            background: var(--white);
+            border-radius: var(--r-lg);
+            padding: 2.2rem 1.8rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--aq-100);
+            height: 100%;
+            display: flex; flex-direction: column; text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; margin-top: 12px;
         }
-        .pricing-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-md); border-color: var(--aqua-2); }
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--aq-200);
+        }
         .pricing-card.featured {
-            border: 2px solid var(--aqua-4); box-shadow: var(--shadow-md);
-            transform: scale(1.03);
+            border: 2px solid var(--aq-500);
+            box-shadow: var(--shadow-md);
+            transform: scale(1.04);
+            background:
+                radial-gradient(circle at 85% -10%, rgba(77, 208, 225, 0.14) 0%, transparent 55%),
+                var(--white);
         }
-        .pricing-card.featured:hover { transform: scale(1.03) translateY(-10px); }
+        .pricing-card.featured:hover { transform: scale(1.04) translateY(-10px); }
+
         .pricing-badge {
-            position: absolute; top: -15px; right: 50%; transform: translateX(50%);
-            background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%);
-            color: white; padding: 4px 18px; border-radius: 50px;
+            position: absolute; top: -16px; right: 50%; transform: translateX(50%);
+            background: var(--grad-primary);
+            color: var(--white);
+            padding: 5px 20px; border-radius: 50px;
             font-size: 0.8rem; font-weight: 700; white-space: nowrap;
-            box-shadow: 0 4px 12px rgba(0, 151, 167, 0.4);
+            box-shadow: 0 6px 16px rgba(0, 151, 167, 0.45);
         }
-        .pricing-header h3 { color: var(--text-dark); font-weight: 700; font-size: 1.25rem; margin-bottom: 0.25rem; }
-        .pricing-header p { color: #78909c; font-size: 0.85rem; margin-bottom: 0; }
+        .pricing-header h3 { color: var(--ink); font-weight: 800; font-size: 1.3rem; margin-bottom: 0.3rem; }
+        .pricing-header p { color: var(--muted); font-size: 0.88rem; margin-bottom: 0; }
         .pricing-price {
-            margin: 1.5rem 0; display: flex; justify-content: center; align-items: baseline; gap: 6px;
-            color: var(--text-dark);
+            margin: 1.6rem 0;
+            display: flex; justify-content: center; align-items: baseline; gap: 6px;
+            color: var(--ink);
         }
-        .pricing-price .amount { font-size: 3rem; font-weight: 800; line-height: 1; }
-        .pricing-price .period { font-size: 0.9rem; color: #78909c; font-weight: 500; }
-        .pricing-features { list-style: none; padding: 0; margin: 0 0 2rem; text-align: right; flex-grow: 1; }
+        .pricing-price .amount {
+            font-size: 3.1rem; font-weight: 800; line-height: 1;
+            background: var(--grad-primary);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .pricing-price .period { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+
+        .pricing-features {
+            list-style: none; padding: 0; margin: 0 0 2rem;
+            text-align: right; flex-grow: 1;
+        }
         .pricing-features li {
-            padding: 0.55rem 0; color: #455a64; font-size: 0.95rem;
+            padding: 0.6rem 0;
+            color: #455a64; font-size: 0.95rem;
             display: flex; align-items: center; gap: 10px;
-            border-bottom: 1px dashed var(--aqua-1);
+            border-bottom: 1px dashed var(--aq-100);
         }
         .pricing-features li:last-child { border-bottom: none; }
-        .pricing-features li i { color: var(--aqua-4); font-size: 0.9rem; flex-shrink: 0; }
-        .pricing-features li.disabled { color: #b0bec5; }
-        .pricing-features li.disabled i { color: #cfd8dc; }
+        .pricing-features li i {
+            color: var(--aq-500); font-size: 0.85rem; flex-shrink: 0;
+            width: 20px; height: 20px;
+            background: var(--aq-100); border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .pricing-features li.disabled { color: #90a4ae; }
+        .pricing-features li.disabled i { color: #b0bec5; background: #eceff1; }
         .pricing-btn { justify-content: center; width: 100%; }
-        .pricing-note { text-align: center; margin-top: 3rem; color: #546e7a; font-size: 0.95rem; }
-        .pricing-note i { color: var(--aqua-4); }
 
-        .final-cta-section { padding: 5rem 0; background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%); text-align: center; color: white; position: relative; overflow: hidden; }
-        .final-cta-section::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); animation: pulse-bg 6s infinite linear; }
-        @keyframes pulse-bg { 0% { transform: scale(0.5); } 100% { transform: scale(1.5); opacity: 0; } }
-        .final-cta-section h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; position: relative; z-index: 2; }
-        .final-cta-section p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; position: relative; z-index: 2; }
-        .btn-final { font-size: 1.2rem; padding: 1rem 3rem; position: relative; z-index: 2; }
+        .pricing-note {
+            text-align: center; margin-top: 3rem;
+            color: var(--slate); font-size: 0.95rem;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--aq-50);
+            border: 1px solid var(--aq-100);
+            padding: 12px 22px; border-radius: 50px;
+        }
+        .pricing-note i { color: var(--aq-500); }
 
-        .site-footer { padding: 2rem 0; background: #004d40; color: rgba(255,255,255,0.7); text-align: center; font-size: 0.9rem; }
+        /* شارة العرض الخاص فوق عنوان الأسعار */
+        .bf-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--grad-gold);
+            color: var(--white);
+            font-weight: 800; font-size: 0.88rem;
+            padding: 8px 22px; border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(255, 179, 0, 0.35);
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
 
-        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        /* ============================================
+           دعوة أخيرة للعمل
+           ============================================ */
+        .final-cta-section {
+            padding: 5.5rem 0;
+            background: var(--grad-deep);
+            text-align: center; color: var(--white);
+            position: relative; overflow: hidden;
+        }
+        .final-cta-section::before {
+            content: '';
+            position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(77, 208, 225, 0.14) 0%, transparent 60%);
+            animation: pulse-bg 7s infinite linear;
+        }
+        @keyframes pulse-bg {
+            0%   { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .final-cta-section h2 {
+            font-size: 2.5rem; font-weight: 800;
+            margin-bottom: 1.1rem;
+            position: relative; z-index: 2;
+        }
+        .final-cta-section p {
+            font-size: 1.15rem; opacity: 0.88;
+            margin-bottom: 2.2rem;
+            position: relative; z-index: 2;
+        }
+        .btn-final {
+            font-size: 1.15rem; padding: 1.05rem 3rem;
+            position: relative; z-index: 2;
+        }
+
+        /* ============================================
+           الفوتر الغني
+           ============================================ */
+        .site-footer {
+            background: #04282b;
+            color: rgba(255, 255, 255, 0.72);
+            padding: 4rem 0 0;
+            font-size: 0.92rem;
+            position: relative;
+        }
+        .site-footer::before {
+            content: '';
+            position: absolute; top: 0; right: 0; left: 0; height: 3px;
+            background: var(--grad-primary);
+        }
+        .footer-brand {
+            color: var(--white);
+            font-size: 1.45rem; font-weight: 800;
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; margin-bottom: 1rem;
+        }
+        .footer-brand i { color: var(--aq-300); font-size: 1.7rem; }
+        .footer-desc { line-height: 1.9; max-width: 320px; }
+        .footer-social { display: flex; gap: 10px; margin-top: 1.2rem; }
+        .footer-social a {
+            width: 40px; height: 40px; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .footer-social a:hover {
+            background: var(--aq-500);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+        .footer-title {
+            color: var(--white);
+            font-weight: 700; font-size: 1rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            padding-bottom: 0.6rem;
+        }
+        .footer-title::after {
+            content: '';
+            position: absolute; bottom: 0; right: 0;
+            width: 34px; height: 2px;
+            background: var(--aq-300);
+            border-radius: 2px;
+        }
+        .footer-links { list-style: none; padding: 0; margin: 0; }
+        .footer-links li { margin-bottom: 0.7rem; }
+        .footer-links a,
+        .footer-links button {
+            color: rgba(255, 255, 255, 0.68);
+            text-decoration: none;
+            background: none; border: none; padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.92rem;
+            transition: all 0.25s ease;
+            display: inline-flex; align-items: center; gap: 7px;
+            cursor: pointer;
+        }
+        .footer-links a:hover, .footer-links button:hover {
+            color: var(--aq-300);
+            transform: translateX(-4px);
+        }
+        .footer-links i { font-size: 0.75rem; color: var(--aq-300); opacity: 0.7; }
+        .footer-bottom {
+            margin-top: 3rem;
+            padding: 1.4rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            font-size: 0.88rem;
+        }
+        .footer-bottom i { color: var(--aq-300); }
+
+        /* ============================================
+           زر العودة للأعلى
+           ============================================ */
+        .back-to-top {
+            position: fixed; bottom: 26px; left: 26px;
+            width: 46px; height: 46px; border-radius: 14px;
+            background: var(--grad-primary);
+            color: var(--white);
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; z-index: 990;
+            box-shadow: 0 8px 22px rgba(0, 151, 167, 0.45);
+            opacity: 0; visibility: hidden;
+            transform: translateY(14px);
+            transition: all 0.35s ease;
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 151, 167, 0.55); }
+
+        /* زر العودة للأعلى — يُخفى على الجوال حتى لا يحجب المحتوى */
+        @media (max-width: 768px) {
+            .back-to-top { display: none; }
+        }
+
+        /* ============================================
+           حركات الظهور عند التمرير
+           ============================================ */
+        .fade-up {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
         .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .fade-delay-1 { transition-delay: 0.1s; }
+        .fade-delay-2 { transition-delay: 0.2s; }
+        .fade-delay-3 { transition-delay: 0.3s; }
 
-        /* التجاوب مع الشاشات */
+        /* احترام تفضيل تقليل الحركة */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            html { scroll-behavior: auto; }
+            .float-chip { opacity: 1; }
+            .slide.active .slide-subtitle,
+            .slide.active .slide-title,
+            .slide.active .slide-desc { opacity: 1; transform: none; }
+            .fade-up { opacity: 1; transform: none; }
+        }
+
+        /* ============================================
+           التجاوب مع الشاشات
+           ============================================ */
         @media (max-width: 991px) {
             .landing-nav-actions { gap: 8px; }
-            .landing-btn { padding: 0.5rem 0.8rem; font-size: 0.85rem; }
+            .landing-btn { padding: 0.5rem 0.85rem; font-size: 0.85rem; }
             .landing-btn .btn-text-full { display: none; }
             .landing-btn-trial-anim .btn-text-full { display: inline !important; font-size: 0.85rem; }
             .landing-btn-trial-anim { padding: 0.5rem 1rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .float-chip { display: none; }
         }
-        
+
         @media (max-width: 768px) {
-            .hero-slider { height: 80vh; }
-            .slide-title { font-size: 1.8rem; }
-            .slide-desc { display: none; }
-            .glass-card { padding: 1.5rem; }
-            .slider-nav { width: 40px; height: 40px; font-size: 1rem; }
+            .hero-slider { height: 82vh; min-height: 520px; }
+            .slide-title { font-size: 1.75rem; }
+            .slide-desc { font-size: 0.95rem; }
+            .glass-card { padding: 1.9rem 1.25rem; }
+            .slide-title { line-height: 1.35; }
+            .slider-nav { width: 42px; height: 42px; font-size: 1rem; }
             .slider-prev { left: 10px; } .slider-next { right: 10px; }
-            .landing-navbar { padding: 10px 15px; }
+            .landing-navbar { padding: 10px 16px; }
             .brand-logo { font-size: 1.2rem; }
-            .brand-logo span { display: inline-block; } 
-            
-            .scroll-indicator { bottom: 140px; } 
-            .section-title { font-size: 1.5rem; }
-            .final-cta-section h2 { font-size: 1.8rem; }
+
+            .scroll-indicator { bottom: 130px; padding: 6px 11px; }
+            .section-title { font-size: 1.55rem; }
+            .final-cta-section h2 { font-size: 1.75rem; }
+            .final-cta-section p { font-size: 1rem; }
+            .section-head { margin-bottom: 2.4rem; }
 
             .landing-nav-actions { gap: 6px; }
-            .landing-btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
-            
-            .landing-btn-trial-anim { 
-                padding: 0.5rem 0.9rem; 
-                font-size: 0.85rem; 
-                font-weight: 700;
-            }
+            .landing-btn { padding: 0.42rem 0.65rem; font-size: 0.8rem; }
+            .landing-btn-trial-anim { padding: 0.5rem 0.95rem; font-size: 0.85rem; font-weight: 700; }
             .landing-btn-trial-anim .btn-text-full { display: inline !important; }
 
-            /* ✅ إضافة: تجاوب قسم الأسعار */
             .pricing-card.featured { transform: none; }
             .pricing-card.featured:hover { transform: translateY(-6px); }
-            .pricing-price .amount { font-size: 2.4rem; }
+            .pricing-price .amount { font-size: 2.5rem; }
             .pricing-section { padding: 4rem 0; }
+            .features-section { padding: 4rem 0; }
+            .testimonials-section { padding: 4rem 0; }
+
+            .stats-section { padding: 2.8rem 0; }
+            .stats-grid { gap: 0.9rem; }
+            .stat-item { padding: 1.2rem 0.8rem; }
+            .stat-num { font-size: 1.7rem; }
+            .stat-label { font-size: 0.82rem; }
+
+            /* تجاوب قسم المعاينة */
+            .live-demo-section { padding: 3.2rem 0; }
+            .live-demo-card { padding: 1.9rem 1.25rem; }
+            .live-demo-title { font-size: 1.5rem; }
+            .live-demo-desc { font-size: 0.95rem; }
+            .live-demo-actions .landing-btn { font-size: 0.9rem; padding: 0.78rem 1.3rem; }
+            .live-demo-trial-box { padding: 1.05rem 1.1rem; text-align: center; justify-content: center; }
+            .live-demo-trial-text { flex: 1 1 100%; }
+            .live-demo-trial-box .landing-btn { flex: 1 1 100%; justify-content: center; }
+
+            .site-footer { padding-top: 3rem; }
+            .footer-desc { max-width: 100%; }
+            .back-to-top { bottom: 18px; left: 18px; width: 42px; height: 42px; }
         }
 
         @media (max-width: 360px) {
@@ -311,6 +1034,7 @@
     <!-- الشريط العلوي -->
     <div class="landing-navbar" id="landingNav">
         <a href="/" class="brand-logo">
+            <i class="fas fa-scale-balanced"></i>
             <span>BalanceIQ</span>
         </a>
         <div class="landing-nav-actions" id="navActions">
@@ -333,10 +1057,11 @@
             <div class="slide active">
                 <img src="{% static 'accounts/images/slides/slaid1.webp' %}" alt="إدارة أعمال" class="slide-image" fetchpriority="high">
                 <div class="slide-overlay"></div>
+                <div class="float-chip chip-1"><i class="fas fa-file-invoice"></i> فواتير في <strong>ثوانٍ</strong></div>
+                <div class="float-chip chip-2"><i class="fas fa-warehouse"></i> مخزون <strong>لحظي</strong></div>
                 <div class="slide-content">
                     <div class="glass-card">
                         <span class="slide-subtitle">مرحباً بكم في</span>
-                        <!-- ✅ إصلاح: الوسم h1 الوحيد في الصفحة (لتحسين السيو) -->
                         <h1 class="slide-title">إدارة أعمال بذكاء وكفاءة</h1>
                         <p class="slide-desc">نظام BalanceIQ المتكامل لإدارة المبيعات والمخزون والفواتير بتصميم عصري وسهل الاستخدام.</p>
                     </div>
@@ -345,10 +1070,11 @@
             <div class="slide">
                 <img src="{% static 'accounts/images/slides/slaid2.webp' %}" alt="تقارير دقيقة" class="slide-image" loading="lazy">
                 <div class="slide-overlay"></div>
+                <div class="float-chip chip-1"><i class="fas fa-chart-line"></i> أرباح <strong>لحظة بلحظة</strong></div>
+                <div class="float-chip chip-3"><i class="fas fa-bolt"></i> تحديث <strong>تلقائي</strong></div>
                 <div class="slide-content">
                     <div class="glass-card">
                         <span class="slide-subtitle">تقارير دقيقة</span>
-                        <!-- ✅ إصلاح: تحويل h1 إلى h2 حتى لا يتكرر الوسم h1 في الصفحة -->
                         <h2 class="slide-title">لوحة تحكم تفاعلية لاتخاذ القرار</h2>
                         <p class="slide-desc">تابع إيراداتك ومصروفاتك لحظة بلحظة من خلال رسوم بيائية واضحة ومحدثة تلقائياً.</p>
                     </div>
@@ -357,21 +1083,21 @@
             <div class="slide">
                 <img src="{% static 'accounts/images/slides/slaid3.webp' %}" alt="مرونة تامة" class="slide-image" loading="lazy">
                 <div class="slide-overlay"></div>
+                <div class="float-chip chip-2"><i class="fas fa-barcode"></i> باركود <strong>بدون أخطاء</strong></div>
+                <div class="float-chip chip-3"><i class="fas fa-truck-fast"></i> تتبع <strong>الشحنات</strong></div>
                 <div class="slide-content">
                     <div class="glass-card">
                         <span class="slide-subtitle">مرونة تامة</span>
-                        <!-- ✅ إصلاح: تحويل h1 إلى h2 حتى لا يتكرر الوسم h1 في الصفحة -->
                         <h2 class="slide-title">إدارة فواتير ومعاملات بدون تعقيد</h2>
                         <p class="slide-desc">إنشاء الفواتير، إدارة الباركودات، وتتبع الشحنات بكل سهولة وسرعة فائقة.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- أزرار التنقل بين الشرائح (Slider) -->
             <button class="slider-nav slider-next" id="nextBtn" aria-label="الشريحة التالية"><i class="fas fa-chevron-right"></i></button>
             <button class="slider-nav slider-prev" id="prevBtn" aria-label="الشريحة السابقة"><i class="fas fa-chevron-left"></i></button>
             <div class="slider-dots" id="dotsContainer"></div>
-            
+
             <div class="scroll-indicator" id="scrollDownBtn">
                 <span>اكتشف المزيد</span>
                 <i class="fas fa-chevron-down"></i>
@@ -380,27 +1106,161 @@
             <div class="progress-container"><div class="progress-bar-custom" id="progressBar"></div></div>
         </div>
 
+        <!-- ============================================ -->
+        <!-- قسم المعاينة الحيّة -->
+        <!-- ============================================ -->
+        <section class="live-demo-section" id="live-demo">
+            <div class="container">
+                <div class="live-demo-card fade-up">
+                    <div class="live-demo-badge">
+                        <span class="pulse-dot"></span>
+                        معاينة حيّة — متاحة الآن
+                    </div>
+
+                    <h2 class="live-demo-title">
+                        لا تكتفِ بالصور. ادخل نظاماً حقيقياً يعمل — <span>مجاناً</span>.
+                    </h2>
+
+                    <p class="live-demo-desc">
+                        معاينة حيّة لنظام BalanceIQ بفواتير ومخزون وطلبات متجر واقعية.
+                        تجوّل كما تشاء — للعرض فقط، دون تعديل.
+                    </p>
+
+                    <div class="live-demo-actions">
+                        <!-- ✅ زر المعاينة الحيّة — يفتح صفحة تسجيل الدخول -->
+                        <!-- يتم الدخول باسم المستخدم وكلمة المرور التي وزعتها للزوار.
+                             يُفضّل وضع البيانات في وصف منشور المجموعة/الإعلان، لا في الصفحة. -->
+                        <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary">
+                            <i class="fas fa-eye"></i> ادخل المعاينة الحيّة
+                        </a>
+
+                        <!-- ✅ زر ثانوي — يعرض بيانات الدخول التجريبية للزائر في نافذة منبثقة
+                             للحفاظ على الأمان: يمكنك إزالة هذا الزر إن أردت -->
+                        <button type="button" class="landing-btn landing-btn-ghost-dark" data-bs-toggle="modal" data-bs-target="#demoCredentialsModal">
+                            <i class="fas fa-key"></i> بيانات الدخول التجريبية
+                        </button>
+                    </div>
+
+                    <!-- ✅ خيار: إظهار بيانات الدخول مباشرة في الصفحة (بدون نافذة).
+                         ⚠️ تحذير أمني: لا يُنصح بذلك لأن أي زائر سيراها.
+                         إن أردت تفعيلها، أزل التعليق عن السطر التالي واستبدل البيانات:
+                    -->
+                    <!--
+                    <p style="font-size:0.85rem;color:#78909c;margin-bottom:1rem;">
+                        اسم المستخدم: <strong>view</strong> — كلمة المرور: <strong>••••••••</strong>
+                    </p>
+                    -->
+
+                    <div class="live-demo-divider">أو</div>
+
+                    <div class="live-demo-trial-box">
+                        <div class="live-demo-trial-text">
+                            أعجبك ما رأيت؟ جرّبه بنفسك <strong>مجاناً لمدة 10 أيام</strong>,
+                            مع دعم فني وتعليمي كامل.
+                            <span class="together-line">لن نتركك وحدك.</span>
+                        </div>
+                        <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-trial-anim">
+                            <i class="fas fa-rocket"></i> ابدأ التجربة المجانية
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- نافذة منبثقة لبيانات الدخول التجريبية -->
+        <div class="modal fade" id="demoCredentialsModal" tabindex="-1" aria-labelledby="demoCredentialsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content demo-modal" dir="rtl">
+                    <div class="modal-header demo-modal-header">
+                        <h5 class="modal-title" id="demoCredentialsModalLabel">
+                            <i class="fas fa-key"></i> بيانات الدخول التجريبية
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body demo-modal-body">
+                        <p>
+                            استخدم البيانات التالية لتسجيل الدخول إلى المعاينة الحيّة.
+                            المعاينة <strong>للعرض فقط</strong> — لا يمكن التعديل أو الحذف.
+                        </p>
+                        <div class="demo-cred-box">
+                            <div class="demo-cred-row">
+                                <strong>اسم المستخدم:</strong>
+                                <code>view</code>
+                            </div>
+                            <div class="demo-cred-row">
+                                <strong>كلمة المرور:</strong>
+                                <code>pppp-pppp-pppp</code>
+                            </div>
+                        </div>
+                        <p class="demo-cred-note">
+                            <i class="fas fa-shield-halved"></i>
+                            لأسباب أمنية، قد يتم تغيير بيانات الدخول التجريبية من وقت لآخر.
+                        </p>
+                    </div>
+                    <div class="modal-footer demo-modal-footer">
+                        <a href="{% url 'accounts:login' %}" class="landing-btn landing-btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> الانتقال لصفحة الدخول
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- شريط الإحصائيات (جديد) -->
+        <!-- ⚠️ عدّل الأرقام أدناه بما يطابق بياناتك الحقيقية -->
+        <!-- ============================================ -->
+        <section class="stats-section" id="stats">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item fade-up">
+                        <i class="fas fa-users"></i>
+                        <span class="stat-num"><span class="counter" data-count="500">0</span>+</span>
+                        <span class="stat-label">عميل يثق بنا</span>
+                    </div>
+                    <div class="stat-item fade-up fade-delay-1">
+                        <i class="fas fa-file-invoice"></i>
+                        <span class="stat-num"><span class="counter" data-count="1.2" data-decimals="1">0</span>M+</span>
+                        <span class="stat-label">فاتورة تمت معالجتها</span>
+                    </div>
+                    <div class="stat-item fade-up fade-delay-2">
+                        <i class="fas fa-server"></i>
+                        <span class="stat-num"><span class="counter" data-count="99.9" data-decimals="1">0</span>%</span>
+                        <span class="stat-label">جهوزية النظام</span>
+                    </div>
+                    <div class="stat-item fade-up fade-delay-3">
+                        <i class="fas fa-headset"></i>
+                        <span class="stat-num">24/7</span>
+                        <span class="stat-label">دعم فني متواصل</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- قسم المميزات -->
         <section class="features-section" id="features">
             <div class="container">
-                <h2 class="section-title fade-up">لماذا تختار نظام BalanceIQ؟</h2>
+                <div class="section-head fade-up">
+                    <span class="section-eyebrow"><i class="fas fa-wand-magic-sparkles"></i> لماذا نحن؟</span>
+                    <h2 class="section-title">لماذا تختار نظام <span class="grad-text">BalanceIQ</span>؟</h2>
+                    <p class="section-sub">كل ما تحتاجه لإدارة أعمالك في مكان واحد — بسرعة وأمان وسهولة.</p>
+                </div>
                 <div class="row g-4">
                     <div class="col-lg-4 col-md-6 fade-up">
                         <div class="feature-card">
                             <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                            <!-- ✅ إصلاح: h3 بدلاً من h2 للتصحيح الهرمي (h1 ثم h2 للأقسام ثم h3 للبطاقات) -->
                             <h3 class="h5">سرعة في الأداء</h3>
                             <p>واجهة عمل خفيفة وسريعة جداً لا تحتاج إلى أجهزة حديثة، مما يوفر الوقت والجهد للموظفين.</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-1">
                         <div class="feature-card">
                             <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
                             <h3 class="h5">حماية وأمان عالي</h3>
                             <p>نظام حماية متقدم لبياناتك مع إمكانية عمل نسخ احتياطية تلقائية لحظية لضمان عدم فقدان أي معلومة.</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-2">
                         <div class="feature-card">
                             <div class="feature-icon"><i class="fas fa-barcode"></i></div>
                             <h3 class="h5">إدارة باركود ذكية</h3>
@@ -414,14 +1274,14 @@
                             <p>لوحة تحكم متكاملة تعرض لك الأرباح، الخسائر، والحركة التشغيلية بشكل رسوم بيائية واضحة.</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-1">
                         <div class="feature-card">
                             <div class="feature-icon"><i class="fas fa-users-gear"></i></div>
                             <h3 class="h5">صلاحيات متعددة</h3>
                             <p>تحكم كامل في صلاحيات المستخدمين (محاسب، مدير، بائع)، لضمان تنظيم العمل داخل شركتك.</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-2">
                         <div class="feature-card">
                             <div class="feature-icon"><i class="fas fa-headset"></i></div>
                             <h3 class="h5">دعم فني متواصل</h3>
@@ -433,13 +1293,20 @@
         </section>
 
         <!-- قسم آراء العملاء -->
-        <section class="testimonials-section">
+        <section class="testimonials-section" id="testimonials">
             <div class="container">
-                <h2 class="section-title fade-up">ماذا يقول عملاؤنا عنا؟</h2>
+                <div class="section-head fade-up">
+                    <span class="section-eyebrow"><i class="fas fa-comments"></i> شهادات حقيقية</span>
+                    <h2 class="section-title">ماذا يقول <span class="grad-text">عملاؤنا</span> عنا؟</h2>
+                    <p class="section-sub">تجارب واقعية لعملاء يعتمدون على BalanceIQ في أعمالهم اليومية.</p>
+                </div>
                 <div class="row g-4">
                     <div class="col-lg-4 col-md-6 fade-up">
                         <div class="testimonial-card">
                             <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <div class="testimonial-stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
                             <p class="testimonial-text">"نظام BalanceIQ غير طريقة إدارتنا للمخزون بالكامل. سرعته في تسجيل الفواتير وفر علينا ساعات من العمل اليومي."</p>
                             <div class="testimonial-author">
                                 <div class="author-avatar">أ.م</div>
@@ -447,9 +1314,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-1">
                         <div class="testimonial-card">
                             <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <div class="testimonial-stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
                             <p class="testimonial-text">"تصميم النظام أنيق وسهل الاستخدام جداً، حتى الموظفون غير الملمين بالتكنولوجيا استطاعوا التعامل معه خلال دقائق."</p>
                             <div class="testimonial-author">
                                 <div class="author-avatar">س.ع</div>
@@ -457,9 +1327,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-12 fade-up">
+                    <div class="col-lg-4 col-md-12 fade-up fade-delay-2">
                         <div class="testimonial-card">
                             <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
+                            <div class="testimonial-stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
                             <p class="testimonial-text">"الدعم الفني ممتاز وأسرع من توقعاتي. أي طلب تعديل يتم الاستجابة له بسرعة واحترافية عالية. أنصح به بشدة."</p>
                             <div class="testimonial-author">
                                 <div class="author-avatar">خ.ف</div>
@@ -471,13 +1344,15 @@
             </div>
         </section>
 
-        <!-- ✅ إضافة: قسم الأسعار -->
+        <!-- قسم الأسعار -->
         <section class="pricing-section" id="pricing">
             <div class="container">
-                <h2 class="section-title fade-up">باقات أسعار ...  Black Friday  </h2>
-                <!-- ⚠️ ملاحظة: الأسعار والمزايا أدناه أمثلة توضيحية — عدّلها حسب خطتك الفعلية -->
+                <div class="section-head fade-up">
+                    <span class="bf-badge"><i class="fas fa-tags"></i> باقات أسعار — Black Friday</span>
+                    <h2 class="section-title">أسعار تناسب <span class="grad-text">كل مرحلة من رحلتك</span></h2>
+                    <p class="section-sub">ابدأ صغيراً وتوسّع بحرية — بدون بطاقة ائتمانية.</p>
+                </div>
                 <div class="row g-4 justify-content-center">
-                    <!-- الباقة الأساسية -->
                     <div class="col-lg-4 col-md-6 fade-up">
                         <div class="pricing-card">
                             <div class="pricing-header">
@@ -499,8 +1374,7 @@
                             <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-ghost-dark pricing-btn">ابدأ الآن</a>
                         </div>
                     </div>
-                    <!-- الباقة الاحترافية (الأكثر اختياراً) -->
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-1">
                         <div class="pricing-card featured">
                             <div class="pricing-badge">الأكثر اختياراً</div>
                             <div class="pricing-header">
@@ -522,8 +1396,7 @@
                             <a href="{% url 'trials:request_trial' %}" class="landing-btn landing-btn-primary pricing-btn">ابدأ الآن</a>
                         </div>
                     </div>
-                    <!-- الباقة المؤسسية -->
-                    <div class="col-lg-4 col-md-6 fade-up">
+                    <div class="col-lg-4 col-md-6 fade-up fade-delay-2">
                         <div class="pricing-card">
                             <div class="pricing-header">
                                 <h3>الباقة المؤسسية</h3>
@@ -544,16 +1417,17 @@
                         </div>
                     </div>
                 </div>
-                <p class="pricing-note fade-up"><i class="fas fa-shield-halved"></i> جميع الباقات تشمل نسخة تجريبية مجانية — بدون الحاجة لبطاقة ائتمانية.</p>
+                <div class="text-center">
+                    <p class="pricing-note fade-up"><i class="fas fa-shield-halved"></i> جميع الباقات تشمل نسخة تجريبية مجانية — بدون الحاجة لبطاقة ائتمانية.</p>
+                </div>
             </div>
         </section>
 
         <!-- قسم دعوة للعمل -->
-        <section class="final-cta-section">
+        <section class="final-cta-section" id="cta">
             <div class="container">
                 <h2 class="fade-up">جاهز لتطوير أعمالك؟</h2>
                 <p class="fade-up">انضم لمئات الشركات التي وثقت بنظام BalanceIQ وابدأ رحلتك الآن مجاناً.</p>
-                <!-- ⚠️ تنبيه: هذا الزر يشير إلى accounts:trial_request بينما زر النافبار يشير إلى trials:request_trial — يُنصح بتوحيد المسارين -->
                 <a href="{% url 'accounts:trial_request' %}" class="landing-btn landing-btn-trial-anim btn-final fade-up">
                     <i class="fas fa-rocket"></i> ابدأ تجربتك المجانية الآن
                 </a>
@@ -564,39 +1438,189 @@
     <!-- الفوتر -->
     <footer class="site-footer">
         <div class="container">
-            <!-- ✅ إصلاح: السنة ديناميكية تلقائياً عبر وسم Django بدلاً من 2024 الثابتة -->
-            <p>جميع الحقوق محفوظة &copy; {% now "Y" %} BalanceIQ | تصميم وتطوير بـ <i class="fas fa-heart" style="color:var(--aqua-3);"></i></p>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <a href="/" class="footer-brand">
+                        <i class="fas fa-scale-balanced"></i>
+                        <span>BalanceIQ</span>
+                    </a>
+                    <p class="footer-desc">
+                        نظام محاسبة ومتجر إلكتروني متكامل لإدارة المبيعات والمخزون والفواتير — بسرعة وأمان وسهولة.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="فيسبوك" title="فيسبوك"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="تويتر" title="تويتر"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="إنستغرام" title="إنستغرام"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="لينكدإن" title="لينكدإن"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="واتساب" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h4 class="footer-title">المنتج</h4>
+                    <ul class="footer-links">
+                        <li><a href="#features"><i class="fas fa-chevron-left"></i> المميزات</a></li>
+                        <li><a href="#pricing"><i class="fas fa-chevron-left"></i> الأسعار</a></li>
+                        <li><a href="#live-demo"><i class="fas fa-chevron-left"></i> المعاينة الحيّة</a></li>
+                        <li><a href="#stats"><i class="fas fa-chevron-left"></i> لماذا نحن</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h4 class="footer-title">الحساب</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'accounts:login' %}"><i class="fas fa-chevron-left"></i> تسجيل الدخول</a></li>
+                        <li><a href="{% url 'accounts:register' %}"><i class="fas fa-chevron-left"></i> إنشاء حساب جديد</a></li>
+                        <li><a href="{% url 'trials:request_trial' %}"><i class="fas fa-chevron-left"></i> طلب تجربة مجانية</a></li>
+                        <li>
+                            <button type="button" data-bs-toggle="modal" data-bs-target="#demoCredentialsModal">
+                                <i class="fas fa-chevron-left"></i> بيانات الدخول التجريبية
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h4 class="footer-title">ابدأ الآن</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'accounts:trial_request' %}"><i class="fas fa-rocket"></i> ابدأ تجربتك المجانية</a></li>
+                    </ul>
+                    <p class="footer-desc" style="max-width:100%;">
+                        جرّب BalanceIQ مجاناً لمدة 10 أيام مع دعم فني وتعليمي كامل — دون بطاقة ائتمانية.
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>جميع الحقوق محفوظة &copy; {% now "Y" %} <bdi>BalanceIQ</bdi> | تصميم وتطوير بـ <i class="fas fa-heart"></i></p>
+            </div>
         </div>
     </footer>
 
+    <!-- زر العودة للأعلى -->
+    <button class="back-to-top" id="backToTop" aria-label="العودة للأعلى" title="العودة للأعلى">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- أنماط النافذة المنبثقة -->
+    <style>
+        .demo-modal {
+            border-radius: var(--r-lg);
+            border: none;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        .demo-modal-header {
+            border-bottom: 1px solid var(--aq-100);
+            padding: 1.2rem 1.5rem;
+            background: linear-gradient(180deg, var(--aq-50), var(--white));
+        }
+        .demo-modal-header .modal-title { color: var(--ink); font-weight: 800; font-size: 1.1rem; }
+        .demo-modal-header .modal-title i { color: var(--aq-500); margin-left: 6px; }
+        .demo-modal-body { padding: 1.5rem; }
+        .demo-modal-body > p { color: var(--slate); margin-bottom: 1rem; line-height: 1.9; font-size: 0.95rem; }
+        .demo-cred-box {
+            background: var(--aq-100);
+            border: 1px solid var(--aq-200);
+            border-radius: var(--r-md);
+            padding: 1.1rem 1.3rem;
+            font-size: 1rem;
+        }
+        .demo-cred-row { margin-bottom: 0.55rem; }
+        .demo-cred-row:last-child { margin-bottom: 0; }
+        .demo-cred-row strong { color: var(--ink); }
+        .demo-cred-row code {
+            background: var(--white);
+            padding: 3px 10px;
+            border-radius: 6px;
+            color: var(--aq-600);
+            border: 1px solid var(--aq-200);
+            font-size: 0.95rem;
+            direction: ltr;
+            display: inline-block;
+        }
+        .demo-cred-note {
+            font-size: 0.8rem !important;
+            color: var(--muted) !important;
+            margin-top: 1rem !important;
+            margin-bottom: 0 !important;
+        }
+        .demo-cred-note i { color: var(--aq-400); }
+        .demo-modal-footer {
+            border-top: 1px solid var(--aq-100);
+            padding: 1rem 1.5rem;
+            background: var(--aq-50);
+        }
+    </style>
+
     <!-- أكواد الجافاسكريبت -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script nonce="{{ csp_nonce }}">
         // 1. التمرير السلس لأسفل
         document.getElementById('scrollDownBtn').addEventListener('click', function() {
             document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
         });
 
-        // 2. تأثير الشريط العلوي عند التمرير
+        // 2. تأثير الشريط العلوي عند التمرير + زر العودة للأعلى
         const landingNav = document.getElementById('landingNav');
+        const backToTop = document.getElementById('backToTop');
         window.addEventListener('scroll', function() {
-            if (window.scrollY > 50) { 
-                landingNav.classList.add('scrolled'); 
-            } else { 
-                landingNav.classList.remove('scrolled'); 
+            if (window.scrollY > 50) {
+                landingNav.classList.add('scrolled');
+            } else {
+                landingNav.classList.remove('scrolled');
             }
+            if (window.scrollY > 600) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        }, { passive: true });
+
+        backToTop.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         // 3. حركات الظهور عند التمرير
         const fadeElements = document.querySelectorAll('.fade-up');
         const observer = new IntersectionObserver(function(entries, observer) {
             entries.forEach(function(entry) {
-                if (entry.isIntersecting) { 
-                    entry.target.classList.add('visible'); 
-                    observer.unobserve(entry.target); 
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
                 }
             });
         }, { threshold: 0.1 });
         fadeElements.forEach(function(el) { observer.observe(el); });
+
+        // 3-مكرر. عدّادات الإحصائيات المتحركة
+        (function() {
+            const counters = document.querySelectorAll('.counter');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function animateCounter(el) {
+                const target = parseFloat(el.dataset.count);
+                const decimals = parseInt(el.dataset.decimals || '0', 10);
+                if (reduceMotion) { el.textContent = target.toFixed(decimals); return; }
+                const duration = 1800;
+                const start = performance.now();
+                function tick(now) {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3); /* easeOutCubic */
+                    const value = target * eased;
+                    el.textContent = value.toFixed(decimals);
+                    if (progress < 1) requestAnimationFrame(tick);
+                    else el.textContent = target.toFixed(decimals);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            const counterObserver = new IntersectionObserver(function(entries, obs) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.4 });
+            counters.forEach(function(el) { counterObserver.observe(el); });
+        })();
 
         // 4. كود السلايدر
         const slides = document.querySelectorAll('.slide');
@@ -605,7 +1629,7 @@
         const dotsContainer = document.getElementById('dotsContainer');
         const progressBar = document.getElementById('progressBar');
         const slider = document.getElementById('heroSlider');
-        
+
         let currentIndex = 0, slideInterval = null, progressInterval = null, progressWidth = 0;
         const autoPlayDelay = 6000;
 
@@ -619,28 +1643,26 @@
         const dots = document.querySelectorAll('.dot');
 
         function goToSlide(index) {
-            slides[currentIndex].classList.remove('active'); 
+            slides[currentIndex].classList.remove('active');
             dots[currentIndex].classList.remove('active');
             currentIndex = index;
-            slides[currentIndex].classList.add('active'); 
+            slides[currentIndex].classList.add('active');
             dots[currentIndex].classList.add('active');
-            // ✅ إصلاح: إعادة ضبط مؤقت التشغيل التلقائي أيضاً وليس شريط التقدم فقط،
-            // حتى لا تنتقل الشريحة قبل موعدها بعد النقر اليدوي (أسهم/نقاط/لمس/لوحة مفاتيح)
             resetAutoPlay();
             resetProgress();
         }
 
-        nextBtn.addEventListener('click', function() { 
-            goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1); 
+        nextBtn.addEventListener('click', function() {
+            goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1);
         });
-        prevBtn.addEventListener('click', function() { 
-            goToSlide((currentIndex === 0) ? slides.length - 1 : currentIndex - 1); 
+        prevBtn.addEventListener('click', function() {
+            goToSlide((currentIndex === 0) ? slides.length - 1 : currentIndex - 1);
         });
 
-        function startAutoPlay() { 
-            slideInterval = setInterval(function() { 
-                goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1); 
-            }, autoPlayDelay); 
+        function startAutoPlay() {
+            slideInterval = setInterval(function() {
+                goToSlide((currentIndex === slides.length - 1) ? 0 : currentIndex + 1);
+            }, autoPlayDelay);
         }
 
         function stopAutoPlay() {
@@ -648,60 +1670,54 @@
             clearInterval(progressInterval);
         }
 
-        // ✅ إصلاح: إعادة ضبط التشغيل التلقائي مع احترام حالة التحويم
-        // (إذا كانت الفأرة فوق السلايدر يبقى متوقفاً كما في سلوك التحويم الأصلي)
-        function resetAutoPlay() { 
+        function resetAutoPlay() {
             stopAutoPlay();
             if (slider.matches(':hover')) return;
-            startAutoPlay(); 
+            startAutoPlay();
         }
 
         function startProgress() {
-            progressWidth = 0; 
+            progressWidth = 0;
             progressBar.style.width = '0%';
             const increment = 100 / (autoPlayDelay / 50);
-            progressInterval = setInterval(function() { 
-                progressWidth += increment; 
-                progressBar.style.width = progressWidth + '%'; 
-                if (progressWidth >= 100) progressWidth = 0; 
+            progressInterval = setInterval(function() {
+                progressWidth += increment;
+                progressBar.style.width = progressWidth + '%';
+                if (progressWidth >= 100) progressWidth = 0;
             }, 50);
         }
-        
-        function resetProgress() { 
-            clearInterval(progressInterval); 
-            progressWidth = 0; 
-            progressBar.style.width = '0%'; 
-            if (slider.matches(':hover')) return; 
-            startProgress(); 
+
+        function resetProgress() {
+            clearInterval(progressInterval);
+            progressWidth = 0;
+            progressBar.style.width = '0%';
+            if (slider.matches(':hover')) return;
+            startProgress();
         }
 
-        // إيقاف مؤقت عند التحويم بالفأرة
         slider.addEventListener('mouseenter', stopAutoPlay);
-        slider.addEventListener('mouseleave', function() { 
-            resetAutoPlay(); 
-            startProgress(); 
+        slider.addEventListener('mouseleave', function() {
+            resetAutoPlay();
+            startProgress();
         });
 
-        // دعم لوحة المفاتيح
-        document.addEventListener('keydown', function(e) { 
-            if (e.key === 'ArrowLeft') nextBtn.click(); 
-            if (e.key === 'ArrowRight') prevBtn.click(); 
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') nextBtn.click();
+            if (e.key === 'ArrowRight') prevBtn.click();
         });
 
-        // دعم السحب على الشاشات اللمسية
         let touchStartX = 0;
-        slider.addEventListener('touchstart', function(e) { 
-            touchStartX = e.changedTouches[0].screenX; 
-        }, { passive: true });
-        
-        slider.addEventListener('touchend', function(e) { 
-            let touchEndX = e.changedTouches[0].screenX; 
-            if (touchStartX - touchEndX > 50) nextBtn.click(); 
-            if (touchEndX - touchStartX > 50) prevBtn.click(); 
+        slider.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
         }, { passive: true });
 
-        // تشغيل السلايدر
-        startAutoPlay(); 
+        slider.addEventListener('touchend', function(e) {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) nextBtn.click();
+            if (touchEndX - touchStartX > 50) prevBtn.click();
+        }, { passive: true });
+
+        startAutoPlay();
         startProgress();
     </script>
 </body>

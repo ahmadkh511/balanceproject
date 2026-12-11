@@ -5348,7 +5348,7 @@ def get_email_settings():
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_statement_report', raise_exception=True)
 def statement_report_view(request):
     context = {}
     statement_data = []
@@ -5528,7 +5528,7 @@ def statement_report_view(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_barcode_statement', raise_exception=True)
 def barcode_statement_view(request):
     context = {}
     movements = []
@@ -5644,7 +5644,7 @@ def barcode_statement_view(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_unpaid_sales_report', raise_exception=True)
 def unpaid_sales_report(request):
     """تقرير فواتير المبيعات غير المدفوعة بالكامل (متابعة الديون)"""
     invoices = Sale.objects.filter(
@@ -5693,7 +5693,7 @@ def unpaid_sales_report(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_dead_stock_report', raise_exception=True)
 def dead_stock_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
     # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير
@@ -5750,7 +5750,7 @@ def dead_stock_report(request):
 #======================================
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_profit_report', raise_exception=True)
 def profit_report_view(request):
     """تقرير الأرباح والخسائر - مصحح محاسبياً وزمنياً"""
     start_date_str = request.GET.get('start_date')
@@ -5873,7 +5873,7 @@ def profit_report_view(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_sales_by_customer_report', raise_exception=True)
 def sales_by_customer_report(request):
     """تقرير يوضح إجمالي مبيعات كل عميل وعدد الفواتير"""
     search_query = request.GET.get('q', '')
@@ -5919,7 +5919,7 @@ def sales_by_customer_report(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_purchases_by_supplier_report', raise_exception=True)
 def purchases_by_supplier_report(request):
     """تقرير يوضح إجمالي مشتريات كل مورد وعدد الفواتير"""
     search_query = request.GET.get('q', '')
@@ -6001,7 +6001,7 @@ def purchases_by_supplier_report(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_daily_sales_summary', raise_exception=True)
 def daily_sales_summary_report(request):
     
     """ملخص مبيعات يومي"""
@@ -6069,7 +6069,7 @@ def daily_sales_summary_report(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_unpaid_invoices_report', raise_exception=True)
 def unpaid_invoices_report(request):
     """تقرير الفواتير غير المسددة - يعرض الفواتير والمرتجعات كسطور منفصلة"""
     
@@ -6389,7 +6389,7 @@ def unpaid_invoices_report(request):
 
 
 @login_required
-@permission_required('invoice.view_report', raise_exception=True)
+@permission_required('invoice.view_dead_stock_report', raise_exception=True)
 def dead_stocks_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
     # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير

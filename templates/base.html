@@ -7,12 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}نظام إدارة الفواتير{% endblock %}</title>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230097a7'/%3E%3Cstop offset='1' stop-color='%23006064'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
-
     <!-- ===== PWA + Web Push ===== -->
     <link rel="manifest" href="{% url 'chat:manifest' %}">
     <link rel="apple-touch-icon" href="{% url 'chat:icon_png' 180 %}">
     <meta name="theme-color" content="#0097a7">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230097a7'/%3E%3Cstop offset='1' stop-color='%23006064'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -684,20 +684,38 @@
                         </li>
                         {% endif %}
 
-                        {# ============ التقارير ============ #}
-                        {% if user.is_superuser %}
+                        {# ============ التقارير — محدث بالصلاحيات ============ #}
+                        {% if perms.invoice.view_profit_report or perms.invoice.view_daily_sales_summary or perms.invoice.view_sales_by_customer_report or perms.invoice.view_purchases_by_supplier_report or perms.invoice.view_unpaid_invoices_report or perms.invoice.view_unpaid_sales_report or perms.invoice.view_dead_stock_report or perms.invoice.view_barcode_statement or perms.invoice.view_statement_report %}
                         <li class="has-submenu {% if 'report' in current_url_name %}active{% endif %}">
                             <a href="#"><i class="fas fa-chart-bar nav-icon"></i>التقارير</a>
                             <ul class="menu-submenu wide-grid">
+                                {% if perms.invoice.view_profit_report %}
                                 <li class="{% if current_url_name == 'profit_report' %}sub-active{% endif %}"><a href="{% url 'invoice:profit_report' %}"><i class="fas fa-chart-line"></i>تقرير الأرباح</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_daily_sales_summary %}
                                 <li class="{% if current_url_name == 'daily_sales_summary' %}sub-active{% endif %}"><a href="{% url 'invoice:daily_sales_summary' %}"><i class="fas fa-calendar-day"></i>ملخص المبيعات اليومي</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_sales_by_customer_report %}
                                 <li class="{% if current_url_name == 'sales_by_customer_report' %}sub-active{% endif %}"><a href="{% url 'invoice:sales_by_customer_report' %}"><i class="fas fa-users"></i>مبيعات العملاء</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_purchases_by_supplier_report %}
                                 <li class="{% if current_url_name == 'purchases_by_supplier_report' %}sub-active{% endif %}"><a href="{% url 'invoice:purchases_by_supplier_report' %}"><i class="fas fa-truck"></i> المشتريات وأرصدة الموردين</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_unpaid_invoices_report %}
                                 <li class="{% if current_url_name == 'unpaid_invoices_report' %}sub-active{% endif %}"><a href="{% url 'invoice:unpaid_invoices_report' %}"><i class="fas fa-file-invoice-dollar"></i>فواتير غير مسددة</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_unpaid_sales_report %}
                                 <li class="{% if current_url_name == 'unpaid_sales_report' %}sub-active{% endif %}"><a href="{% url 'invoice:unpaid_sales_report' %}"><i class="fas fa-exclamation-triangle"></i>الديون المتراكمة</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_dead_stock_report %}
                                 <li class="{% if current_url_name == 'dead_stock_report' %}sub-active{% endif %}"><a href="{% url 'invoice:dead_stock_report' %}"><i class="fas fa-box-open"></i>منتجات راكدة</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_barcode_statement %}
                                 <li class="{% if current_url_name == 'barcode_statement' %}sub-active{% endif %}"><a href="{% url 'invoice:barcode_statement' %}"><i class="fas fa-barcode"></i>حركة الباركود</a></li>
+                                {% endif %}
+                                {% if perms.invoice.view_statement_report %}
                                 <li class="{% if current_url_name == 'statement_report' %}sub-active{% endif %}"><a href="{% url 'invoice:statement_report' %}"><i class="fas fa-file-alt"></i>كشف حساب</a></li>
+                                {% endif %}
                             </ul>
                         </li>
                         {% endif %}
@@ -921,22 +939,41 @@
             </li>
             {% endif %}
 
-            {% if user.is_superuser %}
+            {# ============ التقارير في الشريط الجانبي — محدث بالصلاحيات ============ #}
+            {% if perms.invoice.view_profit_report or perms.invoice.view_daily_sales_summary or perms.invoice.view_sales_by_customer_report or perms.invoice.view_purchases_by_supplier_report or perms.invoice.view_unpaid_invoices_report or perms.invoice.view_unpaid_sales_report or perms.invoice.view_dead_stock_report or perms.invoice.view_barcode_statement or perms.invoice.view_statement_report %}
             <li class="sidebar-item has-dropdown {% if 'report' in current_url_name %}active{% endif %}">
                 <a href="#" class="sidebar-link">
                     <i class="fas fa-chart-bar sidebar-icon"></i><span class="sidebar-text">التقارير</span>
                     <i class="fas fa-chevron-left sidebar-arrow"></i>
                 </a>
                 <ul class="sidebar-dropdown">
+                    {% if perms.invoice.view_profit_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:profit_report' %}" class="sidebar-link"><i class="fas fa-chart-line sidebar-icon"></i><span class="sidebar-text">تقرير الأرباح</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_daily_sales_summary %}
                     <li class="sidebar-item"><a href="{% url 'invoice:daily_sales_summary' %}" class="sidebar-link"><i class="fas fa-calendar-day sidebar-icon"></i><span class="sidebar-text">ملخص المبيعات اليومي</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_sales_by_customer_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:sales_by_customer_report' %}" class="sidebar-link"><i class="fas fa-users sidebar-icon"></i><span class="sidebar-text">مبيعات العملاء</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_purchases_by_supplier_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:purchases_by_supplier_report' %}" class="sidebar-link"><i class="fas fa-truck sidebar-icon"></i><span class="sidebar-text">مشتريات الموردين</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_unpaid_invoices_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:unpaid_invoices_report' %}" class="sidebar-link"><i class="fas fa-file-invoice-dollar sidebar-icon"></i><span class="sidebar-text">فواتير غير مسددة</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_unpaid_sales_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:unpaid_sales_report' %}" class="sidebar-link"><i class="fas fa-exclamation-triangle sidebar-icon"></i><span class="sidebar-text">الديون المتراكمة</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_dead_stock_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:dead_stock_report' %}" class="sidebar-link"><i class="fas fa-box-open sidebar-icon"></i><span class="sidebar-text">منتجات راكدة</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_barcode_statement %}
                     <li class="sidebar-item"><a href="{% url 'invoice:barcode_statement' %}" class="sidebar-link"><i class="fas fa-barcode sidebar-icon"></i><span class="sidebar-text">حركة الباركود</span></a></li>
+                    {% endif %}
+                    {% if perms.invoice.view_statement_report %}
                     <li class="sidebar-item"><a href="{% url 'invoice:statement_report' %}" class="sidebar-link"><i class="fas fa-file-alt sidebar-icon"></i><span class="sidebar-text">كشف حساب</span></a></li>
+                    {% endif %}
                 </ul>
             </li>
             {% endif %}
@@ -1379,7 +1416,7 @@
                 function refreshUnread() {
                     fetch(unreadUrl, { credentials: 'same-origin' })
                         .then(function(r) { return r.json(); })
-                        .then(function(data) { applyUnreadCount(data.unread || 0); })
+                        .then(function(data) { applyUnreadCount(data.count || 0); })
                         .catch(function() {});
                 }
                 setInterval(refreshUnread, 20000);
@@ -1387,6 +1424,9 @@
 
         });
     </script>
+
+    <!-- ✅ Bootstrap 5 JS — مطلوب لعمل المودالات والقوائم المنسدلة -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     {% block extra_js %}{% endblock %}
 </body>

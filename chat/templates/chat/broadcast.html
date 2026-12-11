@@ -296,7 +296,7 @@
     <!-- ===== Header ===== -->
     <div class="page-header-card">
         <h1><i class="fas fa-bullhorn"></i> إرسال رسالة جماعية</h1>
-        <a href="{% url 'staff_inbox' %}" class="header-btn header-btn-secondary">
+        <a href="{% url 'chat:staff_inbox' %}" class="header-btn header-btn-secondary">
             <i class="fas fa-arrow-right"></i> العودة للأرشيف
         </a>
     </div>
@@ -367,7 +367,7 @@
                 <button type="submit" class="btn btn-primary-print" id="submit-btn">
                     <i class="fas fa-paper-plane"></i> إرسال الرسالة
                 </button>
-                <a href="{% url 'staff_inbox' %}" class="btn btn-secondary-print">
+                <a href="{% url 'chat:staff_inbox' %}" class="btn btn-secondary-print">
                     <i class="fas fa-times"></i> إلغاء
                 </a>
             </div>

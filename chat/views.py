@@ -22,9 +22,7 @@ User = get_user_model()
 
 
 # ============================================================
-# Web Push — استيرادات اختيارية آمنة:
-# إن لم تكن الحزمة أو المفاتيح مثبتة بعد يعمل الموقع كالمعتاد
-# وتتعطل وظيفة الدفع بصمت دون أي كسر
+# Web Push — استيرادات اختيارية آمنة
 # ============================================================
 try:
     from pywebpush import webpush, WebPushException
@@ -47,16 +45,13 @@ PUSH_CLAIMS_SUB = 'mailto:admin@balanceiqsoft.com'
 
 
 # ============================================================
-# مساعد السياق: يضمن وصول csp_nonce لكل قالب دون إخلال
-# + مفتاح VAPID العام لكل قالب يحتاجه زر تفعيل التنبيهات
+# مساعد السياق
 # ============================================================
 def _ctx(request, **data):
     nonce = getattr(request, 'csp_nonce', None)
     if nonce:
         data['csp_nonce'] = nonce
     data.setdefault('vapid_public_key', VAPID_PUBLIC_KEY)
-    # ★ إصلاح max_size — تمرير الحد الأقصى لحجم المرفقات لكل القوالب
-    # (كان غائباً فيصبح MAX_SIZE في room.html = NaN ويتعطل فحص الحجم في المتصفح)
     data.setdefault('max_size', settings.CHAT_MAX_FILE_SIZE)
     return data
 
@@ -91,11 +86,7 @@ def _validate_attachment(file):
 
 def _can_access(conversation, user):
     """
-    صلاحيات الوصول — نموذج مالك القناة (Model B):
-    - السوبر يوزر: يصل إلى كل المحادثات (إشراف).
-    - العميل: يصل لمحادثته فقط (قناة customer التي هو طرفها).
-    - الموظف: يصل لقنوات العملاء التي يملكها فقط،
-      وللمحادثات الداخلية التي يكون طرفاً فيها.
+    صلاحيات الوصول — نموذج مالك القناة (Model B).
     """
     if user.is_superuser:
         return True
@@ -107,7 +98,6 @@ def _can_access(conversation, user):
             return True
         return False
 
-    # محادثة داخلية: للطرفين فقط
     return (conversation.initiator_id == user.id
             or conversation.customer_id == user.id)
 
@@ -127,11 +117,10 @@ def _serialize_message(msg):
 
 
 # ============================================================
-# أدوات Web Push — إشعارات تعمل حتى والمتصفح/التطبيق مغلق
+# أدوات Web Push
 # ============================================================
 
 def _push_preview(message):
-    """نص مختصر للإشعار: المحتوى أو وصف المرفق."""
     if message.content:
         return message.content[:180]
     if message.attachment_type == 'image':
@@ -142,12 +131,11 @@ def _push_preview(message):
 
 
 def _push_target_url(conversation, recipient_id):
-    """الرابط الذي يفتحه الإشعار عند النقر حسب هوية المستلم."""
     if conversation.kind == 'internal':
-        return reverse('staff_chat', args=[conversation.id])
+        return reverse('chat:staff_chat', args=[conversation.id])
     if recipient_id == conversation.customer_id:
-        return reverse('chat_room')
-    return reverse('staff_chat', args=[conversation.id])
+        return reverse('chat:chat_room')
+    return reverse('chat:staff_chat', args=[conversation.id])
 
 
 def _push_payload(conversation, message, recipient_id):
@@ -156,14 +144,12 @@ def _push_payload(conversation, message, recipient_id):
         'title': 'رسالة جديدة من ' + sender_name,
         'body': _push_preview(message),
         'url': _push_target_url(conversation, recipient_id),
-        # ★ تحويل رابط يدوي إلى reverse — يظل مربوطاً باسم المسار
-        'icon': reverse('icon_png', args=[192]),
+        'icon': reverse('chat:icon_png', args=[192]),
         'tag': 'bq-conv-' + str(conversation.id),
     }, ensure_ascii=False)
 
 
 def _push_recipient_ids(conversation, sender_id):
-    """معرفات المستلمين المستحقين للإشعار (الطرف الآخر فقط)."""
     if conversation.kind == 'internal':
         ids = {conversation.initiator_id, conversation.customer_id}
         return [i for i in ids if i and i != sender_id]
@@ -176,8 +162,6 @@ def _push_recipient_ids(conversation, sender_id):
 
 
 def _send_push_to_user(user_id, payload):
-    """يرسل إلى كل أجهزة المستخدم ويحذف الاشتراكات الميتة (404/410).
-    لا يرفع استثناءات أبداً حتى لا يؤثر على إرسال الرسالة نفسها."""
     for sub in PushSubscription.objects.filter(user_id=user_id):
         try:
             webpush(
@@ -199,7 +183,6 @@ def _send_push_to_user(user_id, payload):
 
 
 def _push_notify(conversation, message):
-    """يحاول إرسال Web Push للطرف الآخر — آمن للاستدعاء من أي مكان."""
     try:
         if webpush is None or not VAPID_PRIVATE_KEY:
             return
@@ -210,9 +193,7 @@ def _push_notify(conversation, message):
 
 
 # ============================================================
-# Service Worker — يُخدم من /chat/sw.js مع ترويسة
-# Service-Worker-Allowed: / ليصح نطاقه على كامل الموقع
-# لا يحتوي معالج fetch إطلاقاً حتى لا يتدخل في أي طلب
+# Service Worker
 # ============================================================
 SW_JS = """/* BalanceIQ Chat — Service Worker: Web Push فقط، لا يتدخل في الطلبات */
 self.addEventListener('install', function (event) {
@@ -234,7 +215,6 @@ self.addEventListener('push', function (event) {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
       var hasFocused = clientList.some(function (c) { return c.focused; });
-      // إن كانت نافذة التطبيق مركّزة الآن فالصفحة تعرض الرسالة بنفسها — لا إشعار مزدوج
       if (hasFocused) { return null; }
       return self.registration.showNotification(data.title || 'رسالة جديدة', {
         body: data.body || 'لديك رسالة جديدة',
@@ -255,12 +235,10 @@ self.addEventListener('notificationclick', function (event) {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then(function (clientList) {
-      // 1) نافذة مفتوحة على نفس الرابط؟ ركّزها
       for (var i = 0; i < clientList.length; i++) {
         var c = clientList[i];
         if (c.url && c.url.indexOf(url) !== -1 && c.focus) { return c.focus(); }
       }
-      // 2) نافذة مفتوحة للتطبيق؟ وجّهها للرابط المطلوب وركّزها
       for (var j = 0; j < clientList.length; j++) {
         var c2 = clientList[j];
         if (c2.url && c2.url.indexOf(self.location.origin) === 0) {
@@ -272,7 +250,6 @@ self.addEventListener('notificationclick', function (event) {
           if (c2.focus) { return c2.focus(); }
         }
       }
-      // 3) لا توجد نوافذ مفتوحة — افتح الرابط في نافذة جديدة
       return self.clients.openWindow(url);
     })
   );
@@ -280,7 +257,6 @@ self.addEventListener('notificationclick', function (event) {
 """
 
 
-# أيقونة SVG مطابقة لأيقونة PNG — تُخدم من /chat/icon.svg
 ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
@@ -304,11 +280,9 @@ ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 def chat_room(request, conv_id=None):
     user = request.user
 
-    # ─── 1) غير المسجل أو الموظف ليس له عمل في قناة العميل ───
     if not user.is_authenticated or user.is_staff:
         return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # ─── 2) العميل يصل إلى محادثته هو حصراً ───
     if conv_id is not None:
         conversation = Conversation.objects.filter(
             kind='customer', id=conv_id, customer=user,
@@ -321,20 +295,15 @@ def chat_room(request, conv_id=None):
                         .order_by('-id')
                         .first())
 
-    # ─── 3) الحماية الدائمة ───
     if conversation is None or not conversation.messages.exists():
         return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # ─── 4) تسجيل قراءة رسائل الإدارة ───
     MessageRead.objects.bulk_create(
         [MessageRead(user=user, message=m)
          for m in conversation.messages.exclude(sender=user)],
         ignore_conflicts=True,
     )
 
-    # ─── 5) الطرف الآخر = جهة الإدارة ───
-    # لا نمرر متغير messages إلى القالب: القالب يجلب الرسائل عبر AJAX،
-    # وتمرير هذا الاسم كان يحجب رسائل التنبيهات ويطبع بطاقات غريبة أعلى الصفحة
     peer = conversation.initiator
 
     return render(request, 'chat/room.html', _ctx(
@@ -344,12 +313,9 @@ def chat_room(request, conv_id=None):
     ))
 
 
-# ==================== صفحات الموظف/المدير — نموذج B ====================
+# ==================== صفحات الموظف/المدير ====================
 
 
-# ============================================================
-# البحث عن محادثة قائمة بين موظف ومستخدم آخر — بحث فقط، لا ينشئ شيئاً
-# ============================================================
 def _find_conversation_with(view_user, peer):
     if peer.is_staff:
         return (Conversation.objects
@@ -357,33 +323,25 @@ def _find_conversation_with(view_user, peer):
                 .filter(Q(initiator=view_user) | Q(customer=view_user))
                 .filter(Q(initiator=peer) | Q(customer=peer))
                 .first())
-    # العميل: قناة واحدة، السوبر يوزر يصل إليها أياً كان مالكها
     if view_user.is_superuser:
         return (Conversation.objects
                 .filter(kind='customer', customer=peer)
                 .first())
-    # الموظف العادي: قناته هو فقط
     return (Conversation.objects
             .filter(kind='customer', customer=peer, initiator=view_user)
             .first())
 
 
-# ============================================================
-# صندوق وارد الموظف — نموذج B
-# ============================================================
 def staff_inbox(request):
     user = request.user
     if not user.is_authenticated or not user.is_staff:
         return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # مؤشر "جديد": هل توجد رسالة لم يقرأها هذا المستخدم بعد؟
-    # (يقرأه قالب الأرشيف عبر c.has_unread لعرض شارة الرسالة الجديدة)
     unread_marker = (Message.objects
                      .filter(conversation=OuterRef('pk'))
                      .exclude(sender=user)
                      .exclude(read_by__user=user))
 
-    # المحادثات الداخلية: يراها الطرفان فقط
     internal_convs = (Conversation.objects
                       .filter(kind='internal')
                       .filter(Q(initiator=user) | Q(customer=user))
@@ -393,7 +351,6 @@ def staff_inbox(request):
                       .select_related('initiator', 'customer')
                       .order_by('-id'))
 
-    # محادثات العملاء: السوبر يوزر يرى كل القنوات، والموظف يرى قناته فقط
     if user.is_superuser:
         customer_convs = (Conversation.objects
                           .filter(kind='customer')
@@ -416,8 +373,6 @@ def staff_inbox(request):
                        .exclude(id=user.id)
                        .order_by('username'))
 
-    # إجمالي المحادثات في النظام كله — يستخدمه قالب الأرشيف في زر
-    # "حذف الكل" (يظهر للمدير الأعلى فقط) وفي نص نافذة التأكيد
     total_conversations = Conversation.objects.count() if user.is_superuser else 0
 
     return render(request, 'chat/staff_inbox.html', _ctx(
@@ -429,9 +384,6 @@ def staff_inbox(request):
     ))
 
 
-# ============================================================
-# فتح محادثة موجودة — نموذج B + رفض أمني مباشر بلا أي نقل
-# ============================================================
 def staff_chat(request, conv_id):
     user = request.user
     if not user.is_authenticated or not user.is_staff:
@@ -442,7 +394,6 @@ def staff_chat(request, conv_id):
     if conversation is None or not conversation.messages.exists():
         return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # نموذج B: مالك القناة أو السوبر يوزر فقط
     if not user.is_superuser:
         if conversation.kind == 'internal':
             party_ids = {conversation.initiator_id, conversation.customer_id}
@@ -452,7 +403,6 @@ def staff_chat(request, conv_id):
             if conversation.initiator_id != user.id:
                 return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # تحديد الطرف الآخر لعرضه في الواجهة
     if conversation.kind == 'internal':
         peer = (conversation.customer
                 if conversation.initiator_id == user.id
@@ -460,7 +410,6 @@ def staff_chat(request, conv_id):
     else:
         peer = conversation.customer
 
-    # تأشير الرسائل كمقروءة لهذا المستخدم
     unread = conversation.messages.exclude(sender=user)
     if unread.exists():
         MessageRead.objects.bulk_create(
@@ -468,8 +417,6 @@ def staff_chat(request, conv_id):
             ignore_conflicts=True,
         )
 
-    # لا نمرر متغير messages إلى القالب: القالب يجلب الرسائل عبر AJAX،
-    # وتمرير هذا الاسم كان يحجب رسائل التنبيهات ويطبع بطاقات غريبة أعلى الصفحة
     return render(request, 'chat/room.html', _ctx(
         request,
         conversation=conversation,
@@ -477,10 +424,6 @@ def staff_chat(request, conv_id):
     ))
 
 
-# ============================================================
-# زر "بدء": توجيه ذكي حسب نموذج B
-# أسماء الروابط مجردة مطابقة لملف المسارات (بدون بادئة chat:)
-# ============================================================
 def start_internal_conversation(request, user_id):
     user = request.user
     if not user.is_authenticated or not user.is_staff:
@@ -490,26 +433,22 @@ def start_internal_conversation(request, user_id):
     if peer is None:
         return render(request, 'chat/room_empty.html', _ctx(request))
 
-    # الهدف عميل؟ إن كانت له قناة قائمة: المالك أو السوبر يدخلها، وغيره صفحة آمنة
     if not peer.is_staff:
         existing = (Conversation.objects
                     .filter(kind='customer', customer=peer)
                     .first())
         if existing is not None:
             if user.is_superuser or existing.initiator_id == user.id:
-                return redirect('staff_chat', conv_id=existing.id)
+                return redirect('chat:staff_chat', conv_id=existing.id)
             return render(request, 'chat/room_empty.html', _ctx(request))
 
     conv = _find_conversation_with(user, peer)
     if conv is not None:
-        return redirect('staff_chat', conv_id=conv.id)
+        return redirect('chat:staff_chat', conv_id=conv.id)
 
-    return redirect('staff_new_chat', user_id=peer.id)
+    return redirect('chat:staff_new_chat', user_id=peer.id)
 
 
-# ============================================================
-# غرفة المسودة (محادثة جديدة لم تُنشأ بعد)
-# ============================================================
 def staff_new_chat(request, user_id):
     user = request.user
     if not user.is_authenticated or not user.is_staff:
@@ -525,15 +464,12 @@ def staff_new_chat(request, user_id):
                     .first())
         if existing is not None:
             if user.is_superuser or existing.initiator_id == user.id:
-                return redirect('staff_chat', conv_id=existing.id)
+                return redirect('chat:staff_chat', conv_id=existing.id)
             return render(request, 'chat/room_empty.html', _ctx(request))
 
     return render(request, 'chat/room.html', _ctx(request, peer=peer))
 
 
-# ============================================================
-# إنشاء المحادثة مع أول رسالة — حماية تزامنية + قاعدة المالك
-# ============================================================
 @require_POST
 def send_first_message(request, user_id):
     user = request.user
@@ -551,7 +487,6 @@ def send_first_message(request, user_id):
     kind = 'internal' if peer.is_staff else 'customer'
 
     with transaction.atomic():
-        # قفل صف الطرف الآخر: يمنع إنشاء محادثتين لنفس الزوج/العميل
         User.objects.select_for_update().get(id=peer.id)
 
         if kind == 'customer':
@@ -578,7 +513,6 @@ def send_first_message(request, user_id):
         message = Message.objects.create(
             conversation=conv, sender=user, content=content)
 
-    # إشعار فوري للطرف الآخر حتى لو كان التطبيق مغلقاً — لا يكسر الإرسال أبداً
     _push_notify(conv, message)
 
     return JsonResponse({'ok': True, 'conv_id': conv.id,
@@ -590,7 +524,6 @@ def send_first_message(request, user_id):
 
 @login_required
 def get_messages(request, conv_id):
-    """جلب الرسائل (AJAX polling) + تسجيل قراءة المستخدم الحالي"""
     conversation = get_object_or_404(Conversation, id=conv_id)
 
     if not _can_access(conversation, request.user):
@@ -619,7 +552,6 @@ def get_messages(request, conv_id):
 @require_POST
 @login_required
 def send_message(request, conv_id):
-    """إرسال رسالة نصية و/أو مرفق"""
     conversation = get_object_or_404(Conversation, id=conv_id)
 
     if not _can_access(conversation, request.user):
@@ -646,7 +578,6 @@ def send_message(request, conv_id):
         attachment_size=file.size if file else 0,
     )
 
-    # إشعار فوري للطرف الآخر حتى لو كان التطبيق مغلقاً — لا يكسر الإرسال أبداً
     _push_notify(conversation, msg)
 
     return JsonResponse(_serialize_message(msg))
@@ -655,12 +586,11 @@ def send_message(request, conv_id):
 @require_POST
 @login_required
 def delete_conversation(request, conv_id):
-    """حذف المحادثة — للمدير الأعلى فقط، مع إعادة توجيه بدل JSON"""
     if not request.user.is_superuser:
         messages.error(request, 'حذف المحادثات متاح للمدير فقط.')
-        return redirect('staff_inbox')
+        return redirect('chat:staff_inbox')
 
-    conversation = get_object_or_404(Conversation, conv_id)
+    conversation = get_object_or_404(Conversation, id=conv_id)
 
     for msg in conversation.messages.all():
         if msg.attachment:
@@ -671,31 +601,23 @@ def delete_conversation(request, conv_id):
 
     conversation.delete()
     messages.success(request, 'تم حذف المحادثة بنجاح.')
-    return redirect('staff_inbox')
+    return redirect('chat:staff_inbox')
 
 
 @require_POST
 @login_required
 def delete_all_conversations(request):
-    """
-    حذف جميع المحادثات دفعة واحدة — للمدير الأعلى فقط.
-    يحذف كل محادثات العملاء والداخلية في النظام كله مع رسائلها
-    ومرفقاتها وسجلات قراءتها، ثم يعود إلى الأرشيف برسالة تأكيد.
-    (سجل الإرسال الجماعي BroadcastLog يبقى كما هو — سجل تدقيق مستقل)
-    """
     if not request.user.is_superuser:
         messages.error(request, 'حذف المحادثات متاح للمدير فقط.')
-        return redirect('staff_inbox')
+        return redirect('chat:staff_inbox')
 
     with transaction.atomic():
         conv_count = Conversation.objects.count()
 
         if conv_count == 0:
             messages.info(request, 'لا توجد محادثات لحذفها.')
-            return redirect('staff_inbox')
+            return redirect('chat:staff_inbox')
 
-        # 1) حذف ملفات المرفقات من التخزين أولاً — قبل حذف السجلات،
-        #    وأي ملف ناقص أو محذوف يدوياً لا يوقف العملية
         for msg in Message.objects.exclude(attachment=''):
             if msg.attachment:
                 try:
@@ -703,23 +625,17 @@ def delete_all_conversations(request):
                 except Exception:
                     pass
 
-        # 2) حذف كل المحادثات — الرسائل وسجلات القراءة
-        #    تُحذف تلقائياً عبر CASCADE
         Conversation.objects.all().delete()
 
     messages.success(
         request,
         'تم حذف جميع المحادثات ({}) مع رسائلها ومرفقاتها بنجاح.'.format(
             conv_count))
-    return redirect('staff_inbox')
-
-
-# من اجل ظهور التنبيه في الهيدر عند ايقونة الجرس
+    return redirect('chat:staff_inbox')
 
 
 @login_required
 def unread_count_api(request):
-    """AJAX: يرجع عدد الرسائل غير المقروءة الحالية (لكل مستخدم على حدة)"""
     if request.user.is_superuser:
         count = Message.objects.exclude(
             sender=request.user,
@@ -759,7 +675,6 @@ def unread_count_api(request):
 
 @login_required
 def debug_conversations(request):
-    """صفحة تشخيص مؤقتة — للمدير فقط"""
     if not request.user.is_superuser:
         return JsonResponse({'error': 'forbidden'}, status=403)
 
@@ -833,10 +748,9 @@ def debug_conversations(request):
 
 @login_required
 def broadcast(request):
-    """إرسال رسالة جماعية — superuser فقط"""
     if not request.user.is_superuser:
         messages.error(request, 'هذه الصفحة مخصصة للمدير الأعلى فقط.')
-        return redirect('staff_inbox')
+        return redirect('chat:staff_inbox')
 
     if request.method == 'POST':
         target = request.POST.get('target', 'all')
@@ -865,7 +779,7 @@ def broadcast(request):
 
         if recipients_count == 0:
             messages.warning(request, 'لا يوجد مستلمون مطابقون لهذه الفئة.')
-            return redirect('broadcast')
+            return redirect('chat:broadcast')
 
         conversations_created = 0
         messages_sent = 0
@@ -908,7 +822,6 @@ def broadcast(request):
             )
             messages_sent += 1
 
-            # تجهيز مهام الإشعار لكل مستلم (تُنفَّذ بالتوازي بعد انتهاء الحفظ)
             try:
                 if webpush is not None and VAPID_PRIVATE_KEY:
                     for uid in _push_recipient_ids(conversation, request.user.id):
@@ -925,7 +838,6 @@ def broadcast(request):
             conversations_created=conversations_created,
         )
 
-        # تنفيذ الإشعارات بالتوازي (8 خيوط) حتى لا تتجاوز مدة الطلب حدود gunicorn
         if push_jobs:
             try:
                 with ThreadPoolExecutor(max_workers=8) as pool:
@@ -940,7 +852,7 @@ def broadcast(request):
                 messages_sent, conversations_created
             )
         )
-        return redirect('staff_inbox')
+        return redirect('chat:staff_inbox')
 
     return render(request, 'chat/broadcast.html', {
         'target_choices': BroadcastLog.TARGET_CHOICES,
@@ -951,10 +863,9 @@ def broadcast(request):
 
 @login_required
 def share_qr_view(request):
-    """صفحة مشاركة رابط المحادثة عبر QR Code — متاحة للموظفين فقط."""
     if not request.user.is_staff:
         messages.error(request, 'هذه الصفحة مخصصة للموظفين فقط.')
-        return redirect('chat_room')
+        return redirect('chat:chat_room')
 
     import qrcode
     import io
@@ -990,7 +901,6 @@ def share_qr_view(request):
 
 @require_POST
 def push_subscribe(request):
-    """تسجيل اشتراك دفع جديد أو تحديث الموجود — من جهاز المستخدم نفسه"""
     if not request.user.is_authenticated:
         return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
 
@@ -1008,7 +918,6 @@ def push_subscribe(request):
     if not (endpoint and p256dh and auth):
         return JsonResponse({'ok': False, 'error': 'incomplete'}, status=400)
 
-
     PushSubscription.objects.update_or_create(
         user=request.user,
         endpoint=endpoint[:500],
@@ -1024,7 +933,6 @@ def push_subscribe(request):
 
 @require_POST
 def push_unsubscribe(request):
-    """إلغاء اشتراك دفع (عند تعطيل التنبيهات أو تسجيل الخروج من الجهاز)"""
     if not request.user.is_authenticated:
         return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
 
@@ -1041,9 +949,6 @@ def push_unsubscribe(request):
 
 
 def service_worker(request):
-    """يخدم ملف الـ Service Worker من /chat/sw.js.
-    ترويسة Service-Worker-Allowed: / تجعل نطاقه كامل الموقع،
-    و no-cache تضمن التقاط التحديثات سريعاً."""
     resp = HttpResponse(SW_JS, content_type='application/javascript')
     resp['Service-Worker-Allowed'] = '/'
     resp['Cache-Control'] = 'no-cache'
@@ -1052,15 +957,12 @@ def service_worker(request):
 
 @login_required
 def pwa_start(request):
-    """بداية تطبيق PWA — توجه كل مستخدم إلى صفحته الصحيحة."""
     if request.user.is_staff:
-        return redirect('staff_inbox')
-    return redirect('chat_room')
+        return redirect('chat:staff_inbox')
+    return redirect('chat:chat_room')
 
 
 def manifest_view(request):
-    """مانيفست PWA — يتيح تثبيت التطبيق على الشاشة الرئيسية
-    (شرط أساسي لعمل Web Push على iOS 16.4+)."""
     base = request.build_absolute_uri
     data = {
         'name': 'BalanceIQ — المحادثات',
@@ -1068,19 +970,18 @@ def manifest_view(request):
         'description': 'محادثات وتنبيهات BalanceIQ الفورية',
         'lang': 'ar',
         'dir': 'rtl',
-        'start_url': base(reverse('pwa_start')),
+        'start_url': base(reverse('chat:pwa_start')),
         'scope': '/',
         'display': 'standalone',
         'orientation': 'portrait',
         'background_color': '#e0f7fa',
         'theme_color': '#0097a7',
-        # ★ تحويل الروابط اليدوية إلى reverse — مربوطة بأسماء المسارات
         'icons': [
-            {'src': base(reverse('icon_png', args=[192])), 'sizes': '192x192',
+            {'src': base(reverse('chat:icon_png', args=[192])), 'sizes': '192x192',
              'type': 'image/png', 'purpose': 'any maskable'},
-            {'src': base(reverse('icon_png', args=[512])), 'sizes': '512x512',
+            {'src': base(reverse('chat:icon_png', args=[512])), 'sizes': '512x512',
              'type': 'image/png', 'purpose': 'any maskable'},
-            {'src': base(reverse('icon_svg')), 'sizes': 'any',
+            {'src': base(reverse('chat:icon_svg')), 'sizes': 'any',
              'type': 'image/svg+xml', 'purpose': 'any'},
         ],
     }

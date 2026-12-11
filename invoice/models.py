@@ -2035,3 +2035,29 @@ class ProductSectionItem(models.Model):
     def __str__(self):
         return f"{self.product.product_name} في ({self.section.name})"
 
+
+
+# ============================================================
+# موديل وهمي لتعريف صلاحيات التقارير — لا يُنشئ جدولاً في قاعدة البيانات
+# الغرض: جعل صلاحيات التقارير ظاهرة في شاشة الصلاحيات والأدوار
+# ============================================================
+class Report(models.Model):
+    """موديل وهمي لتعريف صلاحيات التقارير فقط — لا يُستخدم لتخزين بيانات."""
+
+    class Meta:
+        managed = False                              # لا جدول فعلي في DB
+        default_permissions = ()                     # لا add/change/delete/view افتراضية
+        verbose_name = "تقرير"
+        verbose_name_plural = "التقارير"
+        permissions = [
+            ('view_report', 'عرض صفحة التقارير الرئيسية'),
+            ('view_profit_report', 'عرض تقرير الأرباح'),
+            ('view_daily_sales_summary', 'عرض ملخص المبيعات اليومي'),
+            ('view_sales_by_customer_report', 'عرض مبيعات العملاء'),
+            ('view_purchases_by_supplier_report', 'عرض مشتريات الموردين'),
+            ('view_unpaid_invoices_report', 'عرض فواتير غير مسددة'),
+            ('view_unpaid_sales_report', 'عرض الديون المتراكمة'),
+            ('view_dead_stock_report', 'عرض منتجات راكدة'),
+            ('view_barcode_statement', 'عرض حركة الباركود'),
+            ('view_statement_report', 'عرض كشف حساب'),
+        ]

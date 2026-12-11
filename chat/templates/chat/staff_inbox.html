@@ -11,9 +11,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts - Tajawal -->
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- ===== PWA + Web Push — تأهيل كل صفحات الموقع للتثبيت والإشعارات (إصلاح عدم نزول التطبيق عند جميع المستخدمين) ===== -->
-    <link rel="manifest" href="{% url 'manifest' %}">
-    <link rel="apple-touch-icon" href="{% url 'icon_png' 180 %}">
+    <!-- ===== PWA + Web Push — تأهيل كل صفحات الموقع للتثبيت والإشعارات ===== -->
+    <link rel="manifest" href="{% url 'chat:manifest' %}">
+    <link rel="apple-touch-icon" href="{% url 'chat:icon_png' 180 %}">
     <meta name="theme-color" content="#0097a7">
 
 <style nonce="{{ csp_nonce }}">
@@ -201,7 +201,7 @@
     .badge-internal { background: #f3e5f5; color: #6a1b9a; }
     .badge-staff { background: #f3e5f5; color: #6a1b9a; }
 
-    /* ===== Unread indicator (new design) ===== */
+    /* ===== Unread indicator ===== */
     .unread-pill {
         display: inline-flex;
         align-items: center;
@@ -216,10 +216,7 @@
         animation: unreadPulse 2s ease-in-out infinite;
         white-space: nowrap;
     }
-    .unread-pill i {
-        font-size: 0.6rem;
-        animation: unreadBlink 1.2s ease-in-out infinite;
-    }
+    .unread-pill i { font-size: 0.6rem; animation: unreadBlink 1.2s ease-in-out infinite; }
     @keyframes unreadPulse {
         0%, 100% { box-shadow: 0 2px 8px rgba(0, 151, 167, 0.35); }
         50% { box-shadow: 0 2px 14px rgba(0, 151, 167, 0.65); }
@@ -336,17 +333,17 @@
             <a href="/" class="header-btn header-btn-home" title="العودة إلى الصفحة الرئيسية">
                 <i class="fas fa-house"></i> الرئيسية
             </a>
-            <a href="https://balanceiqsoft.com/chat/broadcast/" class="header-btn header-btn-broadcast" title="إرسال رسالة جماعي">
+            <a href="{% url 'chat:broadcast' %}" class="header-btn header-btn-broadcast" title="إرسال رسالة جماعي">
                 <i class="fas fa-bullhorn"></i> إرسال جماعي
             </a>
-            <a href="{% url 'share_qr' %}" class="header-btn header-btn-qr" title="عرض/طباعة رمز QR">
+            <a href="{% url 'chat:share_qr' %}" class="header-btn header-btn-qr" title="عرض/طباعة رمز QR">
                 <i class="fas fa-qrcode"></i> رمز QR
             </a>
             <button class="header-btn header-btn-print" id="openPrintModalBtn" type="button">
                 <i class="fas fa-print"></i> طباعة
             </button>
             {% if request.user.is_superuser and total_conversations %}
-            <form method="post" action="{% url 'delete_all_conversations' %}"
+            <form method="post" action="{% url 'chat:delete_all_conversations' %}"
                   class="inline delete-form"
                   data-confirm="تحذير: سيتم حذف جميع المحادثات في النظام نهائياً ({{ total_conversations }} محادثة — عملاء وداخلية) مع كل الرسائل والمرفقات، ولا يمكن التراجع عن هذا الإجراء. هل أنت متأكد؟">
                 {% csrf_token %}
@@ -391,11 +388,11 @@
                         <td class="text-muted">{{ c.messages.last.created_at|date:"Y-m-d H:i"|default:"—" }}</td>
                         <td>{{ c.messages.count }}</td>
                         <td class="no-print">
-                            <a href="{% url 'staff_chat' c.id %}" class="action-open"><i class="fas fa-arrow-left"></i> فتح</a>
+                            <a href="{% url 'chat:staff_chat' c.id %}" class="action-open"><i class="fas fa-arrow-left"></i> فتح</a>
                         </td>
                         {% if request.user.is_superuser %}
                         <td class="no-print">
-                            <form method="post" action="{% url 'delete_conversation' c.id %}"
+                            <form method="post" action="{% url 'chat:delete_conversation' c.id %}"
                                   class="inline delete-form"
                                   data-confirm="حذف المحادثة نهائياً مع كل رسائلها؟">
                                 {% csrf_token %}
@@ -452,11 +449,11 @@
                         <td class="text-muted">{{ c.messages.last.created_at|date:"Y-m-d H:i"|default:"—" }}</td>
                         <td>{{ c.messages.count }}</td>
                         <td class="no-print">
-                            <a href="{% url 'staff_chat' c.id %}" class="action-open"><i class="fas fa-arrow-left"></i> فتح</a>
+                            <a href="{% url 'chat:staff_chat' c.id %}" class="action-open"><i class="fas fa-arrow-left"></i> فتح</a>
                         </td>
                         {% if request.user.is_superuser %}
                         <td class="no-print">
-                            <form method="post" action="{% url 'delete_conversation' c.id %}"
+                            <form method="post" action="{% url 'chat:delete_conversation' c.id %}"
                                   class="inline delete-form"
                                   data-confirm="حذف المحادثة الداخلية نهائياً؟">
                                 {% csrf_token %}
@@ -503,7 +500,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <a href="{% url 'start_internal_conversation' u.id %}" class="action-open"><i class="fas fa-arrow-left"></i> بدء</a>
+                            <a href="{% url 'chat:start_internal_conversation' u.id %}" class="action-open"><i class="fas fa-arrow-left"></i> بدء</a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -945,7 +942,7 @@
       'use strict';
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' }).catch(function () {});
+          navigator.serviceWorker.register("{% url 'chat:service_worker' %}", { scope: '/' }).catch(function () {});
         });
       }
     })();

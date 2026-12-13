@@ -8937,3 +8937,193 @@ def factory_reset_system(request):
     return redirect('backup_page')
 
 
+
+#-------------------------------------
+#   IMPORT  EXPORT FILES
+#-------------------------------------
+
+# =================================================
+#        استيراد وتصدير المواد (Excel)
+# =================================================
+from openpyxl import Workbook, load_workbook
+from openpyxl.utils import get_column_letter
+from django.http import JsonResponse
+
+
+@login_required
+@permission_required('invoice.add_product', raise_exception=True)
+def product_export_excel(request):
+    """تصدير المواد إلى Excel مع روابط الصور"""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "المواد"
+
+    headers = ['#', 'اسم المنتج', 'الوصف', 'السعر', 'المخزون', 'الباركود الأساسي', 'رابط الصورة']
+    ws.append(headers)
+
+    for idx, p in enumerate(Product.objects.all().order_by('product_name'), start=1):
+        image_url = ''
+        if p.product_image:
+            try:
+                image_url = request.build_absolute_uri(p.product_image.url)
+            except Exception:
+                image_url = ''
+
+        ws.append([
+            idx,
+            p.product_name or '',
+            p.product_description or '',
+            float(p.sale_price or 0),
+            float(p.current_stock_quantity or 0),
+            p.main_barcode or '',
+            image_url,
+        ])
+
+    for i, width in enumerate([6, 35, 40, 12, 10, 20, 70], 1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = 'attachment; filename="products.xlsx"'
+    wb.save(response)
+    return response
+
+
+@login_required
+@permission_required('invoice.add_product', raise_exception=True)
+def product_import_excel(request):
+    """
+    استيراد المواد من Excel — يدعم الاستجابة كـ JSON (AJAX) أو Redirect (نموذج عادي).
+    يتوقع الحقول: اسم المنتج، الوصف، السعر، الكمية، الباركود، رابط الصورة
+    """
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    def _json_error(msg, status=400):
+        return JsonResponse({'ok': False, 'error': msg}, status=status)
+
+    def _json_success(created, updated, skipped, errors):
+        return JsonResponse({
+            'ok': True,
+            'created': created,
+            'updated': updated,
+            'skipped': skipped,
+            'errors': errors[:20],
+        })
+
+    if request.method != 'POST':
+        if is_ajax:
+            return _json_error('طريقة غير مسموحة', 405)
+        messages.info(request, 'استخدم زر الاستيراد من صفحة المواد.')
+        return redirect('invoice:product_list')
+
+    # ✅ مطابقة اسم الحقل مع القالب: "file"
+    excel_file = request.FILES.get('file') or request.FILES.get('excel_file')
+
+    if not excel_file:
+        if is_ajax:
+            return _json_error('لم يتم اختيار ملف.')
+        messages.error(request, 'لم يتم اختيار ملف للاستيراد.')
+        return redirect('invoice:product_list')
+
+    if not excel_file.name.lower().endswith(('.xlsx', '.xlsm')):
+        if is_ajax:
+            return _json_error('الصيغة المدعومة: .xlsx أو .xlsm فقط.')
+        messages.error(request, 'يجب أن يكون الملف بصيغة Excel (.xlsx).')
+        return redirect('invoice:product_list')
+
+    try:
+        wb = load_workbook(excel_file, data_only=True)
+        ws = wb.active
+    except Exception as e:
+        logger.error(f"خطأ في فتح ملف Excel: {e}")
+        if is_ajax:
+            return _json_error('تعذر فتح الملف — تأكد أنه ملف Excel صالح.')
+        messages.error(request, 'تعذر فتح الملف.')
+        return redirect('invoice:product_list')
+
+    created = updated = skipped = 0
+    errors = []
+
+    # الأعمدة المتوقعة (تُقرأ حسب الترتيب أو حسب الرأس):
+    # 0=#, 1=اسم المنتج, 2=الوصف, 3=السعر, 4=المخزون, 5=الباركود, 6=رابط الصورة
+    for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+        try:
+            row = list(row) + [None] * 7
+            _, name, description, price, quantity, barcode, image_url = row[:7]
+
+            if not name or not str(name).strip():
+                skipped += 1
+                continue
+
+            name = str(name).strip()
+            description = str(description).strip() if description else ''
+            barcode = str(barcode).strip() if barcode else ''
+
+            try:
+                price = Decimal(str(price)) if price not in (None, '') else Decimal('0.00')
+            except (InvalidOperation, ValueError):
+                price = Decimal('0.00')
+
+            try:
+                quantity = Decimal(str(quantity)) if quantity not in (None, '') else Decimal('0.00')
+            except (InvalidOperation, ValueError):
+                quantity = Decimal('0.00')
+
+            # البحث: بالباركود أولاً، ثم بالاسم
+            product = None
+            if barcode:
+                product = Product.objects.filter(main_barcode=barcode).first()
+            if not product:
+                product = Product.objects.filter(product_name=name).first()
+
+            is_new = product is None
+            if is_new:
+                product = Product()
+
+            product.product_name = name
+            product.product_description = description
+            product.sale_price = price
+            if barcode:
+                product.main_barcode = barcode
+            if is_new:
+                product.current_stock_quantity = quantity
+
+            if is_new and not product.slug:
+                base_slug = slugify(name)[:200] or f"product-{time.time_ns()}"
+                product.slug = base_slug
+
+            product.save()
+
+            # تحميل الصورة من الرابط
+            if image_url and str(image_url).startswith('http'):
+                try:
+                    resp = requests.get(str(image_url), timeout=15)
+                    if resp.status_code == 200:
+                        filename = os.path.basename(str(image_url).split('?')[0])
+                        if not filename or '.' not in filename:
+                            filename = f"product_{product.id}.jpg"
+                        product.product_image.save(
+                            filename, ContentFile(resp.content), save=True
+                        )
+                except Exception as e:
+                    errors.append(f"صف {row_idx}: فشل تحميل الصورة — {e}")
+
+            if is_new:
+                created += 1
+            else:
+                updated += 1
+
+        except Exception as e:
+            errors.append(f"صف {row_idx}: {e}")
+            logger.error(f"خطأ في استيراد الصف {row_idx}: {e}", exc_info=True)
+
+    logger.info(f"Excel import: created={created}, updated={updated}, skipped={skipped}, errors={len(errors)}")
+
+    if is_ajax:
+        return _json_success(created, updated, skipped, errors)
+
+    messages.success(request, f'✅ تم الاستيراد: إضافة {created}، تحديث {updated}، تجاهل {skipped}.')
+    if errors:
+        messages.warning(request, f'تحذيرات ({len(errors)}): ' + ' | '.join(errors[:5]))
+    return redirect('invoice:product_list')

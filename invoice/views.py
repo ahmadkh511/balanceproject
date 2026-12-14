@@ -8949,11 +8949,10 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 
-
 @login_required
 @permission_required('invoice.add_product', raise_exception=True)
 def product_export_excel(request):
-    """تصدير المواد إلى Excel مع روابط الصور"""
+    """تصدير المواد إلى Excel مع روابط الصور — كل سيريال في صف مستقل"""
     wb = Workbook()
     ws = wb.active
     ws.title = "المواد"
@@ -8969,6 +8968,7 @@ def product_export_excel(request):
             except Exception:
                 image_url = ''
 
+        # الصف الرئيسي للمنتج
         ws.append([
             idx,
             p.product_name or '',
@@ -8979,7 +8979,20 @@ def product_export_excel(request):
             image_url,
         ])
 
-    for i, width in enumerate([6, 35, 40, 12, 10, 20, 70], 1):
+        # كل سيريال في صف مستقل
+        active_barcodes = p.barcodes.filter(status='active')
+        for b in active_barcodes:
+            ws.append([
+                idx,
+                p.product_name or '',
+                p.product_description or '',
+                float(p.sale_price or 0),
+                float(p.current_stock_quantity or 0),
+                b.barcode_in or '',
+                image_url,
+            ])
+
+    for i, width in enumerate([6, 35, 40, 12, 10, 22, 70], 1):
         ws.column_dimensions[get_column_letter(i)].width = width
 
     response = HttpResponse(
@@ -8994,20 +9007,22 @@ def product_export_excel(request):
 @permission_required('invoice.add_product', raise_exception=True)
 def product_import_excel(request):
     """
-    استيراد المواد من Excel — يدعم الاستجابة كـ JSON (AJAX) أو Redirect (نموذج عادي).
-    يتوقع الحقول: اسم المنتج، الوصف، السعر، الكمية، الباركود، رابط الصورة
+    استيراد المواد من Excel — يدعم JSON (AJAX) أو Redirect.
+    الأعمدة الأساسية (0-6): #، الاسم، الوصف، السعر، المخزون، الباركود الأساسي، رابط الصورة
+    الأعمدة 7+ : سيريالات إضافية (سيريال 1، سيريال 2، ...) — كل قيمة غير فارغة تُنشأ كـ Barcode.
     """
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
     def _json_error(msg, status=400):
         return JsonResponse({'ok': False, 'error': msg}, status=status)
 
-    def _json_success(created, updated, skipped, errors):
+    def _json_success(created, updated, skipped, errors, serials_created=0):
         return JsonResponse({
             'ok': True,
             'created': created,
             'updated': updated,
             'skipped': skipped,
+            'serials_created': serials_created,
             'errors': errors[:20],
         })
 
@@ -9017,7 +9032,6 @@ def product_import_excel(request):
         messages.info(request, 'استخدم زر الاستيراد من صفحة المواد.')
         return redirect('invoice:product_list')
 
-    # ✅ مطابقة اسم الحقل مع القالب: "file"
     excel_file = request.FILES.get('file') or request.FILES.get('excel_file')
 
     if not excel_file:
@@ -9042,11 +9056,9 @@ def product_import_excel(request):
         messages.error(request, 'تعذر فتح الملف.')
         return redirect('invoice:product_list')
 
-    created = updated = skipped = 0
+    created = updated = skipped = serials_created = 0
     errors = []
 
-    # الأعمدة المتوقعة (تُقرأ حسب الترتيب أو حسب الرأس):
-    # 0=#, 1=اسم المنتج, 2=الوصف, 3=السعر, 4=المخزون, 5=الباركود, 6=رابط الصورة
     for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
         try:
             row = list(row) + [None] * 7
@@ -9060,6 +9072,15 @@ def product_import_excel(request):
             description = str(description).strip() if description else ''
             barcode = str(barcode).strip() if barcode else ''
 
+            # السيريالات: كل الأعمدة من 7 فما بعد
+            serial_values = []
+            for cell in row[7:]:
+                if cell is None:
+                    continue
+                val = str(cell).strip()
+                if val:
+                    serial_values.append(val)
+
             try:
                 price = Decimal(str(price)) if price not in (None, '') else Decimal('0.00')
             except (InvalidOperation, ValueError):
@@ -9070,7 +9091,7 @@ def product_import_excel(request):
             except (InvalidOperation, ValueError):
                 quantity = Decimal('0.00')
 
-            # البحث: بالباركود أولاً، ثم بالاسم
+            # البحث: بالباركود الأساسي أولاً، ثم بالاسم
             product = None
             if barcode:
                 product = Product.objects.filter(main_barcode=barcode).first()
@@ -9109,6 +9130,17 @@ def product_import_excel(request):
                 except Exception as e:
                     errors.append(f"صف {row_idx}: فشل تحميل الصورة — {e}")
 
+            # إنشاء الباركودات (السيريالات)
+            for serial in serial_values:
+                # ⚠️ عدّل اسم FK إن كان مختلفاً
+                if not Barcode.objects.filter(barcode_in=serial).exists():
+                    Barcode.objects.create(
+                        product=product,
+                        barcode_in=serial,
+                        status='active',  # ⚠️ عدّل القيمة الافتراضية إن لزم
+                    )
+                    serials_created += 1
+
             if is_new:
                 created += 1
             else:
@@ -9118,12 +9150,18 @@ def product_import_excel(request):
             errors.append(f"صف {row_idx}: {e}")
             logger.error(f"خطأ في استيراد الصف {row_idx}: {e}", exc_info=True)
 
-    logger.info(f"Excel import: created={created}, updated={updated}, skipped={skipped}, errors={len(errors)}")
+    logger.info(
+        f"Excel import: created={created}, updated={updated}, skipped={skipped}, "
+        f"serials_created={serials_created}, errors={len(errors)}"
+    )
 
     if is_ajax:
-        return _json_success(created, updated, skipped, errors)
+        return _json_success(created, updated, skipped, errors, serials_created)
 
-    messages.success(request, f'✅ تم الاستيراد: إضافة {created}، تحديث {updated}، تجاهل {skipped}.')
+    messages.success(
+        request,
+        f'✅ تم الاستيراد: إضافة {created}، تحديث {updated}، سيريالات جديدة {serials_created}، تجاهل {skipped}.'
+    )
     if errors:
         messages.warning(request, f'تحذيرات ({len(errors)}): ' + ' | '.join(errors[:5]))
     return redirect('invoice:product_list')

@@ -573,7 +573,6 @@ tr:hover .img-thumb { transform: scale(1.08); }
     font-size: 0.82rem;
     display: none;
     background: var(--bg-input);
-    /* إزالة أي محاذاة قد تسبب التداخل */
     width: 100%;
 }
 
@@ -593,7 +592,6 @@ tr:hover .img-thumb { transform: scale(1.08); }
     gap: 0.5rem;
 }
 
-/* كل سيريال بمربع مستقل وصغير مع زر نسخ أمامه */
 .serial-field-row {
     display: inline-flex;
     align-items: center;
@@ -1315,7 +1313,7 @@ tr:hover .img-thumb { transform: scale(1.08); }
                                     <small>{{ product.product_description|truncatechars:50 }}</small>
                                 {% endif %}
                             </td>
-                            <td data-print-field="col-stock">
+                            <td data-print-field="col-stock" data-stock="{{ product.current_stock_quantity|default:0 }}">
                                 {% if product.current_stock_quantity <= 0 %}
                                     <span class="badge-sm bg-low"><i class="fas fa-times-circle"></i> نفد</span>
                                 {% elif product.current_stock_quantity <= 10 %}
@@ -1374,7 +1372,7 @@ tr:hover .img-thumb { transform: scale(1.08); }
                                     <div class="serials-list">
                                         {% for barcode in product.active_barcodes %}
                                         <div class="serial-field-row" title="سيريال رقم {{ forloop.counter }} - انقر على القيمة لتحديدها">
-                                            <input type="text" class="serial-input" value="{{ barcode.barcode_in }}" readonly onclick="this.select()">
+                                            <input type="text" class="serial-input" value="{{ barcode.barcode_in }}" readonly>
                                             <button type="button" class="serial-copy-btn no-print" data-code="{{ barcode.barcode_in }}" title="نسخ هذا السيريال">
                                                 <i class="fas fa-copy"></i>
                                             </button>
@@ -1561,7 +1559,7 @@ tr:hover .img-thumb { transform: scale(1.08); }
             <div class="modal-body-custom">
                 <div class="company-info-box">
                     <i class="fas fa-info-circle"></i>
-                    <span>الأعمدة المتوقعة: <strong>الاسم، الوصف، السعر، الكمية، الباركود، رابط الصورة</strong></span>
+                    <span>الأعمدة المتوقعة: <strong>الاسم، الوصف، السعر، الكمية، الباركود، رابط الصورة</strong> + أعمدة سيريالات إضافية (اختياري)</span>
                 </div>
 
                 <div class="drop-zone" id="dropZone">
@@ -1776,7 +1774,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    /* نسخ موثوق: Clipboard API مع آلية احتياطية تعمل في جميع البيئات */
     function legacyCopyText(text) {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -1825,13 +1822,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    /* ضبط عرض كل مربع سيريال على طول قيمته تماماً */
     tableBody.querySelectorAll('.serial-input').forEach(function(input) {
         var len = String(input.value || '').length;
         input.size = len > 0 ? len : 10;
+        input.addEventListener('click', function() { this.select(); });
     });
 
-    /* ضمان نظافة عمود الباركود الأساسي: عرض قيمة واحدة فقط مهما كانت البيانات */
     (function sanitizeMainBarcodes() {
         var rows = tableBody.querySelectorAll('tr.main-product-row');
         rows.forEach(function(row) {
@@ -2250,6 +2246,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.getElementById('executePrintBtn').addEventListener('click', function(e) { e.preventDefault(); executePrint(false); });
 
+    /* ============ التصدير: كل سيريال في عمود مستقل (أفقي) ============ */
     var exportBtn = document.getElementById('exportExcelBtn');
     if (exportBtn) {
         exportBtn.addEventListener('click', function() {
@@ -2260,38 +2257,89 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 var table = document.getElementById('productTable');
                 var rows = table.querySelectorAll('tbody tr.main-product-row');
-                var data = [['#', 'اسم المنتج', 'الوصف', 'المخزون', 'السعر', 'عدد السيريالات', 'الباركود الأساسي', 'السيريالات', 'رابط الصورة']];
 
+                var productsData = [];
+                var maxSerials = 0;
                 var visibleIdx = 0;
+
                 rows.forEach(function(row) {
                     if (row.style.display === 'none') return;
                     visibleIdx++;
                     var name = row.getAttribute('data-product-name') || '';
-                    var stock = row.getAttribute('data-stock') || '0';
                     var price = row.getAttribute('data-price') || '0';
-                    var serialsCount = row.getAttribute('data-serials-count') || '0';
                     var mainBarcode = row.getAttribute('data-main-barcode') || '';
                     var description = row.querySelector('.product-name-cell small')?.textContent?.trim() || '';
                     var imgEl = row.querySelector('.img-thumb');
                     var imageUrl = imgEl ? imgEl.src : '';
 
+                    // ===== قراءة المخزون بدقة =====
+                    // 1) data-stock على خلية المخزون (رقم نظيف من Django)
+                    // 2) أول رقم من نص الخلية (badge) — يتجنب جمع أرقام متعددة
+                    // 3) fallback إلى data-stock على الصف
+                    var stock = 0;
+                    var stockCell = row.querySelector('td[data-print-field="col-stock"]');
+                    if (stockCell) {
+                        var ds = stockCell.getAttribute('data-stock');
+                        if (ds !== null && ds !== '') {
+                            stock = parseFloat(ds) || 0;
+                        } else {
+                            var badge = stockCell.querySelector('.badge-sm');
+                            if (badge) {
+                                var m = badge.textContent.match(/-?\d+(\.\d+)?/);
+                                stock = m ? parseFloat(m[0]) : 0;
+                            }
+                        }
+                    }
+                    if (!stock) {
+                        stock = parseFloat(row.getAttribute('data-stock')) || 0;
+                    }
+
                     var serials = [];
                     var accordion = row.nextElementSibling;
                     if (accordion && accordion.classList.contains('accordion-row')) {
                         accordion.querySelectorAll('.serial-input').forEach(function(input) {
-                            if (input.value) serials.push(input.value);
+                            var s = (input.value || '').trim();
+                            if (s) serials.push(s);
                         });
                     }
-                    data.push([visibleIdx, name, description, Number(stock) || 0, Number(price) || 0, Number(serialsCount) || 0, mainBarcode, serials.join(' | '), imageUrl]);
+                    if (serials.length > maxSerials) maxSerials = serials.length;
+
+                    productsData.push({
+                        idx: visibleIdx,
+                        name: name,
+                        description: description,
+                        price: Number(price) || 0,
+                        stock: stock,
+                        barcode: mainBarcode,
+                        image: imageUrl,
+                        serials: serials
+                    });
                 });
 
+                var header = ['#', 'اسم المنتج', 'الوصف', 'السعر', 'المخزون', 'الباركود الأساسي', 'رابط الصورة'];
+                for (var i = 1; i <= maxSerials; i++) {
+                    header.push('سيريال ' + i);
+                }
+                var data = [header];
+
+                productsData.forEach(function(p) {
+                    var rowArr = [p.idx, p.name, p.description, p.price, p.stock, p.barcode, p.image];
+                    for (var i = 0; i < maxSerials; i++) {
+                        rowArr.push(p.serials[i] || '');
+                    }
+                    data.push(rowArr);
+                });
+
+                var cols = [{ wch: 5 }, { wch: 30 }, { wch: 30 }, { wch: 10 }, { wch: 10 }, { wch: 22 }, { wch: 50 }];
+                for (var i = 0; i < maxSerials; i++) { cols.push({ wch: 16 }); }
+
                 var ws = XLSX.utils.aoa_to_sheet(data);
-                ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 30 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 50 }, { wch: 50 }];
+                ws['!cols'] = cols;
                 var wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, 'Products');
                 var fname = 'products_' + new Date().toISOString().slice(0, 10) + '.xlsx';
                 XLSX.writeFile(wb, fname);
-                showToast('✅ تم تصدير ' + (data.length - 1) + ' منتج', 'success', 2500);
+                showToast('✅ تم تصدير ' + productsData.length + ' منتج (' + maxSerials + ' عمود سيريال)', 'success', 2500);
             } catch (err) {
                 console.error(err);
                 showToast('❌ فشل التصدير: ' + err.message, 'error', 3500);
@@ -2299,6 +2347,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    /* ============ الاستيراد ============ */
     var importBtn = document.getElementById('importExcelBtn');
     var importInput = document.getElementById('importExcelInput');
     var dropZone = document.getElementById('dropZone');
@@ -2393,6 +2442,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 var d = res.data;
                 var msg = '✅ جديد: ' + d.created + ' | محدّث: ' + d.updated;
+                if (d.serials_created) msg += ' | سيريالات: ' + d.serials_created;
                 if (d.skipped) msg += ' | متجاهل: ' + d.skipped;
                 if (d.errors && d.errors.length) msg += ' | أخطاء: ' + d.errors.length;
                 showToast(msg, 'success', 4000);

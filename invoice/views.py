@@ -9003,6 +9003,7 @@ def product_export_excel(request):
     return response
 
 
+
 @login_required
 @permission_required('invoice.add_product', raise_exception=True)
 def product_import_excel(request):
@@ -9093,8 +9094,12 @@ def product_import_excel(request):
 
             # البحث: بالباركود الأساسي أولاً، ثم بالاسم
             product = None
+            matched_by_barcode = False
             if barcode:
                 product = Product.objects.filter(main_barcode=barcode).first()
+                if product:
+                    matched_by_barcode = True
+
             if not product:
                 product = Product.objects.filter(product_name=name).first()
 
@@ -9105,8 +9110,18 @@ def product_import_excel(request):
             product.product_name = name
             product.product_description = description
             product.sale_price = price
+
+            # ===== ضبط الباركود الأساسي بأمان =====
             if barcode:
-                product.main_barcode = barcode
+                # تحقق: هل الباركود مستخدم لمنتج آخر؟
+                conflict = Product.objects.filter(main_barcode=barcode).exclude(pk=product.pk if product.pk else None).first()
+                if conflict:
+                    errors.append(
+                        f"صف {row_idx}: الباركود '{barcode}' مستخدم للمنتج '{conflict.product_name}' — تم تجاهل ضبطه."
+                    )
+                else:
+                    product.main_barcode = barcode
+
             if is_new:
                 product.current_stock_quantity = quantity
 

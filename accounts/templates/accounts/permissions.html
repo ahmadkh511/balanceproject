@@ -98,12 +98,55 @@
     .company-info-box { margin: 10px 0; padding: 10px 14px; background: #e8f5e9; border-radius: var(--radius-sm); border-right: 3px solid #4caf50; font-size: 0.8rem; color: #1b5e20; }
     .company-info-box i { color: #2e7d32; }
     
-    /* العلامة المائية - مخفية افتراضياً وتظهر فقط بكلاس show-watermark */
     .print-watermark { display: none; }
 
-    /* إخفاء أشرطة التمرير الأفقية للجداول */
     .table-responsive { scrollbar-width: none; -ms-overflow-style: none; }
     .table-responsive::-webkit-scrollbar { display: none; height: 0; width: 0; }
+
+    /* ===== شريط الاختيار السريع للصلاحيات ===== */
+    .quick-select-bar {
+        background: var(--primary-1);
+        border: 1px solid var(--primary-2);
+        border-radius: var(--radius);
+        padding: 0.6rem 0.8rem;
+        margin-bottom: 0.8rem;
+    }
+    .quick-select-bar .qs-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .quick-select-bar .qs-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+    .qs-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 50px;
+        background: white;
+        border: 1.5px solid var(--primary-2);
+        color: var(--text-dark);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s var(--ease);
+        user-select: none;
+    }
+    .qs-chip:hover { border-color: var(--primary-4); background: var(--primary-1); }
+    .qs-chip.active { background: var(--primary-4); border-color: var(--primary-4); color: white; }
+    .qs-chip i { font-size: 0.75rem; }
+    .qs-chip.qs-all { border-color: #4caf50; color: #2e7d32; }
+    .qs-chip.qs-all:hover { background: #e8f5e9; }
+    .qs-chip.qs-none { border-color: #e53935; color: #c62828; }
+    .qs-chip.qs-none:hover { background: #ffebee; }
 
     @media (max-width: 768px) {
         .field-grid { grid-template-columns: 1fr; }
@@ -119,7 +162,6 @@
         .modal-overlay, .modal-backdrop, .print-fab, .no-print { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
         .whatsapp-icon, .wa-icon, .btn-whatsapp, [class*="whatsapp"], [class*="wa-"], .fa-whatsapp, .fab.fa-whatsapp, .fa-whatsapp-square, .fa-whatsapp-button, [class*="whatsapp"] *, a[href*="whatsapp"], a[href*="wa.me"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; width: 0 !important; height: 0 !important; overflow: hidden !important; position: absolute !important; }
         
-        /* تفعيل العلامة المائية عبر الكلاس show-watermark */
         .print-watermark.show-watermark {
             display: block !important; position: fixed !important; top: 50% !important; left: 50% !important;
             transform: translate(-50%, -50%) rotate(-45deg) !important; opacity: 0.06 !important; 
@@ -138,7 +180,6 @@
         .print-logo-large .ph-logo { max-height: 45pt !important; max-width: 70pt !important; }
         .ph-logo { max-height: 45pt !important; max-width: 70pt !important; }
         
-        /* تقليل الهوامش السفلية لمنع ظهور صفحات فارغة */
         .invoice-print-area { padding-top: 50pt !important; padding-bottom: 10pt !important; }
         
         [data-print-hidden="true"] { display: none !important; }
@@ -155,9 +196,6 @@
 {% endblock %}
 
 {% block content %}
-<!-- ============================================================
-     بيانات الشركة من Context Processor
-     ============================================================ -->
 <script id="companyData" type="application/json" nonce="{{ csp_nonce }}">
 {
     "name": "{{ company_settings.company_name|default:'شركة تجريبية' }}",
@@ -168,7 +206,6 @@
 }
 </script>
 
-<!-- الهيدر (للطباعة) -->
 <div class="print-header-area no-print" id="printHeaderArea">
     <table style="width:100%; border-collapse:collapse;">
         <tr>
@@ -185,24 +222,18 @@
     </table>
 </div>
 
-<!-- الفوتر (للطباعة) -->
 <div class="print-footer-area no-print" id="printFooterArea">
     <div class="print-footer-main">
         <div class="footer-content"><span id="phFooterText"></span></div>
     </div>
 </div>
 
-<!-- العلامة المائية (بدون no-print لضمان عمل show-watermark) -->
 <div class="print-watermark" id="watermarkText">شركة تجريبية</div>
 
-<!-- زر الطباعة العائم -->
 <button class="print-fab no-print" id="openPrintModalBtn">
     <i class="fas fa-print"></i> طباعة
 </button>
 
-<!-- ============================================================
-     المحتوى القابل للطباعة
-     ============================================================ -->
 <div class="container-fluid invoice-print-area" id="printableArea">
     
     <div class="d-flex justify-content-between align-items-center mb-4 no-print">
@@ -240,7 +271,6 @@
                                     <span class="badge bg-secondary">{{ group.user_set.count }}</span>
                                 </td>
                                 <td class="no-print">
-                                    <!-- أزرار الإجراءات -->
                                     <div class="btn-group" role="group">
                                         <button type="button" class="btn btn-sm btn-outline-info" 
                                                 data-bs-toggle="modal" data-bs-target="#editGroupModal{{ group.id }}"
@@ -287,6 +317,19 @@
                             <label for="groupName" class="form-label">اسم المجموعة</label>
                             <input type="text" class="form-control" id="groupName" name="group_name" required>
                         </div>
+
+                        <!-- شريط الاختيار السريع -->
+                        <div class="quick-select-bar" data-quick-scope="createGroupModal">
+                            <div class="qs-title"><i class="fas fa-bolt"></i> اختيار سريع حسب نوع الصلاحية (يُطبق على كل الأقسام)</div>
+                            <div class="qs-options">
+                                <span class="qs-chip" data-qs-type="view"><i class="fas fa-eye"></i> معاينة فقط</span>
+                                <span class="qs-chip" data-qs-type="add"><i class="fas fa-plus"></i> إضافة فقط</span>
+                                <span class="qs-chip" data-qs-type="change"><i class="fas fa-pen"></i> تعديل فقط</span>
+                                <span class="qs-chip" data-qs-type="delete"><i class="fas fa-trash"></i> حذف فقط</span>
+                                <span class="qs-chip qs-all" data-qs-type="__all__"><i class="fas fa-check-double"></i> تحديد الكل</span>
+                                <span class="qs-chip qs-none" data-qs-type="__none__"><i class="fas fa-times"></i> إلغاء الكل</span>
+                            </div>
+                        </div>
                         
                         <h6>اختر الصلاحيات للمجموعة:</h6>
                         <div class="accordion" id="permissionsAccordion">
@@ -308,7 +351,7 @@
                                         <hr>
                                         {% for perm in perms %}
                                         <div class="form-check">
-                                            <input class="form-check-input permission-checkbox" type="checkbox" name="permissions" value="{{ perm.id }}" id="perm-{{ perm.id }}">
+                                            <input class="form-check-input permission-checkbox" type="checkbox" name="permissions" value="{{ perm.id }}" id="perm-{{ perm.id }}" data-codename="{{ perm.codename }}">
                                             <label class="form-check-label" for="perm-{{ perm.id }}">
                                                 {{ perm.name }}
                                             </label>
@@ -343,6 +386,20 @@
                     <input type="hidden" name="edit_group" value="true">
                     <input type="hidden" name="group_id" value="{{ group.id }}">
                     <div class="modal-body">
+
+                        <!-- شريط الاختيار السريع -->
+                        <div class="quick-select-bar" data-quick-scope="editGroupModal{{ group.id }}">
+                            <div class="qs-title"><i class="fas fa-bolt"></i> اختيار سريع حسب نوع الصلاحية (يُطبق على كل الأقسام)</div>
+                            <div class="qs-options">
+                                <span class="qs-chip" data-qs-type="view"><i class="fas fa-eye"></i> معاينة فقط</span>
+                                <span class="qs-chip" data-qs-type="add"><i class="fas fa-plus"></i> إضافة فقط</span>
+                                <span class="qs-chip" data-qs-type="change"><i class="fas fa-pen"></i> تعديل فقط</span>
+                                <span class="qs-chip" data-qs-type="delete"><i class="fas fa-trash"></i> حذف فقط</span>
+                                <span class="qs-chip qs-all" data-qs-type="__all__"><i class="fas fa-check-double"></i> تحديد الكل</span>
+                                <span class="qs-chip qs-none" data-qs-type="__none__"><i class="fas fa-times"></i> إلغاء الكل</span>
+                            </div>
+                        </div>
+
                         <h6>اختر الصلاحيات للمجموعة:</h6>
                         <div class="accordion" id="editPermissionsAccordion{{ group.id }}">
                             {% for model_name, perms in permissions_by_model.items %}
@@ -364,7 +421,8 @@
                                         {% for perm in perms %}
                                         <div class="form-check">
                                             <input class="form-check-input permission-checkbox" type="checkbox" name="permissions" value="{{ perm.id }}" id="editPerm-{{ perm.id }}-{{ group.id }}"
-                                            {% if perm in group.permissions.all %}checked{% endif %}>
+                                            {% if perm in group.permissions.all %}checked{% endif %}
+                                            data-codename="{{ perm.codename }}">
                                             <label class="form-check-label" for="editPerm-{{ perm.id }}-{{ group.id }}">
                                                 {{ perm.name }}
                                             </label>
@@ -514,7 +572,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- كود نظام الطباعة الديناميكي المتقدم (print_system.js) -->
 <script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function() {
     function generateTableColumns() {
@@ -769,7 +826,6 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('printHeaderArea').classList.remove('print-logo-small', 'print-logo-medium', 'print-logo-large');
         document.getElementById('printHeaderArea').classList.add('print-logo-' + printState.logoSize);
         
-        // استخدام الكلاس show-watermark للعلامة المائية (بدون style.display)
         document.getElementById('watermarkText').classList.toggle('show-watermark', document.getElementById('showWatermark').checked);
         
         changePrintPage();
@@ -805,8 +861,6 @@ document.addEventListener('DOMContentLoaded', function() {
             printableArea.classList.remove('print-grayscale', 'print-no-lines', 'print-compact', 'print-detailed');
             
             document.getElementById('printHeaderArea').classList.remove('print-logo-small', 'print-logo-medium', 'print-logo-large');
-            
-            // إزالة كلاس show-watermark فقط بعد الانتهاء
             document.getElementById('watermarkText').classList.remove('show-watermark');
             
             var lastPageNotes = document.getElementById('lastPageNotes');
@@ -873,11 +927,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<!-- كود جافاسكريبت خاص بقالب المجموعات (تحديد الكل) -->
+<!-- كود شريط الاختيار السريع للصلاحيات + تحديد الكل داخل كل قسم -->
 <script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function() {
-    // منطق "تحديد الكل" لكل قسم من الصلاحيات (للإنشاء والتعديل)
-    function setupSelectAll(modalId) {
+
+    // ===== 1) منطق "تحديد الكل" داخل كل قسم (أكورديون) =====
+    function setupSectionSelectAll(modalId) {
         const modalElement = document.getElementById(modalId);
         if (!modalElement) return;
 
@@ -887,20 +942,98 @@ document.addEventListener('DOMContentLoaded', function() {
                 selectAllCheckbox.addEventListener('change', function() {
                     const checkboxes = item.querySelectorAll('.permission-checkbox');
                     checkboxes.forEach(cb => cb.checked = this.checked);
+                    syncQuickChips(modalId);
                 });
             }
         });
     }
-    
-    // إعداد المنطق لمودال الإنشاء
-    setupSelectAll('createGroupModal');
 
-    // إعداد المنطق لكل مودال تعديل عند فتحه
-    document.querySelectorAll('[id^="editGroupModal"]').forEach(modal => {
-        modal.addEventListener('shown.bs.modal', function () {
-            setupSelectAll(this.id);
+    // ===== 2) منطق شريط الاختيار السريع (حسب نوع الصلاحية) =====
+    // نوع الصلاحية يُستخرج من data-codename (مثل view_product → view)
+    function getPermType(codename) {
+        if (!codename) return '';
+        const c = codename.toLowerCase();
+        if (c.startsWith('view_')) return 'view';
+        if (c.startsWith('add_')) return 'add';
+        if (c.startsWith('change_')) return 'change';
+        if (c.startsWith('delete_')) return 'delete';
+        return '';
+    }
+
+    // تحديث حالة الـ chips النشطة بناءً على الصلاحيات المحددة حالياً
+    function syncQuickChips(modalId) {
+        const modalElement = document.getElementById(modalId);
+        if (!modalElement) return;
+        const bar = modalElement.querySelector('.quick-select-bar');
+        if (!bar) return;
+
+        const checkboxes = modalElement.querySelectorAll('.permission-checkbox');
+        const types = ['view', 'add', 'change', 'delete'];
+        const state = { view: {total:0, checked:0}, add:{total:0,checked:0}, change:{total:0,checked:0}, delete:{total:0,checked:0} };
+
+        checkboxes.forEach(cb => {
+            const t = getPermType(cb.dataset.codename);
+            if (state[t]) { state[t].total++; if (cb.checked) state[t].checked++; }
         });
+
+        bar.querySelectorAll('.qs-chip').forEach(chip => {
+            const type = chip.dataset.qsType;
+            if (type === '__all__' || type === '__none__') { chip.classList.remove('active'); return; }
+            const s = state[type];
+            if (s && s.total > 0 && s.checked === s.total) chip.classList.add('active');
+            else chip.classList.remove('active');
+        });
+    }
+
+    function setupQuickSelect(modalId) {
+        const modalElement = document.getElementById(modalId);
+        if (!modalElement) return;
+        const bar = modalElement.querySelector('.quick-select-bar');
+        if (!bar) return;
+
+        bar.querySelectorAll('.qs-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                const type = this.dataset.qsType;
+                const checkboxes = modalElement.querySelectorAll('.permission-checkbox');
+
+                if (type === '__all__') {
+                    checkboxes.forEach(cb => cb.checked = true);
+                } else if (type === '__none__') {
+                    checkboxes.forEach(cb => cb.checked = false);
+                } else {
+                    // تبديل: إذا كان الكل محدداً → إلغاء الكل لهذا النوع، وإلا تحديد الكل
+                    const matching = Array.from(checkboxes).filter(cb => getPermType(cb.dataset.codename) === type);
+                    const allChecked = matching.length > 0 && matching.every(cb => cb.checked);
+                    matching.forEach(cb => cb.checked = !allChecked);
+                }
+                syncQuickChips(modalId);
+            });
+        });
+
+        // عند تغيير أي checkbox يدوياً → حدّث حالة الـ chips
+        modalElement.addEventListener('change', function(e) {
+            if (e.target && e.target.classList && e.target.classList.contains('permission-checkbox')) {
+                syncQuickChips(modalId);
+            }
+        });
+
+        // عند فتح المودال → حدّث حالة الـ chips (خصوصاً لمودال التعديل حيث بعض الصلاحيات محددة مسبقاً)
+        modalElement.addEventListener('shown.bs.modal', function() {
+            syncQuickChips(modalId);
+            setupSectionSelectAll(modalId);
+        });
+    }
+
+    // إعداد مودال الإنشاء
+    setupQuickSelect('createGroupModal');
+    setupSectionSelectAll('createGroupModal');
+
+    // إعداد كل مودالات التعديل
+    document.querySelectorAll('[id^="editGroupModal"]').forEach(modal => {
+        setupQuickSelect(modal.id);
+        setupSectionSelectAll(modal.id);
     });
+
 });
 </script>
 {% endblock %}

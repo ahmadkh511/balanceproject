@@ -3757,7 +3757,6 @@ def product_edit(request, slug):
 #           نظام التسعير          #
 # ===============================================
 
-
 @login_required
 @permission_required('invoice.change_product', raise_exception=True)
 def product_bulk_update(request):
@@ -3777,6 +3776,8 @@ def product_bulk_update(request):
 
             sensitive_actions = ['bulk_updates', 'save_tiers_settings', 'reset_data']
             if any(action in data for action in sensitive_actions):
+                # ★★★ بند 2.1 — فحص أول: هل توجد كلمة مرور معرّفة؟ ★★★
+                # إن لم توجد → رسالة إرشادية واضحة بدل رفض غامض
                 if not is_pricing_password_set():
                     return JsonResponse({
                         'success': False,
@@ -4065,8 +4066,6 @@ def product_bulk_update(request):
         } for p in products_qs
     ]
 
-    total_count = len(products_list)
-
     return render(request, 'invoice/products/product_bulk_update.html', {
         'products': products_list,
         'tiers': tiers_list,
@@ -4075,9 +4074,11 @@ def product_bulk_update(request):
         'pagination_info': {
             'current_page': 1,
             'total_pages': 1,
-            'total_products': total_count,
+            'total_products': len(products_list),
         },
     })
+
+
 
 
 #================================================

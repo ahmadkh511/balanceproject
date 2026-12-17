@@ -368,16 +368,11 @@ document.addEventListener('DOMContentLoaded', function() {
     var toastContainer = document.getElementById('toast-container');
     var currentAction = 'save';
     var isBulkSaving = false;
-    var isLoadingPage = false;
     var hasUnsavedChanges = false;
     var unsavedChangesCount = 0;
-    var currentPage = paginationData.current_page;
-    var totalPages = paginationData.total_pages;
     var totalProducts = paginationData.total_products;
-    var saveThenGoToPage = null;
     var pendingLeaveUrl = null;
     var pendingLeaveAction = null;
-    var pendingTargetPage = null;
     var pendingDeleteTierId = null;
     var currentSortCol = null;
     var currentSortAsc = true;
@@ -554,40 +549,9 @@ document.addEventListener('DOMContentLoaded', function() {
         var inp = document.querySelectorAll('.cell-input:not(.cell-input-readonly)'); 
         for(var i = 0; i < inp.length; i++) updateUsdLabel(inp[i], c); 
     }
-    
-    function renderPagination() { 
-        var ct = document.getElementById('paginationContainer'), inf = document.getElementById('paginationInfo'); 
-        ct.innerHTML = ''; 
-        // إخفاء الترقيم — كل المنتجات محمّلة
-        document.getElementById('paginationWrapper').style.display = 'none';
-        return;
-    }
-    
-    function cpi(l, pn, d, a) { 
-        var li = document.createElement('li'); 
-        li.className = 'page-item' + (d?' disabled':'') + (a?' active':''); 
-        var lk = document.createElement('a'); 
-        lk.className = 'page-link'; 
-        lk.href = '#'; 
-        lk.textContent = l; 
-        if(!d) lk.addEventListener('click', function(e){ e.preventDefault(); loadPage(pn); }); 
-        li.appendChild(lk); 
-        return li; 
-    }
-    
-    function loadPage(pn) { 
-        // لا ترقيم — كل المنتجات محمّلة
-        return;
-    }
-    
-    function fetchPage(pn) { 
-        // لا ترقيم — كل المنتجات محمّلة
-        return;
-    }
 
     buildBaseTable(); 
     renderInitialTiers(); 
-    renderPagination();
     applyUsdToAllInputs();
     updateTableColumnWidths();
 
@@ -741,7 +705,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('btnSaveRequest').addEventListener('click', function(){
         if(!hasUnsavedChanges || unsavedChangesCount === 0){ createToast('لا توجد تغييرات للحفظ', 'info'); return; } 
         currentAction = 'save'; 
-        saveThenGoToPage = null; 
         clearAllErrors(); 
         document.getElementById('modalTitle').textContent = "تأكيد الحفظ"; 
         document.getElementById('modalBodyText').innerHTML = "هل تريد حفظ التعديلات؟<br><small class='text-muted'>عدد التغييرات: " + unsavedChangesCount + "</small>"; 
@@ -759,7 +722,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('btnResetConfirm').addEventListener('click', function(){
         resetModal.hide(); 
         currentAction = 'reset'; 
-        saveThenGoToPage = null; 
         document.getElementById('modalTitle').textContent = "كلمة المرور للإعادة"; 
         document.getElementById('modalBodyText').innerHTML = "<span class='text-danger fw-bold'>أدخل كلمة المرور</span>"; 
         passwordError.style.display = 'none'; 
@@ -784,8 +746,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     document.getElementById('passwordModal').addEventListener('hidden.bs.modal', function(){
-        saveThenGoToPage = null; 
-        pendingTargetPage = null; 
         passwordError.style.display = 'none';
     });
 
@@ -905,7 +865,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     document.addEventListener('click', function(e){
         var lk = e.target.closest('a[href]'); 
-        if(!lk || lk.target === '_blank' || lk.closest('#paginationContainer')) return; 
+        if(!lk || lk.target === '_blank') return; 
         if(hasUnsavedChanges){ 
             e.preventDefault(); 
             pendingLeaveUrl = lk.href; 

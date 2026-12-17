@@ -3757,6 +3757,7 @@ def product_edit(request, slug):
 #           نظام التسعير          #
 # ===============================================
 
+
 @login_required
 @permission_required('invoice.change_product', raise_exception=True)
 def product_bulk_update(request):
@@ -3776,8 +3777,6 @@ def product_bulk_update(request):
 
             sensitive_actions = ['bulk_updates', 'save_tiers_settings', 'reset_data']
             if any(action in data for action in sensitive_actions):
-                # ★★★ بند 2.1 — فحص أول: هل توجد كلمة مرور معرّفة؟ ★★★
-                # إن لم توجد → رسالة إرشادية واضحة بدل رفض غامض
                 if not is_pricing_password_set():
                     return JsonResponse({
                         'success': False,
@@ -3857,7 +3856,7 @@ def product_bulk_update(request):
                 return JsonResponse({'success': True, 'message': 'تم حذف المستوى'})
 
             # ==========================================
-            # جلب صفحة منتجات (AJAX Pagination)
+            # جلب صفحة منتجات (AJAX Pagination) — مُبقى للتوافق
             # ==========================================
             if 'get_page' in data:
                 page_number = data.get('page', 1)
@@ -4047,11 +4046,9 @@ def product_bulk_update(request):
             return JsonResponse({'success': False, 'message': 'خطأ في السيرفر'}, status=500)
 
     # ==========================================
-    # عرض الصفحة الأولي (GET)
+    # عرض الصفحة الأولي (GET) — كل المنتجات (بدون ترقيم)
     # ==========================================
     products_qs = Product.objects.all().order_by('id').prefetch_related('tier_prices__tier')
-    paginator = Paginator(products_qs, 30)
-    page_obj = paginator.get_page(request.GET.get('page', 1))
     
     settings = PricingSetting.get_settings()
     tiers_qs = PricingTier.objects.all().order_by('display_order')
@@ -4065,8 +4062,10 @@ def product_bulk_update(request):
             'cost': str(p.average_purchase_cost or 0),
             'wholesale': str(p.wholesale_price or 0),
             'tier_prices': {str(tp.tier_id): str(tp.price) for tp in p.tier_prices.all()}
-        } for p in page_obj
+        } for p in products_qs
     ]
+
+    total_count = len(products_list)
 
     return render(request, 'invoice/products/product_bulk_update.html', {
         'products': products_list,
@@ -4074,13 +4073,12 @@ def product_bulk_update(request):
         'settings': settings,
         'title': 'تحديث جماعي للمواد',
         'pagination_info': {
-            'current_page': page_obj.number,
-            'total_pages': paginator.num_pages,
-            'total_products': paginator.count,
+            'current_page': 1,
+            'total_pages': 1,
+            'total_products': total_count,
         },
     })
 
-    
 
 #================================================
 #                  الباركود                    #

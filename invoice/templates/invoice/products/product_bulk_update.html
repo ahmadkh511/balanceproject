@@ -930,6 +930,22 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
         
+        // ✅ تحديث productsData من DOM قبل إعادة البناء (يحفظ القيم المعدّلة)
+        (function syncProductsDataFromDOM() {
+            var rows = document.querySelectorAll('#productsTableBody tr');
+            rows.forEach(function(row) {
+                var pid = row.dataset.productId;
+                var product = productsData.find(function(p) { return String(p.id) === String(pid); });
+                if (!product) return;
+                var wi = row.querySelector('[data-field="wholesale_price"]');
+                if (wi) product.wholesale = wi.value;
+                if (!product.tier_prices) product.tier_prices = {};
+                row.querySelectorAll('.tier-input').forEach(function(ti) {
+                    product.tier_prices[ti.dataset.tierId] = ti.value;
+                });
+            });
+        })();
+        
         rebuildTable(); 
         applyUsdToAllInputs();
         updateTableColumnWidths();

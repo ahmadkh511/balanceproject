@@ -130,7 +130,6 @@
     .modal-content { border: none; border-radius: 8px; overflow: hidden; }
     .modal-header { background: linear-gradient(135deg, var(--aqua-4) 0%, #006064 100%); color: #fff; }
     
-    /* ✅ رفع z-index للـ modals فوق كل العناصر اللاصقة */
     .modal { z-index: 3000 !important; }
     .modal-backdrop { z-index: 2990 !important; }
     
@@ -337,7 +336,7 @@
         </div>
         <div class="table-loading-overlay" id="tableLoading" style="display: none;"><i class="fas fa-spinner"></i></div>
     </div>
-    <div class="pagination-wrapper" id="paginationWrapper">
+    <div class="pagination-wrapper" id="paginationWrapper" style="display:none;">
         <div class="pagination-info" id="paginationInfo"></div>
         <nav><ul class="pagination pagination-sm mb-0" id="paginationContainer"></ul></nav>
     </div>
@@ -400,35 +399,27 @@ document.addEventListener('DOMContentLoaded', function() {
     updateStickyPositions();
     window.addEventListener('resize', updateStickyPositions);
 
-    // ============================================================
-    // ✅ التوزيع العادل على أعمدة الجدول
-    // ============================================================
     function updateTableColumnWidths() {
         var numTiers = tiersData.length;
-
         var W_ROW = 0.8;
         var W_NAME = 3.5;
         var W_STOCK = 1.0;
         var W_COST = 1.3;
         var W_WHOLESALE = 1.5;
         var W_TIER = 1.2;
-
         var totalW = W_ROW + W_NAME + W_STOCK + W_COST + W_WHOLESALE + (numTiers * W_TIER);
-
         var rowW = (W_ROW / totalW) * 100;
         var nameW = (W_NAME / totalW) * 100;
         var stockW = (W_STOCK / totalW) * 100;
         var costW = (W_COST / totalW) * 100;
         var wholesaleW = (W_WHOLESALE / totalW) * 100;
         var tierW = (W_TIER / totalW) * 100;
-
         var ths = document.getElementById('headersRow').querySelectorAll('th');
         if (ths[0]) ths[0].style.width = rowW.toFixed(3) + '%';
         if (ths[1]) ths[1].style.width = nameW.toFixed(3) + '%';
         if (ths[2]) ths[2].style.width = stockW.toFixed(3) + '%';
         if (ths[3]) ths[3].style.width = costW.toFixed(3) + '%';
         if (ths[4]) ths[4].style.width = wholesaleW.toFixed(3) + '%';
-
         var tierThs = document.getElementById('headersRow').querySelectorAll('th[data-tier-id]');
         for (var i = 0; i < tierThs.length; i++) {
             tierThs[i].style.width = tierW.toFixed(3) + '%';
@@ -567,16 +558,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderPagination() { 
         var ct = document.getElementById('paginationContainer'), inf = document.getElementById('paginationInfo'); 
         ct.innerHTML = ''; 
-        if(totalPages <= 1){ document.getElementById('paginationWrapper').style.display='none'; return; } 
-        document.getElementById('paginationWrapper').style.display='flex'; 
-        var si = (currentPage - 1) * 30 + 1, ei = Math.min(currentPage * 30, totalProducts); 
-        inf.textContent = 'عرض ' + si + ' - ' + ei + ' من ' + totalProducts + ' منتج'; 
-        if(currentPage > 1) ct.appendChild(cpi('السابق', currentPage - 1)); 
-        var sp = Math.max(1, currentPage - 2), ep = Math.min(totalPages, currentPage + 2); 
-        if(sp > 1){ ct.appendChild(cpi('1', 1)); if(sp > 2){ var d = document.createElement('li'); d.className='page-item disabled'; d.innerHTML='<span class="page-link">...</span>'; ct.appendChild(d); } } 
-        for(var i = sp; i <= ep; i++) ct.appendChild(cpi(String(i), i, false, i === currentPage)); 
-        if(ep < totalPages){ if(ep < totalPages - 1){ var d2 = document.createElement('li'); d2.className='page-item disabled'; d2.innerHTML='<span class="page-link">...</span>'; ct.appendChild(d2); } ct.appendChild(cpi(String(totalPages), totalPages)); } 
-        if(currentPage < totalPages) ct.appendChild(cpi('التالي', currentPage + 1)); 
+        // إخفاء الترقيم — كل المنتجات محمّلة
+        document.getElementById('paginationWrapper').style.display = 'none';
+        return;
     }
     
     function cpi(l, pn, d, a) { 
@@ -592,48 +576,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function loadPage(pn) { 
-        if(isLoadingPage || isBulkSaving) return; 
-        if(pn < 1 || pn > totalPages) return; 
-        if(hasUnsavedChanges){ 
-            pendingTargetPage = pn; 
-            pendingLeaveAction = 'page_navigation'; 
-            document.getElementById('leaveModalMainText').textContent = 'لديك ' + unsavedChangesCount + ' تغييرات غير محفوظة!'; 
-            document.getElementById('leaveModalSubText').textContent = 'هل تريد حفظها قبل التنقل للصفحة ' + pn + '؟'; 
-            leaveModal.show(); 
-            return; 
-        } 
-        fetchPage(pn); 
+        // لا ترقيم — كل المنتجات محمّلة
+        return;
     }
     
     function fetchPage(pn) { 
-        isLoadingPage = true; 
-        document.getElementById('tableLoading').style.display = 'flex'; 
-        document.getElementById('productSearch').value = ''; 
-        document.getElementById('btnClearSearch').style.display = 'none'; 
-        fetch("{% url 'invoice:product_bulk_update' %}", {
-            method: 'POST', 
-            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken}, 
-            body: JSON.stringify({get_page: true, page: pn})
-        }).then(function(r){ return r.json(); }).then(function(d){
-            isLoadingPage = false; 
-            document.getElementById('tableLoading').style.display = 'none'; 
-            if(d.success){ 
-                productsData = d.products; 
-                currentPage = d.current_page; 
-                totalPages = d.total_pages; 
-                totalProducts = d.total_products; 
-                rebuildTable(); 
-                renderPagination(); 
-                clearAllModified(); 
-                applyUsdToAllInputs(); 
-                updateTableColumnWidths();
-                window.scrollTo({top: 0, behavior: 'smooth'}); 
-            } else createToast(d.message || 'خطأ', 'error'); 
-        }).catch(function(){ 
-            isLoadingPage = false; 
-            document.getElementById('tableLoading').style.display = 'none'; 
-            createToast('خطأ في الاتصال', 'error'); 
-        }); 
+        // لا ترقيم — كل المنتجات محمّلة
+        return;
     }
 
     buildBaseTable(); 
@@ -652,13 +601,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     document.addEventListener('input', function(e) { 
-        if(isBulkSaving || isLoadingPage) return; 
+        if(isBulkSaving) return; 
         if(e.target.classList.contains('input-error')) e.target.classList.remove('input-error'); 
         handleManualOverride(e.target); 
     });
     
     document.addEventListener('change', function(e) { 
-        if(isBulkSaving || isLoadingPage) return; 
+        if(isBulkSaving) return; 
         handleManualOverride(e.target); 
     });
 
@@ -824,10 +773,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if(!pw){ passwordError.textContent = 'أدخل كلمة المرور'; passwordError.style.display = 'block'; return; } 
         if(currentAction === 'save') perfSave(pw, null, 'جاري الحفظ...'); 
         else if(currentAction === 'reset') perfReset(pw); 
-        else if(currentAction === 'save_page'){ 
-            var tp = saveThenGoToPage; 
-            perfSave(pw, function(){ saveThenGoToPage = null; fetchPage(tp); }, 'جاري الحفظ ثم التنقل...'); 
-        } 
         else if(currentAction === 'save_external') perfSave(pw, function(){ 
             if(pendingLeaveUrl){ 
                 var u = pendingLeaveUrl; 
@@ -973,16 +918,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     document.getElementById('btnLeaveSave').addEventListener('click', function(){
         leaveModal.hide(); 
-        if(pendingLeaveAction === 'page_navigation'){ 
-            currentAction = 'save_page'; 
-            saveThenGoToPage = pendingTargetPage; 
-            document.getElementById('modalTitle').textContent = "كلمة المرور للحفظ والتنقل"; 
-            document.getElementById('modalBodyText').innerHTML = "حفظ ثم تنقل لصفحة " + pendingTargetPage; 
-        } else { 
-            currentAction = 'save_external'; 
-            document.getElementById('modalTitle').textContent = "كلمة المرور للحفظ والمغادرة"; 
-            document.getElementById('modalBodyText').innerHTML = "حفظ ثم مغادرة الصفحة"; 
-        } 
+        currentAction = 'save_external'; 
+        document.getElementById('modalTitle').textContent = "كلمة المرور للحفظ والمغادرة"; 
+        document.getElementById('modalBodyText').innerHTML = "حفظ ثم مغادرة الصفحة"; 
         passwordError.style.display = 'none'; 
         passwordInput.value = ''; 
         passwordModal.show();
@@ -994,12 +932,7 @@ document.addEventListener('DOMContentLoaded', function() {
         unsavedChangesCount = 0; 
         updateUnsavedIndicator(); 
         clearAllModified(); 
-        if(pendingLeaveAction === 'page_navigation' && pendingTargetPage){ 
-            var tp = pendingTargetPage; 
-            pendingTargetPage = null; 
-            pendingLeaveAction = null; 
-            fetchPage(tp); 
-        } else if(pendingLeaveAction === 'external_link' && pendingLeaveUrl){ 
+        if(pendingLeaveAction === 'external_link' && pendingLeaveUrl){ 
             var u = pendingLeaveUrl; 
             pendingLeaveUrl = null; 
             pendingLeaveAction = null; 

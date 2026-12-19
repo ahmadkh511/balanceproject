@@ -109,6 +109,31 @@ from .backup_engine import (
 
 from .utils import send_custom_email, verify_pricing_password
 
+
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.utils import get_column_letter
+from django.http import JsonResponse
+
+
+# views.py
+import json
+import openpyxl
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import permission_required
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Prefetch
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .models import Product, Barcode  # عدّل المسار حسب مشروعك
+
+from django.core.exceptions import PermissionDenied
+
+
 # ==================== إعدادات التسجيل ====================
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -438,9 +463,6 @@ def purch_create(request):
 
 
 
-
-
-
 @login_required
 @permission_required('invoice.view_purch', raise_exception=True)
 def purch_detail(request, slug):
@@ -535,7 +557,6 @@ def purch_detail(request, slug):
         'title': f'تفاصيل فاتورة الشراء {purchase.uniqueId}',
     }
     return render(request, 'invoice/purchase/purch_detail.html', context)
-
 
 
 
@@ -986,13 +1007,6 @@ def purch_delete(request, slug):
     return render(request, 'invoice/purchase/purch_confirm_delete.html', {
         'purchase': purchase, 'title': _('حذف فاتورة شراء')
     })
-
-
-
-
-
-
-
 
 
 
@@ -2768,11 +2782,6 @@ def sale_return_delete(request, slug):
 
 
 
-
-
-
-
-
 @login_required
 @permission_required('invoice.view_salereturn', raise_exception=True)
 def sale_return_detail(request, slug):
@@ -3310,9 +3319,6 @@ def get_spec_values_api(request, type_id):
 
 
 
-
-
-
 @login_required
 @permission_required('invoice.add_spectype', raise_exception=True)
 def manage_specs(request):
@@ -3360,7 +3366,6 @@ def add_spec_value(request):
 
 
 
-
 @require_POST
 @login_required
 @permission_required('invoice.change_spectype', raise_exception=True)
@@ -3402,7 +3407,6 @@ def delete_spec_value(request, pk):
     spec_value.delete()
     messages.success(request, _('تم حذف القيمة بنجاح'))
     return redirect('invoice:manage_specs')
-
 
 
 
@@ -3492,22 +3496,6 @@ def delete_label_size(request, pk):
     size.delete()
     messages.success(request, _('تم حذف المقاس بنجاح'))
     return redirect('invoice:manage_label_sizes')
-
-
-# views.py
-import json
-import openpyxl
-from django.contrib.auth.decorators import login_required, permission_required
-from django.contrib.auth.decorators import permission_required
-from django.core.paginator import Paginator
-from django.db import transaction
-from django.db.models import Prefetch
-from django.http import JsonResponse
-from django.shortcuts import render
-from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
-
-from .models import Product, Barcode  # عدّل المسار حسب مشروعك
 
 
 @login_required
@@ -4174,9 +4162,6 @@ def api_barcode_search(request, barcode):
 
 
 
-
-
-
 #================================================
 #                  ادارة الصندوق                    #
 # ===============================================
@@ -4757,6 +4742,36 @@ def search_suppliers(request):
     # لم نتغير في شيء هنا، الـ JSON يبقى بنفس الشكل
     return JsonResponse({'results': suppliers})
 
+#من اجل البحث في التقرير 
+
+@require_GET
+@login_required
+def search_statement_accounts(request):
+    """بحث الإكمال التلقائي لكشف الحساب — لأصحاب صلاحية view_all_statements فقط"""
+    if not request.user.has_perm('invoice.view_all_statements'):
+        return JsonResponse({'results': []}, status=403)
+
+    query = request.GET.get('q', '').strip()
+    results = []
+
+    if len(query) >= 2:
+        users = User.objects.filter(
+            Q(username__icontains=query) |
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(email__icontains=query)
+        ).select_related('profile').distinct()[:10]
+
+        for user in users:
+            profile = getattr(user, 'profile', None)
+            results.append({
+                'id': user.id,
+                'text': user.get_full_name() or user.username,
+                'phone': (profile.phone_number if profile else '') or '',
+                'address': (profile.address if profile else '') or '',
+            })
+
+    return JsonResponse({'results': results})
 
 @require_GET
 @login_required
@@ -5315,16 +5330,6 @@ def get_product_barcodes(request, product_id):
 
 
 
-
-# **********************************************************************************
-#                       التقارير      REPORT
-# ******************************************************************************
-
-
-
-
-
-
 # **********************************************************************************
 # ==================== القسم الأول: دوال مساعدة ================================
 # **********************************************************************************
@@ -5343,40 +5348,51 @@ def get_email_settings():
 # ==================== القسم الثاني: تقارير الحسابات والفواتير ==================
 # **********************************************************************************
 
-
-
-
 @login_required
 @permission_required('invoice.view_statement_report', raise_exception=True)
 def statement_report_view(request):
     context = {}
     statement_data = []
-    total_debit = Decimal('0.00')  
-    total_credit = Decimal('0.00') 
+    total_debit = Decimal('0.00')
+    total_credit = Decimal('0.00')
     running_balance = Decimal('0.00')
-    
+
     selected_user = None
     user_type = None
 
-    customer_ids = Sale.objects.values_list('sale_customer_id', flat=True).distinct()
-    supplier_ids = Purch.objects.values_list('purch_supplier_id', flat=True).distinct()
-    
-    context['customers'] = User.objects.filter(id__in=customer_ids)
-    context['suppliers'] = User.objects.filter(id__in=supplier_ids)
+    # ============================================
+    # 0. التحكم بالوصول: من يحق له رؤية حسابات الآخرين؟
+    # ============================================
+    # superuser يملك كل الصلاحيات تلقائياً
+    can_view_all = request.user.has_perm('invoice.view_all_statements')
+    context['can_view_all'] = can_view_all
 
-    if request.method == 'GET' and 'user_id' in request.GET:
-        user_id = request.GET.get('user_id')
-        
+    # القوائم لا تُرسل إلا لمن يملك الصلاحية
+    if can_view_all:
+        customer_ids = Sale.objects.values_list('sale_customer_id', flat=True).distinct()
+        supplier_ids = Purch.objects.values_list('purch_supplier_id', flat=True).distinct()
+        context['customers'] = User.objects.filter(id__in=customer_ids)
+        context['suppliers'] = User.objects.filter(id__in=supplier_ids)
+
+    # تحديد الحساب المطلوب:
+    # - صاحب الصلاحية: يختار أي حساب عبر user_id
+    # - المستخدم العادي: يرى حسابه فقط ويُتجاهل أي user_id في الرابط
+    if can_view_all:
+        requested_id = request.GET.get('user_id') if request.method == 'GET' else None
+    else:
+        requested_id = request.user.id if request.method == 'GET' else None
+
+    if requested_id:
         try:
-            selected_user = User.objects.get(id=user_id)
+            selected_user = User.objects.get(id=requested_id)
             raw_transactions = []
 
             is_customer = Sale.objects.filter(sale_customer=selected_user).exists()
             is_supplier = Purch.objects.filter(purch_supplier=selected_user).exists()
-            
-            if is_customer: 
+
+            if is_customer:
                 user_type = 'customer'
-            elif is_supplier: 
+            elif is_supplier:
                 user_type = 'supplier'
 
             # ============================================
@@ -5389,7 +5405,7 @@ def statement_report_view(request):
                         sale_invoice=sale,
                         transaction_type='sale_receipt'
                     ).aggregate(total=Sum('amount_in'))['total'] or Decimal('0.00')
-                    
+
                     raw_transactions.append({
                         'trans_date': sale.sale_date,
                         'trans_type': 'invoice_sale',
@@ -5410,7 +5426,7 @@ def statement_report_view(request):
                         purchase_invoice=purch,
                         transaction_type='purchase_payment'
                     ).aggregate(total=Sum('amount_out'))['total'] or Decimal('0.00')
-                    
+
                     raw_transactions.append({
                         'trans_date': purch.purch_date,
                         'trans_type': 'invoice_purch',
@@ -5428,13 +5444,13 @@ def statement_report_view(request):
                 sale_returns = SaleReturn.objects.filter(
                     original_sale__sale_customer=selected_user
                 ).select_related('original_sale')
-                
+
                 for ret in sale_returns:
                     refunded_amount = CashTransaction.objects.filter(
                         sale_return=ret,
                         transaction_type='sale_return'
                     ).aggregate(total=Sum('amount_out'))['total'] or Decimal('0.00')
-                    
+
                     raw_transactions.append({
                         'trans_date': ret.return_date,
                         'trans_type': 'return_sale',
@@ -5442,8 +5458,8 @@ def statement_report_view(request):
                         'slug': ret.slug,
                         'original_ref': ret.original_sale.uniqueId,
                         'original_slug': ret.original_sale.slug,
-                        'debit_amount': refunded_amount,               
-                        'credit_amount': ret.return_final_total,       
+                        'debit_amount': refunded_amount,
+                        'credit_amount': ret.return_final_total,
                         'note': f"مرتجع مبيعات - عن فاتورة {ret.original_sale.uniqueId}" + (f" - المردود للعميل: {refunded_amount}" if refunded_amount > 0 else "")
                     })
 
@@ -5454,13 +5470,13 @@ def statement_report_view(request):
                 purchase_returns = PurchaseReturn.objects.filter(
                     original_purchase__purch_supplier=selected_user
                 ).select_related('original_purchase')
-                
+
                 for ret in purchase_returns:
                     received_amount = CashTransaction.objects.filter(
                         purchase_return=ret,
                         transaction_type='purchase_return'
                     ).aggregate(total=Sum('amount_in'))['total'] or Decimal('0.00')
-                    
+
                     raw_transactions.append({
                         'trans_date': ret.return_date,
                         'trans_type': 'return_purch',
@@ -5468,8 +5484,8 @@ def statement_report_view(request):
                         'slug': ret.slug,
                         'original_ref': ret.original_purchase.uniqueId,
                         'original_slug': ret.original_purchase.slug,
-                        'debit_amount': ret.return_final_total,         
-                        'credit_amount': received_amount,               
+                        'debit_amount': ret.return_final_total,
+                        'credit_amount': received_amount,
                         'note': f"مرتجع مشتريات - عن فاتورة {ret.original_purchase.uniqueId}" + (f" - المستلم من المورد: {received_amount}" if received_amount > 0 else "")
                     })
 
@@ -5494,17 +5510,17 @@ def statement_report_view(request):
             for trans in raw_transactions:
                 debit = trans['debit_amount'] if trans['debit_amount'] else Decimal('0.00')
                 credit = trans['credit_amount'] if trans['credit_amount'] else Decimal('0.00')
-                
+
                 total_debit += debit
                 total_credit += credit
-                
+
                 if user_type == 'customer':
                     running_balance = total_debit - total_credit
                 elif user_type == 'supplier':
                     running_balance = total_credit - total_debit
                 else:
                     running_balance = total_debit - total_credit
-                
+
                 trans['balance'] = running_balance
                 statement_data.append(trans)
 
@@ -5512,8 +5528,8 @@ def statement_report_view(request):
             context['total_debit'] = total_debit
             context['total_credit'] = total_credit
             context['final_balance'] = running_balance
-            
-        except User.DoesNotExist:
+
+        except (User.DoesNotExist, ValueError):
             messages.error(request, "المستخدم غير موجود")
         except Exception as e:
             messages.error(request, "حدث خطأ أثناء تحميل كشف الحساب")
@@ -5523,8 +5539,6 @@ def statement_report_view(request):
     context['selected_user'] = selected_user
     context['user_type'] = user_type
     return render(request, 'invoice/reports/statement_report.html', context)
-
-
 
 @login_required
 @permission_required('invoice.view_barcode_statement', raise_exception=True)
@@ -5745,9 +5759,6 @@ def dead_stock_report(request):
     return render(request, 'invoice/reports/dead_stock_report.html', context)
 
 
-
-#======================================
-
 @login_required
 @permission_required('invoice.view_profit_report', raise_exception=True)
 def profit_report_view(request):
@@ -5862,15 +5873,6 @@ def profit_report_view(request):
 
 
 
-
-
-
-
-
-
-#=========================================
-
-
 @login_required
 @permission_required('invoice.view_sales_by_customer_report', raise_exception=True)
 def sales_by_customer_report(request):
@@ -5907,13 +5909,6 @@ def sales_by_customer_report(request):
     }
     
     return render(request, 'invoice/reports/sales_by_customer_report.html', context)
-
-
-
-
-
-
-
 
 
 
@@ -5991,14 +5986,6 @@ def purchases_by_supplier_report(request):
 
 
 
-
-
-
-
-#=============================
-
-
-
 @login_required
 @permission_required('invoice.view_daily_sales_summary', raise_exception=True)
 def daily_sales_summary_report(request):
@@ -6060,10 +6047,6 @@ def daily_sales_summary_report(request):
     }
     
     return render(request, 'invoice/reports/daily_sales_summary.html', context)
-
-#=================================
-
-
 
 
 
@@ -6459,10 +6442,6 @@ def email_settings_view(request):
 
 
 
-
-
-
-# shooping 
 
 
 # **********************************************************************************
@@ -8937,16 +8916,10 @@ def factory_reset_system(request):
 
 
 
-#-------------------------------------
-#   IMPORT  EXPORT FILES
-#-------------------------------------
 
-# =================================================
-#        استيراد وتصدير المواد (Excel)
-# =================================================
-from openpyxl import Workbook, load_workbook
-from openpyxl.utils import get_column_letter
-from django.http import JsonResponse
+
+
+
 
 @login_required
 @permission_required('invoice.add_product', raise_exception=True)

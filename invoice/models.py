@@ -2041,12 +2041,14 @@ class ProductSectionItem(models.Model):
 # موديل وهمي لتعريف صلاحيات التقارير — لا يُنشئ جدولاً في قاعدة البيانات
 # الغرض: جعل صلاحيات التقارير ظاهرة في شاشة الصلاحيات والأدوار
 # ============================================================
+
+
 class Report(models.Model):
     """موديل وهمي لتعريف صلاحيات التقارير فقط — لا يُستخدم لتخزين بيانات."""
 
     class Meta:
-        managed = False                              # لا جدول فعلي في DB
-        default_permissions = ()                     # لا add/change/delete/view افتراضية
+        managed = False
+        default_permissions = ()
         verbose_name = "تقرير"
         verbose_name_plural = "التقارير"
         permissions = [
@@ -2060,4 +2062,5 @@ class Report(models.Model):
             ('view_dead_stock_report', 'عرض منتجات راكدة'),
             ('view_barcode_statement', 'عرض حركة الباركود'),
             ('view_statement_report', 'عرض كشف حساب'),
+            ('view_all_statements', 'عرض كشف حساب أي عميل أو مورد'),   # ← الجديد
         ]

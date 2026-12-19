@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <div class="card search-card no-print">
+        <div class="card search-card no-print"{% if not can_view_all %} style="display:none;"{% endif %}>
             <div class="card-body">
                 <div class="search-row">
                     <div class="search-wrapper">
@@ -1144,7 +1144,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     var searchTimer;
-    var searchUrl = "{% url 'invoice:search_suppliers' %}";
+    var searchUrl = "{% url 'invoice:search_statement_accounts' %}";
 
     srcInput.addEventListener('input', function() {
         clearTimeout(searchTimer);

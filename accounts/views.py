@@ -62,6 +62,8 @@ from django.urls import reverse_lazy
 from django.contrib.auth.models import User
 from trials.middleware import get_current_trial_db
 
+
+from django.core.exceptions import PermissionDenied
 # ==================== متغيرات عامة ====================
 CustomUser = get_user_model()
 

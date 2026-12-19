@@ -215,4 +215,7 @@ urlpatterns = [
     path('backup/factory-reset/', views.factory_reset_system, name='factory_reset_system'),
 
     path('order-confirmation/<int:order_id>/', views.order_confirmation, name='order_confirmation'),
+
+
+    path('search-statement-accounts/', views.search_statement_accounts, name='search_statement_accounts'),
 ]

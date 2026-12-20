@@ -4698,48 +4698,39 @@ def get_current_amount_in_words(request):
 # ===============================================
 
 
-
 @require_GET
 @login_required
 def search_suppliers(request):
-    """بحث عن الموردين للإكمال التلقائي (مُحسَّن لجلب بيانات Profile)"""
-    query = request.GET.get('q', '')
+    """بحث عن العملاء/الموردين — لمن يملك صلاحية إنشاء أو تعديل الفواتير فقط"""
+    user = request.user
+    allowed_perms = (
+        'invoice.add_sale', 'invoice.change_sale',
+        'invoice.add_purch', 'invoice.change_purch',
+        'invoice.add_salereturn', 'invoice.add_purchasereturn',
+    )
+    if not any(user.has_perm(p) for p in allowed_perms):
+        return JsonResponse({'results': []}, status=403)
+
+    query = request.GET.get('q', '').strip()
     suppliers = []
-    
+
     if query:
-        # --- التعديل الرئيسي هنا ---
-        # 1. نستخدم select_related لجلب بيانات المرتبطة (Profile) بكفاءة في استعلام واحد.
-        # 2. هذا يمنع حدوث مشكلة N+1 queries ويحسن الأداء بشكل كبير.
         supplier_users = User.objects.filter(
             Q(username__icontains=query) |
             Q(first_name__icontains=query) |
             Q(last_name__icontains=query) |
             Q(email__icontains=query)
         ).select_related('profile').distinct()[:10]
-        
-        for user in supplier_users:
-            # --- التعديل الثاني هنا ---
-            # نحاول الوصول إلى بيانات الملف الشخصي (Profile) بأمان.
-            # hasattr() تتحقق مما إذا كان الكائن 'user' يحتوي على علاقة 'profile'.
-            # هذا يمنع حدوث خطأ DoesNotExist إذا كان مستخدم بدون ملف شخصي.
-            if hasattr(user, 'profile'):
-                profile = user.profile
-                phone = profile.phone_number or ''
-                address = profile.address or ''
-            else:
-                # إذا لم يكن هناك ملف شخصي، نستخدم قيم فارغة.
-                phone = ''
-                address = ''
-            
+
+        for u in supplier_users:
+            profile = getattr(u, 'profile', None)
             suppliers.append({
-                'id': user.id,
-                'text': f"{user.get_full_name() or user.username}",
-                # نستخدم القيم التي حصلنا عليها من Profile
-                'phone': phone,
-                'address': address,
+                'id': u.id,
+                'text': u.get_full_name() or u.username,
+                'phone': (profile.phone_number if profile else '') or '',
+                'address': (profile.address if profile else '') or '',
             })
-    
-    # لم نتغير في شيء هنا، الـ JSON يبقى بنفس الشكل
+
     return JsonResponse({'results': suppliers})
 
 #من اجل البحث في التقرير 
@@ -4772,6 +4763,9 @@ def search_statement_accounts(request):
             })
 
     return JsonResponse({'results': results})
+
+
+
 
 @require_GET
 @login_required
@@ -5346,7 +5340,22 @@ def get_email_settings():
 
 # **********************************************************************************
 # ==================== القسم الثاني: تقارير الحسابات والفواتير ==================
-# **********************************************************************************
+# ********
+
+from functools import wraps
+
+def all_accounts_required(view_func):
+    """يسمح فقط لمن يملك صلاحية رؤية كل الحسابات (الإدارة/المحاسبين)"""
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.has_perm('invoice.view_all_statements'):
+            raise PermissionDenied(_("هذا التقرير متاح للإدارة فقط"))
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+
+
 
 @login_required
 @permission_required('invoice.view_statement_report', raise_exception=True)
@@ -5540,8 +5549,12 @@ def statement_report_view(request):
     context['user_type'] = user_type
     return render(request, 'invoice/reports/statement_report.html', context)
 
+
+
+
 @login_required
 @permission_required('invoice.view_barcode_statement', raise_exception=True)
+@all_accounts_required
 def barcode_statement_view(request):
     context = {}
     movements = []
@@ -5658,6 +5671,7 @@ def barcode_statement_view(request):
 
 @login_required
 @permission_required('invoice.view_unpaid_sales_report', raise_exception=True)
+@all_accounts_required
 def unpaid_sales_report(request):
     """تقرير فواتير المبيعات غير المدفوعة بالكامل (متابعة الديون)"""
     invoices = Sale.objects.filter(
@@ -5707,6 +5721,7 @@ def unpaid_sales_report(request):
 
 @login_required
 @permission_required('invoice.view_dead_stock_report', raise_exception=True)
+@all_accounts_required
 def dead_stock_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
     # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير
@@ -5761,6 +5776,7 @@ def dead_stock_report(request):
 
 @login_required
 @permission_required('invoice.view_profit_report', raise_exception=True)
+@all_accounts_required
 def profit_report_view(request):
     """تقرير الأرباح والخسائر - مصحح محاسبياً وزمنياً"""
     start_date_str = request.GET.get('start_date')
@@ -5875,6 +5891,7 @@ def profit_report_view(request):
 
 @login_required
 @permission_required('invoice.view_sales_by_customer_report', raise_exception=True)
+@all_accounts_required
 def sales_by_customer_report(request):
     """تقرير يوضح إجمالي مبيعات كل عميل وعدد الفواتير"""
     search_query = request.GET.get('q', '')
@@ -5914,6 +5931,7 @@ def sales_by_customer_report(request):
 
 @login_required
 @permission_required('invoice.view_purchases_by_supplier_report', raise_exception=True)
+@all_accounts_required
 def purchases_by_supplier_report(request):
     """تقرير يوضح إجمالي مشتريات كل مورد وعدد الفواتير"""
     search_query = request.GET.get('q', '')
@@ -5988,6 +6006,7 @@ def purchases_by_supplier_report(request):
 
 @login_required
 @permission_required('invoice.view_daily_sales_summary', raise_exception=True)
+@all_accounts_required
 def daily_sales_summary_report(request):
     
     """ملخص مبيعات يومي"""
@@ -6052,6 +6071,7 @@ def daily_sales_summary_report(request):
 
 @login_required
 @permission_required('invoice.view_unpaid_invoices_report', raise_exception=True)
+@all_accounts_required
 def unpaid_invoices_report(request):
     """تقرير الفواتير غير المسددة - يعرض الفواتير والمرتجعات كسطور منفصلة"""
     
@@ -6372,6 +6392,7 @@ def unpaid_invoices_report(request):
 
 @login_required
 @permission_required('invoice.view_dead_stock_report', raise_exception=True)
+@all_accounts_required
 def dead_stocks_report(request):
     """تقرير المنتجات الراكدة (موجودة ولم يتم بيعها منذ فترة)"""
     # ★ فحص 9 — قيمة days تالفة تعود للافتراضي 60 بدل انهيار التقرير

@@ -1390,17 +1390,17 @@ class SaleReturnItem(models.Model):
             logger.error(f"❌ خطأ في إعادة المخزون: {e}")
             raise
 
-    # ★★★ بند 4.3 — إضافة دالة delete() لخصم المخزون عند حذف البند ★★★
+    # ✅✅✅ إصلاح B1 — أُزيل خصم المخزون من دالة الحذف ★★★
+    # كانت هذه الدالة تخصم الكمية المرتجعة من المخزون عند حذف البند،
+    # بينما التسوية الموحدة للمخزون في sale_return_update تحسب فرق
+    # البند المحذوف (قديم X ← جديد 0 → delta = -X) وتخصمه أيضاً
+    # → نقص مزدوج بمقدار الكمية لكل بند محذوف.
+    # المصدر الوحيد لتعديل المخزون في تعديل مرتجع البيع = التسوية الموحدة.
+    # ملاحظة: حذف المرتجع كاملاً (sale_return_delete) يخصم يدوياً داخل
+    # الفيو، والحذف المتسلسل لا يستدعي delete() المخصصة (مثبت عملياً
+    # على Django 4.2.16) — لذا إزالة الخصم من هنا لا تؤثر عليه.
     def delete(self, *args, **kwargs):
-        try:
-            if self.product and self.returned_quantity > 0:
-                self.product.current_stock_quantity = F('current_stock_quantity') - self.returned_quantity
-                self.product.save(update_fields=['current_stock_quantity'])
-                logger.info(f"↩️ تم خصم الكمية المرتجعة من المخزون بعد حذف البند")
-            super().delete(*args, **kwargs)
-        except Exception as e:
-            logger.error(f"❌ خطأ في حذف بند مرتجع البيع: {e}")
-            raise
+        super().delete(*args, **kwargs)
 
 
 class SaleReturnItemBarcode(models.Model):

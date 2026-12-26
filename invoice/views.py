@@ -660,6 +660,44 @@ def purch_edit(request, slug):
 
         if form.is_valid() and formset.is_valid():
             try:
+                # ==================================================
+                # ✅✅✅ [حاجز شراء م1] — إصلاح B3
+                # منع حذف بند عليه مرتجع شراء، أو إنقاص كمته الفعالة
+                # دون الكمية المرتجعة، أو تغيير مادته — نفس منطق حاجز
+                # م1 في تعديل فاتورة البيع.
+                # قبل الإصلاح: الحذف كان ممكناً ويخصم المخزون الكمية
+                # الكاملة (PurchItem.delete)، بينما الصحيح الكمية الفعالة
+                # فقط (المشتراة ناقص المرتجع) → عجز مخزون بمقدار المرتجع،
+                # وبنود المرتجع تُمحى CASCADE مع بقاء فاتورة المرتجع
+                # بإجمالياتها → تناقض سجلات.
+                # (الفحص داخل try ليُعرض كرسالة خطأ واضحة لا خطأ 500)
+                # ==================================================
+                for f in formset:
+                    if not f.instance.pk:
+                        continue  # بند جديد: لا يمكن أن يكون عليه مرتجع
+                    f_deleted = f in formset.deleted_forms
+                    returned_qty = total_returned_per_item.get(f.instance.pk, Decimal('0.00'))
+                    if returned_qty <= 0:
+                        continue  # بند بلا مرتجع: مسموح بكل شيء
+                    if f_deleted:
+                        raise ValidationError(
+                            f"لا يمكن حذف بند عليه مرتجع شراء "
+                            f"(الكمية المرتجعة منه: {returned_qty}). "
+                            "احذف مرتجع الشراء المرتبط أولاً."
+                        )
+                    if 'product' in f.changed_data:
+                        raise ValidationError(
+                            "لا يمكن تغيير مادة بند عليه مرتجع شراء "
+                            f"(الكمية المرتجعة منه: {returned_qty})."
+                        )
+                    new_effective = f.cleaned_data.get('purchased_quantity')
+                    if new_effective is not None and new_effective < returned_qty:
+                        raise ValidationError(
+                            "لا يمكن إنقاص بند عليه مرتجع شراء — "
+                            f"الكمية المرتجعة منه: {returned_qty} "
+                            f"والكمية الفعالة الجديدة: {new_effective}. "
+                            "الحد الأدنى المسموح هو كمية المرتجع."
+                        )
                 with transaction.atomic():
                     saved_purchase = form.save()
                     saved_items = formset.save(commit=False)
@@ -2000,6 +2038,27 @@ def sale_edit(request, slug):
                         instance.quantity_with_barcode = qty_with_barcode
                         instance.quantity_without_barcode = qty_without_barcode
                         instance.sold_quantity = qty_with_barcode + qty_without_barcode
+                        
+                        # ============================================
+                        # ✅✅✅ إصلاح B2 — فحص كفاية المخزون عند التعديل
+                        # (كان موجوداً في الإنشاء وPOS فقط، والتعديل كان يمرر
+                        #  الزيادة مباشرة فتصبح الكمية الحالية سالبة بصمت).
+                        # القاعدة: الزيادة عن الكمية القديمة لا تتجاوز الرصيد
+                        # الحقيقي، مع قفل صف المنتج حتى نهاية المعاملة لمنع
+                        # سباق بيع متوازٍ على آخر قطعة.
+                        # ============================================
+                        if instance.product:
+                            check_product = Product.objects.select_for_update().get(pk=instance.product.pk)
+                            check_product.refresh_from_db()
+                            same_product = old_product is not None and old_product.pk == instance.product.pk
+                            increase = instance.sold_quantity - (old_quantity if same_product else Decimal('0.00'))
+                            available_now = check_product.current_stock_quantity or Decimal('0.00')
+                            if increase > available_now:
+                                raise ValidationError(
+                                    f"خطأ في بند '{check_product.product_name}': "
+                                    f"الكمية المطلوبة ({instance.sold_quantity}) تتجاوز المخزون المتاح ({available_now}). "
+                                    "لا يمكن حفظ فاتورة بيع بمخزون سالب."
+                                )
                         
                         # ============================================
                         # التحقق من صحة الباركودات
